@@ -1,5 +1,29 @@
 [
   {
+    "tag": "v2026.11.29-v366",
+    "version": "2026.11.29-v366",
+    "build": 366,
+    "releasedAt": "2026-11-27T23:39:54-08:00",
+    "bullets": [
+      {
+        "kind": "new",
+        "text": "A failed image description can now be retried from its picture."
+      },
+      {
+        "kind": "new",
+        "text": "C5 now shows progress updates with improved formatting."
+      },
+      {
+        "kind": "fixed",
+        "text": "Slow image descriptions now reach your task instead of going missing."
+      },
+      {
+        "kind": "fixed",
+        "text": "C5 no longer shows a healthy gateway as offline."
+      }
+    ]
+  },
+  {
     "tag": "v2026.11.27-v365",
     "version": "2026.11.27-v365",
     "build": 365,
