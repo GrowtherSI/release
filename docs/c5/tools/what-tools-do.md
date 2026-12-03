@@ -30,8 +30,25 @@ Nothing is hidden. If an agent read a file, you will see which file.
 
 ## You decide what is allowed
 
-An agent can only use tools you have allowed. Some are safe and always on. Others ask
-you first. Some you may want to switch off entirely.
+An agent can only use a tool its permissions allow. In a task run or a schedule that C5
+started itself, tools that only read — a file, a page, a search — are used without asking,
+and so are file writes inside the task's own folder when the task's autonomy allows it
+(see [Writing files](#writing-files)). Anything else asks first, and in a chat every tool
+does, until it has been allowed.
+
+An administrator gives each tool one of four positions under **Master Tool Authorizations**
+in **Settings › Extensions**:
+
+- **On** — every agent may use it without asking.
+- **Prompt** — C5 asks before every call, whatever an agent was allowed, an **Always** for
+  one file or address included.
+- **Off** — the switch stands aside, and each agent's own answers decide; anything not
+  covered by an **Always** or one of C5's automatic approvals still asks. It is not a block. A tool nobody has set is at
+  **Off**.
+- **Disabled** — no agent may use the tool, and nobody is asked. It beats every other rule.
+
+If you answer **Always Allow** for a tool at **Prompt** or **Disabled**, C5 tells you that
+your answer is saved but will not take effect while the tool stays there.
 
 C5 stops and asks before anything risky — deleting things, spending money, sending data
 off your computer. You get a clear message describing exactly what it wants to do.
@@ -46,7 +63,8 @@ Beyond asking you, C5 has guards that work on their own:
   forever. This stops one broken thing from burning your budget.
 - **Information leaving your computer is checked** as a backstop against an accidental
   leak. It catches common patterns, not everything — do not rely on it to notice a
-  secret.
+  secret. In work nobody is watching, a call carrying a value the check would mask is
+  blocked instead, and the agent is told to try again without it.
 - **Everything is recorded**, so you can look back at what happened.
 - **The same web request is not made twice in one task.** While a task runs, a
   `web_search` or `read_url` that asks for exactly what was already fetched in the last 15
@@ -66,6 +84,63 @@ Beyond asking you, C5 has guards that work on their own:
   write Markdown that C5 turns into the deliverable. So an agent that cannot make a file
   says so, rather than leaving a file that only looks like one.
 
+## Writing files
+
+In a task run, the task's autonomy lets `write_file` and C5's other file-editing tools
+write without asking only inside the task's own folder. A write anywhere else — the task's
+**Code Directory** included — needs a grant (that agent's **Always Allow**, the tool at
+**On**, or a folder an administrator listed under **Permitted Directory Paths**), or asks
+first. Files an agent writes by putting them in its answer follow the same rules: one it
+may not write is not written, and the task notes why.
+
+A missing file's **Regenerate** button, and regenerating all missing files, follow the
+same rules. When the agent's permissions do not allow writing a file, C5 says so instead of
+rewriting it, and regenerating never uses up an agent's limited-use permission.
+
+## Reading the web
+
+Agents search with `web_search` (and `image_search` for pictures), read a page with
+`read_url`, download a document with `fetch_web_file` and save a picture with
+`fetch_web_image`. By default a model provider's own web search is not used: it is taken
+out of every request, and models that do nothing but search are skipped.
+
+**A page comes back as a summary.** The **Quarantined reader for web pages**, under **Web
+Content** in **Settings › Guardrails**, is on by default, and only an administrator can turn
+it off. While it is on, an agent that reads a page gets a summary written by a separate
+model with no tools — not the page itself, its list of links or the address of its picture.
+Each page costs one extra model call. The reader uses a cloud or local model you have set
+up; an installation with only agent gateways can add C5's tool-free reader agent to
+OpenClaw instead (see [OpenClaw and Hermes](/c5/configuration/agent-gateways#suggestions-on-the-openclaw-config-tab)),
+and without either, agents get no text from a page. More in
+[Guardrails](/c5/security/guardrails#the-quarantined-reader).
+
+**A page's own text needs a person, every time.** An agent that asks for a page's raw
+text or its list of links needs a person's approval for that one request. The prompt
+offers only **Approve Once** and **Deny**, because no saved choice can answer it; declining
+reads nothing, and the agent can read the page again for the summary. In chat you are
+asked, and a task you started waits for your answer. Scheduled work never waits: asking
+for the text gets the summary instead, and asking for the links is refused. Agents are
+told to take article links from a web search.
+
+**Documents work the same way.** `fetch_web_file` brings a PDF, a Word, Excel or PowerPoint
+file, a CSV or a text or data file into the task. It is checked and opened safely, never
+run. A PDF or Office file is kept only as its text (`report.pdf` is saved as
+`report.pdf.txt`), and on a computer with no operating-system sandbox those kinds are
+refused. The agent gets a summary, key facts and quotes from the reader, which is always
+on for downloads. The document's own text needs a person's approval, as for a page;
+scheduled work gets the summary, and the download is still saved to the task.
+
+**An address the work was not shown is checked.** In tasks and schedules, an agent may
+open a web address without a check only when the work was shown it: a person wrote it in
+the task, a web or image search returned it, or a page the agent read linked to it or
+pictured it. Any other address — one the agent wrote itself, or one in a task an agent
+wrote — is checked by the Guardian first, and refused if the Guardian blocks it or gives no
+answer, or if **Guardian Vetting** is off. This covers reading pages, downloading
+documents and saving pictures, and an extension's page-reading tool that is given its
+address in any other way than a plain address. Chat is not checked this way until it has
+read untrusted content (see [below](#after-untrusted-content)). Scheduled news and research
+keep running without asking anyone.
+
 ## Reading documents
 
 `read_file` reads a **PDF**, a **Word document (`.docx`)** or a **PowerPoint (`.pptx`)** as
@@ -74,18 +149,77 @@ data. The text is extracted on this machine; nothing is sent anywhere. It works 
 to 25 MB. A scanned PDF that is only pictures has no text to read, and the agent is told so.
 Spreadsheets (`.xlsx`) are not read this way.
 
+A file that was downloaded from the web is different, whatever its kind: `read_file` gives
+the agent the same summary the download gave, not the file's text. C5 knows such a file by
+its contents, so a copy, a renamed or moved file, or the same file read from another task
+or from chat gets the summary too — or nothing at all, when the download is one this work
+may not see (another workspace's, or another person's). A copy the agent has changed,
+under a name of its own, is read as the agent's own file. The text still needs a person's
+approval of a download that asks for it, and an agent can still work on the file with a
+command.
+
 ## Commands and the network
 
-When an agent runs a command, it can reach other machines only through C5's
-[egress gateway](/c5/security/egress-gateway), which applies your network rules and records
-each connection. Web downloads over HTTPS (`git clone https://…`, `npm`, `pip`) still work,
-and so do services on this machine while Network Containment and offline are off. `ssh` and
-`git@host:` remotes to other machines are blocked; use an `https://` remote instead. An
-administrator can turn this off in **Settings › Tools › Command network confinement**.
+`run_command` runs a command on this computer, inside an operating-system sandbox on
+macOS and Linux:
+
+- **It writes only in its task's folder** (and the task's **Code Directory**, when you
+  turned that on for the task), plus a temporary folder of its own that is removed
+  afterwards; `mktemp` and `npm install` keep working. Everything else on the computer is
+  read-only to it — your shell start-up files and login items, other tasks' folders, C5's
+  own data. A folder outside the task's folder that the command starts in is read-only too:
+  in chat C5 asks first, naming the folder, and only that one command may write there if you
+  approve; no saved **Always** answers that question, and a task run or schedule is not
+  paused for it.
+- **It cannot read secrets**: C5's settings file with your provider keys, its databases and
+  device key, the agent gateways' sign-ins, and common stores of credentials such as your
+  SSH keys, cloud and GitHub command-line sign-ins, keychains and browser profiles.
+- **Git cannot be turned against you.** In a folder that is not the task's own (your Code
+  Directory, or a folder you approved), the git hooks and git settings stay read-only, its
+  submodules' included, so a command cannot plant something your own `git` would run later.
+  `git commit` and everyday git work still work there; updating submodules and creating git
+  worktrees from an agent's command do not, so do those yourself.
+- **Nothing runs a command for it.** On a Mac it cannot open apps, files or web addresses
+  (`open`), change any app's preferences (`defaults write`) or control other apps with
+  AppleScript; on Linux it cannot ask the desktop's message bus or your user's systemd to
+  start a program. On every computer it cannot use a running terminal multiplexer or editor
+  server (tmux, GNU screen, zellij, Emacs, Neovim, kitty, WezTerm), or connect to the agent
+  gateways on this computer.
+- **Its network goes through C5's [egress gateway](/c5/security/egress-gateway)**, which
+  applies your network rules and records each connection. Web downloads over HTTPS
+  (`git clone https://…`, `npm`, `pip`) still work, and so do services on this machine
+  while Network Containment and offline are off. `ssh` and `git@host:` remotes to other
+  machines are blocked; use an `https://` remote instead. An administrator can turn this
+  part off in **Settings › Tools › Command network confinement**.
+
+A command that fetches anything over the network, or reads a file that came from untrusted
+work, makes its chat or run count as having read untrusted content, so the commands after
+it get no network at all (see [below](#after-untrusted-content)). With command network
+confinement turned off, or on a computer with no sandbox, C5 cannot tell what a command
+fetched, so every command counts.
+
+**A command needs a grant.** In a task run, a command runs without asking only on an
+explicit grant: that agent's **Always Allow**, an **Always** for that exact command, or the
+tool at **On**. A grant never covers code that was written or changed while the task was
+running, however the command gets to it — a script run by name or without its extension
+(`bash deploy`), a script in another folder the command moves into, a build or test tool
+(`make`, `npm test`, `pytest`) whose files the task changed, a git hook, or an older script
+moved into place: C5 asks first. Reports and data files the task wrote do not count. An
+approval covers the script as it was when you gave it; if the task changes it afterwards,
+the command asks again. A **Send Request** schedule has nobody to ask, so a command there
+that would run a script the request wrote or changed is skipped at once, with a
+notification saying why; scripts that were there before it started run as granted.
+
+**Without a sandbox** — Windows, Linux without a working bubblewrap, or the shell sandbox
+switched off by an administrator — task runs, schedules and gateway calls never run a
+command, whatever is granted. In chat every command asks, with a warning that it would run
+unconfined, and one you approve counts as having read web content, so under the default
+setting the chat runs no further commands until you start a fresh conversation.
 
 ## Pictures and video
 
-Agents can make images and short videos on this machine, and fetch images from the web:
+Agents can make images and short videos on this machine, look at pictures, and fetch images
+from the web:
 
 - **`render_svg`** draws an image (PNG by default, or JPEG or WebP), from the agent's own
   drawing or from a ready-made card: `editorial_card` (a headline card), `stat_callout` (a
@@ -105,35 +239,123 @@ Agents can make images and short videos on this machine, and fetch images from t
   next ffmpeg on the list, or reports none. Without it, the tool refuses and suggests
   `render_svg` instead, and a task that asks for a video is told when it is planned that
   ffmpeg was not found, so it delivers the frames and a storyboard rather than a video.
+- **`analyze_image`** and **`analyze_video`** let an agent look at a picture or a video in
+  the task. A picture from the web, and any picture looked at by work that has read
+  untrusted content, is shown only to a model with no tools of its own — a cloud or local
+  model — never to an OpenClaw, Hermes Agent or PicoClaw agent. The same goes
+  when C5 describes a Library picture that came from the web or was made from one, such as
+  one you attach in chat or to a new task, even with a gateway agent selected in chat. With
+  no such model set up for pictures, the analysis is refused with a message saying why,
+  and an attached picture shows that its analysis failed.
 - **`fetch_web_image`** downloads one image from an address into the task, as an attachment
-  with a readable file name and a line naming where it came from. To find a page's main
+  with a readable file name and a line naming where it came from. Any agent may use it — a
+  planner, reviewer or manager included — when its permissions allow. To find a page's main
   image, `read_url` reads the image the page itself names for sharing (its Open Graph,
-  Twitter Card or Schema.org image) and can attach it. Reading a page asks nothing in an
-  unattended run, but a `read_url` that attaches the image saves a file, so it is treated
-  like `fetch_web_image`: it asks for approval unless a grant or its master switch covers
-  `read_url`, and the guardian checks it.
+  Twitter Card or Schema.org image) and can attach it, even while the reader keeps the
+  image's address from the agent. Reading a page asks nothing in a task run C5 started, but
+  a `read_url` that attaches the image saves a file, so it is treated like
+  `fetch_web_image`: it asks for approval unless a grant or its master switch covers
+  `read_url`, and the guardian checks it. Both follow the address check in
+  [Reading the web](#reading-the-web).
 
 A result is kept with the task, up to 25 MB; a larger one is refused, as a video or an
 image, by its kind. Each of these tools has a switch under **Master
 Tool Authorizations** (see [Permissions](/c5/security/permissions#setting-the-level)).
 
+## After untrusted content
+
+Web pages, search results, results from an extension (MCP server), pictures from the web
+and files downloaded from it were written by people you do not know, and some are written
+to trick an agent. C5 calls that **untrusted content**, and it remembers which chats, task
+runs and scheduled runs have read it. What such work writes, and any task it creates,
+counts as untrusted too. So does everything sent to a gateway agent, and so do work and
+files from before C5 kept this record. Under the default setting, once work has read
+untrusted content:
+
+- **Broad approvals give way.** A tool at **On**, an agent's **Always Allow** and C5's
+  automatic approvals no longer cover the riskier actions — a write outside the task's
+  folder (its Code Directory included), moving a file, another task's notes or documents,
+  changing a task, an extension that writes, paid image or video generation, or a tool C5
+  does not know. A person is asked instead. Driving your screen asks too, and is refused
+  outright in tasks and schedules. An **Always** for that exact file, address or command
+  still applies, except for a file that runs as code (a script, a build or package file, a
+  git hook, a CI pipeline file, a Python start-up file), any hidden file or file in a
+  hidden folder (an editor's settings, an SSH config), and after content was flagged as a
+  likely injection. An **Always Deny** still refuses.
+  Reading, the run's own deliverable and notes, and writing in the task's folder are
+  unaffected, and an approval you give here does not use up a grant's remaining uses.
+- **Commands run checked and offline.** A command still runs on its grant, but only after
+  the Guardian checks it, told what the work read. It gets no network at all, not even
+  this computer's own services, and it may write only where any command may (see
+  [Commands and the network](#commands-and-the-network)). Without a sandbox it is not run at all, even in chat.
+- **Searches are checked and short.** The Guardian checks every search first. A search may
+  be at most 256 characters — several sent at once count together — and one call may send
+  about 1,000 characters in all; a longer one is refused and the agent searches again with
+  fewer words. A secret in a search, a web address or an extension tool that reads is
+  blocked whatever the data-loss setting. Personal data such as an email address in a
+  search follows your data-loss setting as it would otherwise: by default it is masked in
+  chat and blocked in tasks and schedules.
+- **New addresses are checked.** An address the work was not shown is checked by the
+  Guardian before it is opened. After content flagged as a likely injection it is not
+  opened at all, and the agent is told to follow a link it was given.
+- **With Guardian Vetting off**, chat asks you instead. Tasks and schedules do not open
+  new addresses or run commands, but they can still search with C5's own web search: C5
+  checks each search itself and skips one that carries a web address in any form (a plain site
+  name such as `bbc.co.uk` is fine), a code-like string, an unusually long number,
+  a secret, or personal data such as an email address or phone number, and the run is
+  told to search again with a few plain words. Those searches go only to Brave or Keyless
+  (DuckDuckGo), never to xAI, which hands a search to a model that can open pages; with
+  xAI as your only search provider, search reports that it is unavailable. A search tool
+  from an extension, such as a SearXNG or Brave MCP server, is skipped there.
+- **The approval prompt says why.** It opens with **Read untrusted content** (or **Read
+  content a safety scan flagged**), naming the sites or kinds of source the work read, and
+  says when the action would otherwise have run without asking. The waiting row in **Tool
+  Activity** shows the same line.
+- **Scheduled work does not wait.** An action that needs a person is skipped, the run
+  finishes without it, and one notification per run offers **Allow for this run** and
+  **Re-run step** (see [Schedules](/c5/using-c5/schedules)). News and research schedules
+  complete with nothing skipped, given the agent's **Always** for saving web pictures and
+  publishing its deliverable, and for commands in research.
+
+In chat, **Start a fresh conversation** makes the agent forget what it read and start
+clean, and an administrator can mark work trusted, with a reason. An administrator sets how
+strict all this is on the **After untrusted content** card in **Settings › Extensions**:
+**On (recommended)**, the default; **Strict**, which also asks before every command, every
+search and every address the work was not given, so scheduled research and news may
+produce less; **Observe only**, which blocks nothing and only records what **On** would
+have done; or **Off**. Observe only and Off turn the protection off. The details are in
+[Guardrails](/c5/security/guardrails#6-after-untrusted-content) and
+[Permissions](/c5/security/permissions).
+
 ## Tools for gateway agents
 
-Agents that run in an OpenClaw or Hermes Agent gateway have tools of their own. C5 can add
-its tools to an OpenClaw agent's: that is **Supplement Gateway with C5 Tools** in
-**Settings › Tools**, on by default, for models that can call tools. C5 then runs those
-tool calls itself, with its usual permission checks and records. C5 does not add its
-tools to Hermes Agent agents directly; an administrator can offer them to Hermes Agent and
-PicoClaw through C5's local MCP server (see
-[Egress gateway](/c5/security/egress-gateway#c5s-tools-for-hermes-agent-and-picoclaw)).
+Agents that run in an OpenClaw, Hermes Agent or PicoClaw gateway have tools of their own,
+which run inside the gateway, where C5 cannot check each call. So everything sent to a
+gateway agent counts as untrusted content from the start, and its Roster card shows
+**Untrusted from dispatch** to say so.
 
-C5 asks the gateway which tools each agent already has and adds only what is missing, so an
-agent with OpenClaw's own web search is not offered C5's as well, unless your data-loss
-checks or Network Containment are on: then C5's web search and page reader are used, because
-only they pass through those checks. C5's file, command and media tools are always offered.
-OpenClaw's own tools run inside the gateway, outside C5's checks, unless an administrator
-routes the gateway through the [egress gateway](/c5/security/egress-gateway); see
-[OpenClaw and Hermes](/c5/configuration/agent-gateways#your-agents-own-tools-come-first).
+**OpenClaw's own shell, web and other network tools are switched off** for every agent by
+default — its command line, web search and page fetch, browser, GitHub, speech, image and
+video generation, and MCP servers set up in OpenClaw, among others. C5 checks that
+OpenClaw accepted the change, and it will not send work to an agent that still has one.
+OpenClaw's own file tools reach only the agent's own workspace. Only an administrator can
+turn this off, and routing the gateway through the egress gateway is not a substitute; see
+[Native network tools](/c5/configuration/agent-gateways#native-network-tools).
+
+**C5 adds its own tools** to an OpenClaw agent's instead: that is **Supplement Gateway with
+C5 Tools** in **Settings › Tools**, on by default, for models that can call tools; only an
+administrator can change it. C5 offers its file, command, web search, page reader, picture
+and video tools even where the agent has a look-alike of its own, and runs those tool calls
+itself, with its usual permission checks, Guardian, data-loss checks and records.
+
+**Hermes Agent and PicoClaw** run shell and web tools that C5 can neither turn off nor
+check, so by default C5 uses them for chat only, never for task steps or schedules (see
+[OpenClaw and Hermes](/c5/configuration/agent-gateways#hermes-agent-and-picoclaw-are-used-for-chat-only)). C5
+does not add its tools to them directly; an administrator can offer them through C5's
+local MCP server (see
+[Egress gateway](/c5/security/egress-gateway#c5s-tools-for-hermes-agent-and-picoclaw)).
+Nobody can answer an approval there, so a call that needs one is refused at once, with a
+notification saying what to grant.
 
 ## Adding more tools
 
@@ -141,8 +363,8 @@ Two ways:
 
 - **Integrations** connect C5 to services you already use. See
   [Integrations](/c5/tools/integrations).
-- **MCP servers** are a standard way to add new abilities. See
-  [MCP servers](/c5/tools/mcp-servers).
+- **MCP servers** are a standard way to add new abilities. A new one is installed paused,
+  and only an administrator can turn it on. See [MCP servers](/c5/tools/mcp-servers).
 
 ## Seeing which tools get used
 
@@ -153,5 +375,6 @@ rather than broken.
 ## Where to go next
 
 - [Permissions](/c5/security/permissions) — set the rules.
+- [Guardrails](/c5/security/guardrails) — web content, the data-loss checks and what changes after untrusted content.
 - [MCP servers](/c5/tools/mcp-servers) — add new abilities.
 - [Computer use](/c5/tools/computer-use) — let an agent drive your screen.

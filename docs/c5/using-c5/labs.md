@@ -27,8 +27,14 @@ workshop without stopping the work happening next door.
 | **Factorial**  | Structured tests that compare options fairly. C5 quietly re-runs a small share of steps with deliberate obstacles (time pressure, a nudge to doubt itself, a misleading hint, missing context, or the task reworded), in a balanced rotation, and the **Main effects** table shows how much each obstacle costs in quality, with a range. A wide range just means there are not enough runs yet. |
 | **Classifier** | A what-if for the [classifier](/c5/tools/local-classifier)'s confidence threshold, for the built-in model or a model chosen from your providers. It changes nothing. Shown to accounts that may view Settings. |
 | **Variants**   | Different versions of a setup, so you can compare them.            |
-| **Skills**     | Specific abilities your agents can use.                            |
+| **Skills**     | Specific abilities your agents can use, each checked before it is switched on. |
 | **Recipes**    | Saved sets of steps for jobs you do again and again.               |
+| **Review**     | What C5 learned from work that read untrusted content, held until an administrator approves it. Shown to administrators only. |
+
+Members see Labs only once an administrator turns on **User View** for **Labs Page Master**
+in [Settings › Access](/c5/configuration/settings#access-user-permissions-rbac). **Variants**,
+**Skills** and **Recipes** each have their own row there too. Changing skills or variants also
+needs **User Edit** on that row and on **Labs Page Master**. Administrators see every tab.
 
 ## Recipes
 
@@ -70,9 +76,47 @@ process requires, the rules a certain client expects.
 
 You can turn skills on and off. An agent only uses the ones that are switched on.
 
-Because a skill is instructions your agents follow, every skill is scanned before it can
-be used, and one with a serious finding is switched off automatically. See
-[Skill safety](/c5/security/skill-safety) for what is checked and what is not.
+Because a skill is instructions your agents follow, a skill is used only once a security
+scan has passed the exact text it holds, or an administrator has approved that exact text
+after reading what the scan found. See [Skill safety](/c5/security/skill-safety) for
+what is checked and what is not.
+
+### When a skill switches on
+
+- **A new skill starts switched off.** Whether you add it with **Add Skill**, an agent
+  writes one during a task, or C5 installs one, it is scanned straight away and switches
+  itself on when the scan passes. Until then it shows **Waiting for security scan**.
+  Switching on a skill whose text no scan has read queues the scan instead (_Queued for
+  its security scan_); the skill switches on if it passes.
+- **Saving a change scans it again.** Saving new text for a skill that is on switches it
+  off until the scan of the new text passes (_Saved — off until the security scan of the
+  new text passes_). Editing a skill that is off leaves it off, and switching it on later
+  scans the new text first.
+- **A skill can be kept off while it waits.** Archive a new skill while it waits for its
+  scan and the scan does not switch it on; once its scan has run, restoring it does not
+  switch it on either. Do not use its switch for this: switching on a waiting skill only
+  queues its scan, and it comes on if the scan passes.
+- **The skills that come with C5 do not wait.** Each was scanned and approved before
+  release.
+
+### Skills that wait for an administrator
+
+A skill with a serious finding is switched off automatically, and a new skill with minor
+findings stays off. Only an administrator, at the machine running C5, can switch one of
+these on: switching it on opens a confirm, and its **Approve & Enable** works for an administrator alone (anyone else
+is told _Only an administrator can approve this skill_). An administrator's approval is
+recorded in the skill's **Security Audit Log**. Switching such a skill off keeps the scan's
+verdict, so it cannot later be switched back on by someone who is not an administrator.
+
+Some skills wait for an administrator even after a clean scan: one C5 learned from work
+that read web pages or other untrusted content, and one C5 recovered from a leftover
+folder on disk. These show **Held for administrator approval**, and only an administrator
+at the machine running C5 releases one: switching it on opens **Approve Held Skill?**. A
+skill learned from untrusted content is also listed under [Review](#review). Editing a held skill scans it again,
+whoever edits it, and it stays held: passing a scan never releases it. If a skill changed
+after its scan, **Approve & Enable** is refused with _This skill changed after its security
+scan — it is being scanned again_; approve it once that scan has finished. A skill an
+administrator rejects stays off for good.
 
 ## Comparing options
 
@@ -89,6 +133,15 @@ A variant's scores start again when the way its role is graded changes. From v32
 analyst is graded on a rubric of its own, so after updating, the analyst's variants show
 **—** under **Avg Score** and **Win Rate** until steps graded the new way score them; their
 **Runs** are kept. See [Analytics](/c5/using-c5/analytics#reading-the-charts).
+
+C5 also writes new versions of an agent's role prompt for itself, from past work. That work
+may have read text written to steer an agent, so every such version starts switched off: no
+task uses it, and it cannot be switched on, until an administrator approves it under
+[Review](#review). Approving one that has never been used switches it on, unless its role
+already has five versions switched on; one that was in use before it was held, or that C5
+had already retired, is approved but left off. A rejected version stays off. The versions
+that come with C5, and those from the [Mothership](/c5/mothership/overview) fleet, are not
+held.
 
 ## Evolution
 
@@ -120,6 +173,39 @@ Once your system reaches 100 completed tasks, C5 can automatically promote top-p
 prompt variants into production using learned reward models. See
 [Self-improvement milestones](/c5/using-c5/ops) for how this milestone unlocks.
 
+## Review
+
+C5 learns from its own work: review rules, skills, entries in its Learning DB, and new
+versions of an agent's role prompt. When the work it learned from read untrusted content,
+such as web pages, text in that content could have been written to steer an agent. So
+what C5 learned there is held, and no other task uses it until an administrator approves
+it. A learned rule or skill whose source C5 cannot trace is held the same way, as is every
+new version of a role prompt C5 writes for itself, and anything C5 learned before it began
+holding these.
+
+**Review** is where an administrator decides. It is for administrators only, and not on a
+device paired through [Remote Control](/c5/remote-control/overview), where it says it can be
+used only on the machine running C5. Under **Held for review**, each item is marked
+**Rule**, **Skill**, **Learning entry** or **Role prompt variant**, with its text, where it
+came from, when it was learned and, for a skill, its safety scan.
+
+- **Approve** lets other tasks use it. Approve only once you have read it and it says
+  nothing you would not want an agent to follow.
+- **Reject** keeps it out of every prompt for good. A rejected rule is switched off, and a
+  rejected skill or role prompt version stays off.
+
+Each asks you to confirm, with an optional reason that is kept in the
+[audit trail](/c5/security/audit-trail). If someone else decided an item first, C5 says so;
+reload to see the list as it is now. When nothing is held, the tab says _Nothing is waiting
+for review._
+
+Approving a skill whose scan passed switches it on; one still being scanned, or changed
+since its scan, switches on when its new scan passes. A skill the scan did not pass keeps
+its findings, and still needs an administrator's approval under
+[Skills](#skills-that-wait-for-an-administrator). For role prompt versions, see
+[Comparing options](#comparing-options). Held rules can also be approved from the **Rules**
+tab of [Human review](/c5/using-c5/hitl#rules), and held skills from the Skills tab.
+
 ## Whose results you see
 
 Labs shows results from **your own workspace**: the runs, tests and scores of the work
@@ -127,9 +213,12 @@ done there. Someone in another workspace on the same install never sees yours, a
 never see theirs.
 
 Admins have one extra switch. **All workspaces** sits in the page header (the stacked
-layers icon). Turn it on to see every workspace on this install combined. Turn it off
-to go back to your own. It is off until you turn it on, and C5 remembers your choice in
-this browser. The same switch is on Ops and Analytics.
+layers icon on a narrower window). Turn it on to see every workspace on this install
+combined; the header then shows **All workspaces · others read-only**. Another workspace's
+items are there to look at, not to change: what you change applies only to your own
+workspace's items and to what the whole install shares, such as skills. Turn it off to go
+back to your own. It is off until you turn it on, and C5 remembers your choice in this
+browser. The same switch is on Ops and Analytics.
 
 ## Should you use Labs?
 

@@ -18,7 +18,7 @@ angle:
 
 | View               | What it tells you                                              |
 | ------------------ | -------------------------------------------------------------- |
-| **Intell**         | Performance insights across your agents' work.                  |
+| **Intell**         | Performance insights across your agents' work, and the review rules their work is checked against (see [Review rules in Intell](#review-rules-in-intell)). |
 | **Agents**         | Which agents finish their work well, and which struggle.        |
 | **SubAgents**      | How well work splits up when a job gets divided.                |
 | **Skills**         | Which skills get used.                                          |
@@ -33,15 +33,51 @@ angle:
 | **Rework**         | How often work had to be done twice.                            |
 | **Tools**          | Which tools get used most, and which ones fail.                 |
 
+Administrators can always open Analytics. For anyone else it is off until an administrator
+turns on **User View** for **Analytics** in
+[Settings › Access](/c5/configuration/settings#access-user-permissions-rbac).
+
+## Review rules in Intell
+
+At the bottom of **Intell**, the **Cognitive Flywheel Rulebook** lists the review rules C5
+checks its agents' work against, with each rule's agent role, severity, stage,
+**Effectiveness** and **Status**:
+
+- **Active** — in force.
+- **Held for review** — waiting for an administrator. Every rule C5 proposes starts here,
+  and so does every rule shared with you through Mothership. A held rule is not used in any
+  review or in any agent's instructions, even if it is switched on.
+- **Pending** — not held, but switched off: after **Deactivate**, for example, or when an
+  administrator released a rule in [Labs › Review](/c5/using-c5/labs#review) that was not
+  switched on.
+
+**Approve** puts a held or pending rule in force (releasing the hold), as **Approve** does
+in [Human review › Rules](/c5/using-c5/hitl#rules).
+**Deactivate** switches an active rule off, and **Archive** removes a rule. These buttons,
+and **Fine-Distill Rules & Defects**, work only for an administrator using C5 on the machine
+itself: anyone else who presses one is told it could not be done, and nothing changes.
+
+A rule an administrator rejected in Labs › Review is not listed here and can never be
+approved. A proposal nobody reviews for 30 days expires and leaves the list (see
+[Human review › Rules](/c5/using-c5/hitl#rules)).
+
 ## Whose numbers you see
 
 Analytics shows **your own workspace**: the work done there and how it scored. Someone in
-another [workspace](/c5/configuration/workspaces) on the same install never sees yours.
+another [workspace](/c5/configuration/workspaces) on the same install sees yours only if
+they are an administrator and turn on **All workspaces**.
 
 Administrators have an **All workspaces** switch in the page header (the stacked layers icon
-on a narrower window). Turn it on to see every workspace on this install combined, and off to
-go back to your own. C5 remembers the choice in this browser. The same switch is on
-[Ops](/c5/using-c5/ops#whose-numbers-you-see) and [Labs](/c5/using-c5/labs#whose-results-you-see).
+on a narrower window). Turn it on to see every workspace on this install combined; the header
+then shows **All workspaces · others read-only**. Another workspace's numbers are there to
+look at, not to change: what you change applies only to your own workspace and to what the
+whole install shares, such as the review rules in Intell. Turn it off to go back to your own.
+It is off until you turn it on, and C5 remembers the choice in this browser.
+
+The switch works only on the machine running C5. On a device paired through
+[Remote Control](/c5/remote-control/overview), Analytics shows your own workspace however
+it is set. The same switch is on [Ops](/c5/using-c5/ops#whose-numbers-you-see) and
+[Labs](/c5/using-c5/labs#whose-results-you-see).
 
 ## Reading the charts
 
@@ -82,8 +118,14 @@ starts, or within the hour if it was already running, and never twice in one day
 C5 learns from how you use it. As it sees more of your work, it gets better at it. The
 Analytics charts are where you watch that happen.
 
+Some of what it learns waits for an administrator before any other task uses it: every
+review rule it proposes, every new version of a role prompt it writes for itself, and
+anything learned from work that read untrusted content, such as a web page. See
+[Held until an administrator approves](/c5/agents/how-c5-learns#held-until-an-administrator-approves).
+
 If you connect to [Mothership](/c5/mothership/overview), your setup also benefits from
-what works well across the whole Growther community, not just your own history.
+what works well across the whole Growther community, not just your own history. Review
+rules shared that way wait for an administrator too.
 
 ## Using this day to day
 

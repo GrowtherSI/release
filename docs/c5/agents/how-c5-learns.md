@@ -8,7 +8,8 @@ order: 5
 
 C5 gets better at your work the more it does. It tries small variations, keeps score of
 what actually worked, and leans on what has proven itself. This page explains how that
-scoring works, so you know what C5 is and is not concluding from your results.
+scoring works, so you know what C5 is and is not concluding from your results, and when
+something C5 learned has to be approved by an administrator before it is used.
 
 ## It counts, it does not guess
 
@@ -31,6 +32,12 @@ A variant is retired only when the evidence says, with high confidence, that it 
 than 15% of the time. A newer variant replaces its parent only when it is clearly better
 over at least ten graded trials each.
 
+A new version of an agent's role prompt that C5 writes for itself has to be approved
+first. It starts **switched off**: no task uses it, and it cannot be switched on in Labs,
+until an administrator approves it (see
+[Held until an administrator approves](#held-until-an-administrator-approves)). Its fair
+trial starts from there.
+
 > **From v353**, existing variants start again as unmeasured, because the old
 > averages cannot be honestly turned back into counts. For a short while C5 explores more
 > evenly before it settles. Nothing is lost: the variants themselves are all kept.
@@ -49,16 +56,107 @@ per decision.
 
 ## Skills: suggestions, not surprises
 
+C5 can write skills as well as use them. An agent can write a skill, or rewrite one,
+while it works; C5 distils a skill from a finished run in which an agent struggled before
+it found what worked, and rewrites a skill that keeps doing badly. Every skill written
+this way starts **switched off** and is scanned straight away. It switches on by itself
+only when the scan passes. One with findings, minor or serious, stays off until an
+administrator has read the findings and approves it. A rewrite works the same way: the
+skill switches off until the scan of its new text passes, so new text is never used
+before it has been scanned. See [Skill safety](/c5/security/skill-safety) for what the
+scan looks for.
+
+Some of these skills also wait for an administrator after their scan passes: one learned
+from work that read untrusted content, and every new copy of a skill that C5 splits off
+for one kind of task. See
+[Held until an administrator approves](#held-until-an-administrator-approves).
+
 C5 tracks which skills help which kinds of agent, taking into account which other skills
 were used alongside them, so a skill is not credited for a companion's work.
 
 When a skill is clearly helping an agent role, C5 **suggests** adding it to that role.
-You get a notification and decide. Since v353 it no longer adds skills to roles by itself,
-because those assignments are yours to make.
+Administrators get a notification, and you decide: assigning it is done in Labs › Skills.
+Since v353 it no longer adds skills to roles by itself, because those assignments are
+yours to make.
 
 Earlier versions did add some skills to roles automatically. On updating to v353 or later, an
 administrator gets one notification listing the assignments that look like they were made
 that way, so you can review them. Nothing is removed for you; keep the ones you want.
+
+## Held until an administrator approves
+
+C5 learns from the work it does, and some of that work reads **untrusted content**:
+anything someone outside could have written, such as a web page or search result, a
+result from an MCP server, an image from the web, or a note, file or task that such work
+wrote. Text like that can be written on purpose to steer an agent. If C5 turned it into a
+lesson, a skill or a review rule, the same instruction could reach every later task. So
+nothing C5 learns from such work reaches any other task until an administrator has read
+it and approved it.
+
+What waits for an administrator:
+
+- **Anything learned from work that read untrusted content**: a lesson for the
+  **Learning Database** (in [Ops](/c5/using-c5/ops) › Memory), a skill an agent wrote or
+  rewrote, or a skill C5 distilled from a run. A skill that such work rewrites waits
+  again, even if it was approved before.
+- **Some kinds always**, whatever the work read, because C5 cannot trace them back to one
+  piece of work: every review rule C5 proposes (including rules offered by the fleet),
+  every new version of a role prompt C5 writes for itself, and every copy of a skill C5
+  splits off for one kind of task.
+- **Everything learned before this protection was added.** C5 cannot tell what earlier
+  work read, so the lessons, review rules and skills that agents wrote or C5 distilled
+  before then wait too, and the role prompt versions C5 had written for itself were
+  switched off to wait with them. The earlier work itself counts as having read
+  untrusted content until an administrator marks it trusted.
+
+While something waits:
+
+- A **review rule** is not used in any review or prompt, even if it is switched on. In
+  [Human review › Rules](/c5/using-c5/hitl#rules) it is listed with the rules awaiting
+  approval, marked **held for review**.
+- A **skill** is switched off, and only an administrator's approval switches it on. In
+  Labs › Skills it shows **Waiting for security scan** until its scan has run, then
+  **Held for administrator approval**. Editing it or scanning it again does not release
+  it.
+- A **role prompt version** stays off and cannot be switched on in Labs › Variants.
+- A **Learning Database entry** is kept out of every other task's work.
+
+Administrators decide in [Labs › Review](/c5/using-c5/labs#review). The tab is shown
+only to administrators, and it cannot be used from a device paired through [Remote
+Control](/c5/remote-control/overview). Each item shows its text, where it came from,
+what it was learned from and, for a skill, its safety scan. **Approve** releases it;
+**Reject** keeps it out of every prompt for good. Both ask you to confirm and take an
+optional reason, kept in the [audit trail](/c5/security/audit-trail). Releasing
+something does not always switch it on. A review rule C5 proposed starts switched off,
+so after **Approve** here it still waits under **Pending Human Approval** in
+[Human review › Rules](/c5/using-c5/hitl#rules). **Approve** (or **Approve & Replace**)
+there releases a held rule and puts it in force in one step. A skill whose scan found
+something stays off until an administrator also approves it with **Approve & Enable** in
+Labs › Skills, which releases a held skill too.
+
+Approving a new role prompt version switches it on, unless five versions of that role are
+already switched on. One that had already been in use, or retired, before it was held is
+approved but left off; switch it on in Labs › Variants if you want it back. A rejected
+rule is switched off and is never offered for approval again, and a rejected skill or
+prompt version stays off.
+
+This hold applies whatever **After untrusted content** (Settings › Extensions, which only
+an administrator can change) is set to.
+The role prompts that come with C5, and those adopted from the fleet, are not held (see
+[Sharing with the fleet](#sharing-with-the-fleet)).
+
+## Merged rules are proposals
+
+C5 regularly looks over the review rules in force for each role and may propose one
+rule that does the work of several (the **Rule Consolidation Sweep** under
+[Settings › Learning](/c5/configuration/settings#learning); an administrator can also
+start it with **Run Sweep Now**). The merged rule is only a proposal. It names the rules
+it would replace, and those rules stay in force until an administrator approves it with
+**Approve & Replace** in [Human review › Rules](/c5/using-c5/hitl#rules). Until then
+nothing changes.
+
+A role whose rules have not changed since its last proposal is not looked at again, so a
+merge you reject does not come back unless the rules themselves change.
 
 ## Trusted specialists go first
 
@@ -80,7 +178,8 @@ If you are connected to the [Mothership](/c5/mothership/overview), C5 can share 
 that have proven themselves, and try ones other deployments have proven. The same rules
 apply in both directions:
 
-- C5 only shares a prompt backed by real graded results.
+- C5 only shares a prompt backed by real graded results. A rule or prompt still waiting
+  for an administrator's approval is never offered to the fleet.
 - A shared prompt is published to the fleet only when the combined evidence is
   confidently positive. The order results arrive in never changes the verdict.
 - Anything that fails C5's privacy screen is never used, and that decision is reported
@@ -90,10 +189,21 @@ apply in both directions:
   someone else.
 - A fleet prompt that has already proven itself can be switched on automatically (the
   default), and C5 switches it back off and restores what it replaced if your own results
-  show it doing worse.
+  show it doing worse. What it replaced is switched back on only if it has not since been
+  held for review or rejected.
+- Review rules from the fleet arrive switched off and wait for an administrator's
+  approval, like every rule C5 proposes.
+
+Fleet prompts are not held for an administrator's review the way prompts C5 writes for
+itself are. They are not learned from your own work: each one passes the privacy screen,
+a trial waits for you to switch it on, and every one is still judged against your own
+results.
 
 ## Where to go next
 
 - [How work gets done](/c5/agents/how-it-works) — the checks every task goes through.
+- [Labs](/c5/using-c5/labs) — the Review tab, where administrators approve or reject what
+  C5 learned.
+- [Skill safety](/c5/security/skill-safety) — how a skill is scanned before it can be used.
 - [Settings › Learning](/c5/configuration/settings#learning) — tune the learning pipeline.
 - [Human review](/c5/using-c5/hitl) — where variants and rules can be reviewed by hand.
