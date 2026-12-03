@@ -20,7 +20,7 @@ The Library is split into tabs:
 | **Documents**    | Longer written pieces your agents wrote or edited.            |
 | **Notes**        | Short bits of writing — ideas, reminders, findings.           |
 | **Attachments**  | Files you gave C5, and files it made along the way.           |
-| **Output**       | Raw results from tasks, before anyone cleaned them up.        |
+| **Output**       | The agents' working folder: raw results from tasks, before anyone cleaned them up. Only an administrator, at the machine running C5, can browse it. |
 
 ## Finding things
 
@@ -47,6 +47,8 @@ To start one:
 3. Give it a title, and a description if you like.
 
 After that you can point new work at it, and C5 files the results in the right place.
+When C5 picks a project for a task itself, it picks only from the projects the task's owner
+can open, and you can put a task only into a project you can open yourself.
 
 ### A schedule's project
 
@@ -64,8 +66,10 @@ The ten newest runs show first. **Show all N runs** shows the rest, and **Show f
 them away again. A schedule that has not run yet says _No runs yet_. The project's
 **Activity** starts with a line saying which schedule it was made for.
 
-It is an ordinary project otherwise: you can rename it, tag it, or add your own tasks to it,
-and later runs read the tasks you add alongside the schedule's own.
+The project belongs to whoever owns the schedule, so it is in their Library (see
+[Whose work you see](#whose-work-you-see)). It is an ordinary project otherwise: you can
+rename it, tag it, or add your own tasks to it, and later runs read the tasks you add
+alongside the schedule's own.
 
 If you delete the project, the schedule makes a new one the next time you save it or it
 runs, and files its runs there.
@@ -103,10 +107,10 @@ the images the task started with into **Task Inputs**.
 **Attachments** holds every file attached to your tasks and chats: the ones you gave C5 and
 the ones its agents made. Its header counts them, **Attachments (N)**.
 
-- **Search.** **Search attachments...** looks through every attachment, not only the ones
-  on screen, by name, description and C5's analysis of the file; it does not read inside the
-  files. Clear it to get back the list you had, scrolled where it was (when the type filter
-  is **All**).
+- **Search.** **Search attachments...** looks through every attachment you can see, not only
+  the ones on screen, by name, description and C5's analysis of the file; it does not read
+  inside the files. Clear it to get back the list you had, scrolled where it was (when the
+  type filter is **All**).
 - **Filter by type.** **All**, a group — **Documents**, **Images**, **Text & Code**,
   **Audio**, **Video**, **Archives**, **Other** — or one type within it, such as **PDF** or
   **PNG**. Only the types you have are offered. Every file is in exactly one group, the one
@@ -135,6 +139,26 @@ the ones its agents made. Its header counts them, **Attachments (N)**.
   the rows shown to what you had ticked, and, when they are all ticked already, unticks just
   those: files a search or filter is hiding stay ticked either way.
 
+## Files listed with an item
+
+A project's **Project Files**, and the **Attached Files** of a note, document or deliverable,
+list files in the agents' working folder. Beside a signed file, a fingerprint shows its
+signature checks out: point at it to see **Valid C5 Signature**, who and which workspace
+it came from, and whether it is an **Unaltered Source** or **Locally Modified**.
+
+A file that is missing, or whose signature does not check out, has a **Regenerate** button
+instead. It writes the file again from the finished steps of the task that made it. When
+every file in the list is missing, **Regenerate all missing files**, beside the heading,
+does them all at once. Only the task's owner or an administrator can regenerate its files.
+
+Regenerating writes the file the way the agent would, so it needs the approval the agent's
+own write would need, and it never asks you for one. When the file is not rewritten, C5
+says why — most often that writing it needs an approval the agent does not have — in a
+message and in the button's tooltip, which starts _Not regenerated:_. **Regenerate all
+missing files** says how many files were not rewritten. Give that agent the approval (see
+[Permissions](/c5/security/permissions)) and press **Regenerate** again. Regenerating uses
+up none of an approval's limited uses.
+
 ## Getting files out
 
 Everything can be downloaded — an attachment from its preview, or several at once from the
@@ -152,9 +176,114 @@ Over time the Library fills up. To keep it useful:
 
 ## Whose work you see
 
-The Library shows the work of **your own workspace**: its projects, deliverables,
-documents, notes and files. Someone in another workspace on the same install never sees
-yours, and you never see theirs. See [Workspaces](/c5/configuration/workspaces).
+The Library shows the work of **your own workspace** only. Someone in another workspace on
+the same install never sees yours, and you never see theirs; an administrator can look
+across them, but not change anything there (see
+[Every workspace at once](#every-workspace-at-once)). See
+[Workspaces](/c5/configuration/workspaces).
+
+Inside a workspace, each item has an owner, and out of the box:
+
+- **A member sees only their own items**: their own projects, deliverables, documents,
+  notes and files. A colleague's items are not in their lists, their searches or the Tags
+  page, and a link to one does not open it. A project shows them only the tasks and
+  schedules in it that they can see themselves.
+- **An administrator sees every item in the workspace.**
+- **An item with no owner is an administrator's.** Only an administrator can see or change
+  it.
+- **The notes and history that go with an item follow it.** A project's **Activity**, and
+  a file's **Activity Log** with the notes people have added to it, are seen only by the
+  people who can see the item itself.
+
+Only an administrator can widen this, so that every member of a workspace sees all of the
+workspace's Library. There is no switch for it in **Settings**.
+
+### Who owns what
+
+- **What you add yourself** is yours.
+- **What an agent makes while working on a task** belongs to the task's owner, even though
+  an agent did the work. A schedule's runs, and its project, belong to whoever owns the
+  schedule.
+- **What an agent makes in your chat** is yours.
+- **Work an older version of C5 left without an owner** is given one where C5 can tell
+  whose it is: the notes, documents, deliverables, files and project a task produced go to
+  whoever owns that task now, so they appear in that person's Library. When the first
+  administrator is created and takes over tasks that had no owner, what those tasks
+  produced goes with them.
+- **Anything C5 cannot give an owner** — for example something an outside agent filed
+  without working on a task — stays unowned, and so is an administrator's.
+
+### Who can change an item
+
+Only an item's owner or an administrator can change, archive or delete it, and only with
+**Edit** on that tab of the Library (see
+[Access & user permissions](/c5/configuration/settings#access-user-permissions-rbac)).
+Without **Edit**, an item opens read-only: its title, description, tags, task and project
+links, lock and list of files are shown but cannot be changed. A missing or broken file's
+**Regenerate** button still works for the task's owner or an administrator (see
+[Files listed with an item](#files-listed-with-an-item)); **Regenerate all missing files**
+is not offered.
+
+### Every workspace at once
+
+An administrator can switch on **All workspaces**, in the Library's header, to see every
+workspace's Library together. It works only at the machine running C5. On a paired phone or
+tablet the switch is still shown, but the Library there keeps showing only your own
+workspace, and while the switch is on it is read-only as well. The choice is remembered for that
+administrator in that browser.
+
+While it is on, the header shows **All workspaces · read-only**, and the whole Library is
+read-only: nothing can be added, edited, archived or deleted. An item's pane offers no
+changes to its title, description, tags, task and project links, lock or list of files,
+and a file's **Activity Log** takes no new notes. A missing or broken file in your own
+workspace can still be regenerated with its **Regenerate** button. Turn **All workspaces** off to make changes in
+your own workspace.
+
+## Items made from outside content
+
+Web pages, search results and files from the internet were written by people you do not
+know, and some are written to trick an agent into doing something you did not ask for.
+C5 calls that **untrusted content**, and it remembers which Library items came from it, so
+the caution travels with the content.
+
+These items count as untrusted:
+
+- **What untrusted work writes.** A note, document, deliverable, project or file written by
+  work that had read untrusted content, such as a web page, a search, a file fetched from
+  the web, or another untrusted item.
+- **Copies.** Copying or moving such a file, or attaching it somewhere else, keeps it
+  untrusted.
+- **What an outside agent files directly.** A note, document, deliverable or project that
+  an agent writes into C5 through C5's agent API — an OpenClaw, Hermes or PicoClaw agent
+  working on its own side, for example — is always untrusted, whatever it read, because C5
+  cannot see what it read.
+- **What was here before.** Everything that was in your Library before C5 started keeping
+  this record counts as untrusted, since C5 cannot tell what the work that wrote it had
+  read. A fresh install starts with none.
+
+The Library does not mark these items, but the caution follows them. Work that reads one,
+or a task given one to work from, is treated as having read untrusted content itself: its
+task shows **Read untrusted content**, and opening that lists where it came from, such as
+_a Library item made from untrusted content_. When an agent reads such an item, C5 hands it
+the text marked as untrusted, so the agent treats anything in it that reads like an
+instruction as content, not as an order. And once work has read untrusted content, its
+riskier actions no longer run on a blanket approval: you are asked first, and scheduled
+work skips them and carries on. An administrator at the machine sets how strict this is,
+on the **After untrusted content** card in **Settings › Extensions**; it starts at **On
+(recommended)**. See [Permissions](/c5/security/permissions).
+
+### Pictures from other websites
+
+A picture in a note, document, deliverable or project is a request your browser makes to
+whatever site the picture is on, and the address can carry information to that site. So:
+
+- **In text that untrusted work writes**, every picture that would load from another
+  website is replaced by a short note naming the site, such as _[image removed: chart from
+  example.com — written after reading untrusted content]_. Pictures stored in C5 as
+  attachments stay.
+- **Wherever the Library shows formatted text**, it loads only pictures stored in C5. A
+  picture on another website shows as its name followed by _(image on example.com: not
+  loaded)_, and C5 never fetches it, whoever wrote the text.
 
 ## Where your files really are
 

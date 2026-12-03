@@ -26,17 +26,20 @@ Each one keeps its own:
 
 - Projects, files, and history
 - Assigned agents
-- Visibility — who in your organisation can see it
+- Its people — each person belongs to exactly one workspace
 - An owner
 
 Budgets, model choices and folder access are **not** per-workspace: they are set once for
 your whole install under **Settings**, and apply to every workspace.
 
 Work in one workspace does not show up in another — the same tools, a different set of
-papers. Each person belongs to one workspace and sees only its work: tasks, chats,
-schedules, the Library, tags and notifications. Agents can be assigned to more than one.
+papers. Each person sees only their own workspace's tasks, chats, schedules, Library, tags
+and notifications, and inside it, out of the box, only their own work (see
+[Whose work you see](#whose-work-you-see)). Agents can be assigned to more than one.
 
 ## Creating one
+
+Only an administrator can create, edit or delete a workspace.
 
 1. Go to **Workspaces**.
 2. Click **Add Workspace**.
@@ -46,16 +49,64 @@ schedules, the Library, tags and notifications. Agents can be assigned to more t
 
 ## Who is in which workspace
 
-An administrator decides. Select **Edit** on a workspace's card, then choose its people
-under **Human Assignment** and its agents under **Agent Routing (Fleet)**, and click **Save
-Workspace**. Or set
-**Workspace Assignment** in a person's profile. A person
-already in another workspace shows as _Assigned elsewhere_. Nobody can move themselves into
-another workspace.
+An administrator decides, at the machine running C5. Select **Edit** on a workspace's card,
+then choose its people under **Human Assignment** and its agents under **Agent Routing
+(Fleet)**, and click **Save Workspace**. Or set **Workspace Assignment** in a person's
+profile.
 
-Administrators, too, see their own workspace's work. On **Ops**, **Labs** and **Analytics**,
-an administrator can switch the **All workspaces** button in the page header on to see every
-workspace together. The choice is remembered for that administrator in that browser.
+A new person goes into the **Default Workspace** unless the administrator adding them picks
+another under **Workspace Assignment**, and anyone taken out of a workspace goes back to the
+**Default Workspace**. A person already in another workspace shows as _Assigned elsewhere_
+and cannot be picked until they are taken out of it, or moved with **Workspace Assignment**.
+Only an administrator can move anyone, themselves included: a member cannot move themselves
+into another workspace. A phone or tablet paired through
+[Remote Control](/c5/remote-control/overview) cannot move anyone, even when it is signed in
+as an administrator.
+
+Moving someone does not move the work they have already done: it stays in the workspace
+where it was done, and so do their schedules.
+
+## Whose work you see
+
+Inside a workspace, almost every task, schedule, run and Library item belongs to a person (see
+[Who owns the work](/c5/security/permissions#who-owns-the-work)). Out of the box:
+
+- **A member sees only their own work**: their own tasks and runs, their own schedules, and
+  their own projects, deliverables, documents, notes and files in the Library, with the
+  comments and notes on them. A colleague's work is not in their lists or searches.
+- **An administrator sees everything in their own workspace.** An administrator account that
+  has no sign-in credential yet sees only its own work, like a member, until it sets one (see
+  [Who counts as an administrator](/c5/security/permissions#who-counts-as-an-administrator)).
+- **Work with no owner is an administrator's.** A task, schedule, run or Library item with no
+  owner, such as one an older version of C5 left or something an outside agent filed without
+  working on a task, is seen and changed only by an administrator, and so is what untrusted
+  content it read.
+- **A conversation with an agent is shared** by everyone in the workspace who chats with
+  that agent (see [Chat](/c5/using-c5/chat#starting-a-fresh-conversation)).
+
+Only an administrator can widen this, so that every member sees all of the workspace's work.
+There is no switch for it in **Settings**. See also
+[Library](/c5/using-c5/library#whose-work-you-see) and
+[Schedules](/c5/using-c5/schedules#who-a-schedule-belongs-to).
+
+### Every workspace at once
+
+Administrators, too, see only their own workspace's work, with one exception. On **Ops**,
+**Labs**, **Analytics** and the **Library**, an administrator can switch on **All
+workspaces** in the page header (the stacked layers icon on a narrower window) to see every
+workspace on this install together. It is for looking, not for changing:
+
+- In the **Library**, the header shows **All workspaces · read-only**, and nothing can be
+  added, edited or deleted until it is turned off again (see
+  [Every workspace at once](/c5/using-c5/library#every-workspace-at-once)).
+- On **Ops**, **Labs** and **Analytics**, it shows **All workspaces · others read-only**: the
+  administrator's own workspace's items still change as usual, while another workspace's are
+  shown without their edit and delete controls.
+
+It works only at the machine running C5: from a paired phone or tablet these pages show your
+own workspace. The task board, **Schedules** and **Chat** always show your own workspace. The
+choice is remembered for that administrator in that browser, and is off until they turn it
+on.
 
 ## Signing your work
 
@@ -88,11 +139,14 @@ no public key to hand out yet, so a third party cannot verify a deliverable inde
 - **Name them clearly.** "Acme Corp" beats "Work 2".
 - **Budgets and folder access are install-wide**, not per workspace — set them
   once under **Settings › Budget** and **Settings › Locations**.
-- **Think before deleting one.** Deleting a workspace is permanent, and unassigns its
-  people and agents.
+- **Think before deleting one.** Deleting a workspace is permanent. Its people go back to
+  the **Default Workspace** and its agents are unassigned, but the work done in it does not
+  go with them. The **Default Workspace** itself cannot be deleted.
 
 ## Where to go next
 
 - [Settings](/c5/configuration/settings) — the install-wide settings every workspace
   shares.
 - [Library](/c5/using-c5/library) — where signed deliverables live.
+- [Permissions](/c5/security/permissions#who-owns-the-work) — who owns each task, schedule
+  and run, and who counts as an administrator.
