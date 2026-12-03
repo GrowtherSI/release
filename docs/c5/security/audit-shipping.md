@@ -9,7 +9,10 @@ order: 10
 C5 already keeps a tamper-evident [audit trail](/c5/security/audit-trail) on the machine.
 This page is about getting a copy into the system your security team already watches, and
 producing evidence when somebody asks for it. It is for administrators: only an
-administrator can set up, test or backfill a destination.
+administrator, at the machine running C5, can set up, test, backfill or remove a
+destination. A phone or tablet paired through [Remote Control](/c5/remote-control/overview)
+is refused, even when it is signed in as an administrator. Anyone else who can open Settings
+sees the destination and its status, greyed out.
 
 Set it up under **Settings › Enterprise › Audit shipping**.
 
@@ -57,12 +60,40 @@ long outage that overflowed the queue.
 
 ## Retention and legal hold
 
-Two retention settings decide how long records stay on the machine: the audit trail and the
-operational event log. Your organisation can lock both through policy.
+The **Retention and legal hold** card, at the foot of **Audit shipping**, decides how long
+records stay on this machine. A copy you have already shipped is kept for as long as your
+own system keeps it.
 
-**Legal hold** suspends every purge, including backup rotation, until you turn it off.
-While it is on, nothing is deleted by age. Turn it on the moment you are told to preserve,
-not after.
+| Field | What it keeps | Range | Default |
+| --- | --- | --- | --- |
+| **Audit chain, days** | The audit trail | 30–365 days | 365 days |
+| **System events, days** | C5's operational event log | 31–365 days | 90 days |
+
+They are the same numbers as **Audit Trail Retention** and **System Events Retention** under
+**Settings › Storage**, so changing one place changes the other. A number outside the range
+is saved as the nearer end of it, and an audit window shorter than 30 days saved earlier is
+treated as 30. See [How long C5 keeps things](/c5/configuration/settings#how-long-c5-keeps-things).
+
+Only an administrator can change the audit window or legal hold, and only at the machine
+running C5: a paired phone or tablet is refused, even when it is signed in as an
+administrator. Anyone else sees the card greyed out. Every change to either is recorded in
+the audit trail, with who made it, and is shipped like any other entry. Your organisation
+can also lock all three through
+[policy](/c5/configuration/enterprise-policy#what-you-can-manage).
+
+**Legal hold** suspends every clean-up that deletes records by age, until you turn it off:
+the audit trail and its tool decisions, the system events, and the rotation that removes old
+backups, on this machine and off it. While it is on, nothing is deleted by age, whatever the
+day counts say, so disk use grows until the hold is lifted. One `LEGAL_HOLD_SUSPENDED_PURGE`
+entry a day records that a clean-up was held. Turn it on the moment you are told to
+preserve, not after.
+
+Legal hold is on or off, nothing in between. If C5 cannot tell which — it cannot read the
+setting, or finds a value that is neither — it treats the hold as on and deletes nothing
+that night. No `LEGAL_HOLD_SUSPENDED_PURGE` entry is written then, since nobody declared a
+hold, so look to [`growther doctor`](/c5/cli/doctor): its **Legal hold** check fails,
+saying every clean-up is suspended until the setting can be read. A script that sets legal
+hold must send on or off (true or false); anything else is refused rather than read as off.
 
 ## Evidence bundles
 
@@ -81,9 +112,9 @@ A day whose chain does not verify is still included, and the verification result
 That is deliberate: an evidence bundle that quietly omitted a bad day would be worse than
 useless.
 
-Settings has no button for this: use the command above. (A script can also ask a running C5
-for a bundle through its API; that one is written under `logs/audit/evidence` in your C5
-folder.)
+Settings has no button for this: use the command above. (A script signed in as an
+administrator can also ask a running C5 for a bundle through its API; that one is written
+under `logs/audit/evidence` in your C5 folder.)
 
 ## What is in a record
 

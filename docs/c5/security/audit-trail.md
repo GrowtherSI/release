@@ -14,7 +14,9 @@ You will find it in **Ops › Audit**.
 
 ## What it records
 
-- **Sign-ins and account changes** — passkey enrolments, logins, users created and updated.
+- **Sign-ins and account changes** — logins, passkeys enrolled and PINs or passwords set,
+  users created and updated, and any attempt from a paired device to change how an account
+  signs in, which is refused.
 - **Administrative access** — every attempt at an admin action, whether it was allowed or
   refused.
 - **Security events** — rate limits hit, blocked attempts to reach outside a permitted folder,
@@ -22,6 +24,38 @@ You will find it in **Ops › Audit**.
 - **Storage changes** — turning database encryption on or off.
 - **Tool and extension permissions** — changes to what an agent is allowed to use, and to
   search providers and integrations.
+- **Untrusted content** — `UNTRUSTED_SCOPE_TAINTED` the first time a run, a task or a chat
+  reads content someone outside could have written, such as a web page, search results or an
+  MCP tool's answer. It says what kind of source it was, which tool read it and whether a
+  safety scan flagged it — never the web address, the search words or where a file is kept.
+  `UNTRUSTED_SCOPE_CLEARED` when an administrator marks that work trusted (**Mark trusted**,
+  on a task or a run): who did it, the reason they gave, and whether the work is still
+  untrusted afterwards because of what it inherits from its task or a parent task. Marking a
+  task trusted covers its runs too. A chat cannot be marked trusted: **Start a fresh
+  conversation** (below) is the way out there. Work that reads untrusted content again after being
+  marked trusted is recorded again.
+- **Held chat actions** — in a chat that has read untrusted content, `CHAT_FENCE_HELD` for
+  each thing the agent's reply would have done in C5 (create a task or a note, add to its
+  memory, and so on) that was held for approval instead, then `CHAT_FENCE_APPLIED` or
+  `CHAT_FENCE_DISMISSED` when the person whose message it answered presses **Apply** or
+  **Dismiss**. An Apply that fails and creates nothing is recorded as a failure, and the action
+  stays waiting. Held actions are cleared out after 30 days, and `CHAT_FENCE_HOLDS_EXPIRED`
+  records how many; the entries above stay for as long as your retention keeps them. **Start a
+  fresh conversation** is `CHAT_FRESH_CONVERSATION`, recorded as a failure if C5 could not end
+  the earlier conversation (no fresh one is started then). With **After untrusted content** set
+  to **Observe only**, nothing is held, and `CHAT_FENCE_WOULD_HOLD` marks each reply whose
+  actions would have been held.
+- **Allow for this run** — `UNTRUSTED_RUN_ALLOWED` whenever someone allows an action for a run
+  that has read untrusted content, from the approval dialog or from the notification that
+  lists what a run skipped: who, which run, and which tool. **Re-run step** on that
+  notification is `UNTRUSTED_RUN_STEPS_RERUN`.
+- **Learned rules, skills and entries** — `LEARNED_ITEM_APPROVED` or `LEARNED_ITEM_REJECTED`
+  for each decision an administrator makes in **Labs › Review** on a rule, skill, Learning DB
+  entry or role prompt variant that C5 learned from work which read untrusted content, with
+  the reason when one was given. The HITL window's **Rules** tab and **Labs › Skills** can
+  release a held item too, but only Labs › Review records the decision as an entry of its
+  own, with a reason; an approval on Labs › Skills is kept in that skill's **Security Audit
+  Log**.
 - **Model calls** — `LLM_DISPATCH`, written when C5 sends a request to a model, streamed
   chat replies included. It names the model and the agent the request was for and, for work
   in a task or schedule, the run, step, role and user. It is written as the request is sent,
@@ -38,7 +72,9 @@ You will find it in **Ops › Audit**.
   (`LMSTUDIO_SETTINGS_WRITE`, including refused saves), and Hermes Agent's automatic clean-up
   and recovery (`HERMES_AUTO_CLEAN`, `HERMES_RECOVERED`).
 - **The trail's own upkeep** — `AUDIT_CHAIN_BROKEN` if a check finds the chain broken (see
-  [Why you can trust it](#why-you-can-trust-it)).
+  [Why you can trust it](#why-you-can-trust-it)), `AUDIT_RETENTION_PRUNE` when the nightly
+  clean-up removed old days, and `LEGAL_HOLD_SUSPENDED_PURGE`, once a day, while a legal hold
+  that is turned on stops a clean-up from deleting anything (see [Exporting a copy](#exporting-a-copy)).
 
 Three further records are shown in the same list, so one timeline covers everything:
 
@@ -59,8 +95,9 @@ the same length of time. See [How long it is kept](#how-long-it-is-kept).
 Ordinary settings changes are **not** here. Saving a change in most Settings areas does not
 write an audit entry. The exceptions are the security settings: a change to one of the
 [settings only an administrator can change](/c5/security/permissions#settings-only-an-administrator-can-change),
-or to Remote Control's restrictions, is recorded with who made it, and so is a paired
-device's refused attempt.
+**After untrusted content** among them, to **Audit Trail Retention** or **Legal hold** (see
+[How long it is kept](#how-long-it-is-kept)), or to Remote Control's restrictions, is recorded with who made it, and so is a paired device's
+refused attempt.
 
 ## Why you can trust it
 
@@ -89,8 +126,16 @@ telling different stories.
 
 ## How long it is kept
 
-**Settings › Storage › Audit Trail Retention** sets how many days to keep. Anything from 1 to
-365 days; the default is 90.
+**Settings › Storage › Audit Trail Retention** sets how many days to keep. Anything from 30 to
+365 days; the default is 365. A shorter window saved earlier is treated as 30 days. The same
+number appears as **Audit chain, days** under **Settings › Enterprise › Audit shipping**, in
+the **Retention and legal hold** card.
+
+Only an administrator can change it, and only at the machine running C5: a phone or tablet
+paired through [Remote Control](/c5/remote-control/overview) is refused, even when it is
+signed in as an administrator. Anyone else sees the slider greyed out; pointing at it says
+_Only an administrator can change audit retention._ Every change is recorded in the trail itself, with
+who changed it. Your organisation can also lock the setting through policy.
 
 C5 removes records **a whole day at a time**, and only once the last thing that happened that
 day has aged out of the window.
@@ -126,7 +171,7 @@ there are no fingerprints to protect and nothing is gained by keeping a day toge
 > also what the Analytics tool charts count, and those charts can look back up to 90 days. If a
 > shorter setting were applied to them, a chart would quietly show less tool activity than really
 > happened — an all-clear nobody measured — so a floor of 90 days is enforced for this kind of row.
-> Setting the slider above 90 days keeps them longer, in step with everything else.
+> With the slider above 90 days, as it is by default, they are kept as long as everything else.
 
 **System notifications** are not covered. They have no retention setting of their own and nothing
 ages them out, so a notification from two years ago will still be there, looking as current as
@@ -137,9 +182,9 @@ which only ever grows. The list shows the newest 100 of them, the newest 200 too
 and the newest 100 notifications, beside the audit rows.
 
 > **Warning**
-> So "the last 90 days" is true of the audit rows, not of the whole view. If you are answering a
-> question about what the record covers, answer it per source — the **Source** column is how you
-> tell which is which.
+> So "the last 365 days", or whatever window you chose, is true of the audit rows, not of the
+> whole view. If you are answering a question about what the record covers, answer it per
+> source — the **Source** column is how you tell which is which.
 
 There is a second, separate setting for C5's own operational events. See
 [Settings](/c5/configuration/settings).
@@ -178,12 +223,21 @@ fails rather than quietly doing nothing.
 > aged out it is gone from both copies, and every backup taken from that night onwards was
 > made after the tidy-up — so restoring one does not bring it back.
 
-**Under a preservation obligation, use legal hold instead of exporting.** An administrator can
-turn on **Legal hold**, which suspends audit pruning entirely: nothing ages out for as long as
-it is on, so the record stays complete and in place rather than depending on somebody having
-remembered to export the right days. It is a lockable policy key, so your organisation can set
-it centrally and stop it being turned off on the device. `growther doctor` reports whether a
-hold is active, and `growther evidence export` exports the held record for an auditor. See
+**Under a preservation obligation, use legal hold instead of exporting.** **Legal hold**, in
+the **Retention and legal hold** card under **Settings › Enterprise › Audit shipping**,
+suspends the clean-ups that delete the record by age: of the audit trail and its tool
+decisions, of the system events, and the rotation that removes old backups, on this machine
+and off it. Nothing in them ages out for as long as it is on, so the record stays complete and in place
+rather than depending on somebody having remembered to export the right days. While it is on,
+one `LEGAL_HOLD_SUSPENDED_PURGE` entry a day records that a clean-up was held.
+
+Like the retention window, legal hold can be turned on or off only by an administrator at the
+machine running C5, never from a paired device, and every change is recorded. If C5 cannot
+tell whether a hold is on, it treats it as on and deletes nothing that night. No
+`LEGAL_HOLD_SUSPENDED_PURGE` entry is written then, since nobody turned a hold on;
+`growther doctor` reports it instead. It is a lockable policy key, so your organisation can set it centrally and stop it being turned off on the
+device. `growther doctor` reports whether a hold is active, and `growther evidence export`
+exports the held record for an auditor. See
 [Audit shipping and evidence](/c5/security/audit-shipping#retention-and-legal-hold).
 
 ## What this is not
