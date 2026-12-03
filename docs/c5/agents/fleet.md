@@ -61,6 +61,31 @@ administrator's own [workspace](/c5/configuration/workspaces).
 
 An agent with no image shows its emoji instead. Only administrators can change pictures.
 
+## Agents on an agent gateway
+
+An agent that runs on an agent gateway — OpenClaw, Hermes Agent or PicoClaw — says
+**Untrusted from dispatch** on its **Roster** card, under its name. Its own tools run inside
+the gateway, where C5 cannot check each call, so everything sent to it counts as untrusted
+content from the start, before it has read anything. After that, an action that a broad
+approval would normally let through needs a person's answer, or an approval for that exact
+action, and work nobody is watching skips what needs approval and finishes without it. Point
+at the label for the explanation.
+
+The warning follows the agent's work: a Kanban card assigned to it carries a shield that
+explains it when you point at it, and a task whose run was sent to it shows an **Untrusted
+from dispatch** notice in its details. See
+[After work reads untrusted content](/c5/security/permissions#after-work-reads-untrusted-content)
+for what changes, and
+[Tools for gateway agents](/c5/tools/what-tools-do#tools-for-gateway-agents) for what these
+agents may use.
+
+## When an agent is removed
+
+An agent's tool permissions go with it. When an agent is removed from your fleet, every
+**Always Allow** and **Always Deny** it was given is deleted too, so a new agent with the
+same name starts with none and is asked again. See
+[When an agent asks](/c5/security/permissions#when-an-agent-asks).
+
 ## Giving agents a model
 
 **Assignment** gives a group of agents a model in one batch:
@@ -71,6 +96,8 @@ An agent with no image shows its emoji instead. Only administrators can change p
    see which key, and where to fix it.
 3. **Configure Model** — choose the model.
 4. Click **Review Assignment**, then **Confirm & Save**.
+
+Only administrators can save an assignment.
 
 Choosing an OpenRouter model,
 or one on the **Local Provider** card, saves it into that provider's own settings, and C5

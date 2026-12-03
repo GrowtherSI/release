@@ -139,17 +139,26 @@ These connections are not stopped by the offline posture either:
   Azure Blob container or an S3 bucket under **Settings › Enterprise › Enterprise storage**;
   and scheduled backups to GitHub all keep running while offline. Turn those off where you
   configured them if the machine must make no outbound contact.
-- **Tools that run inside an agent gateway, and a provider's own web search.** An
-  OpenClaw or Hermes Agent agent's own web search, web fetch, browser and shell tools
-  connect from the gateway, not from C5. A model provider that searches the web itself —
-  OpenRouter's `web` plugin or an `:online` model, for example — does it at the provider.
-  Neither passes through C5, so the offline posture, the
-  [Network Containment allowlist](../security/guardrails.md) and
-  the [data-loss checks](../security/data-protection.md) never see what they send, unless
-  the gateways are routed through the
-  [egress gateway](../security/egress-gateway.md), which applies offline, the allowlist and
-  the audit trail to their connections. Routing is on **Auto** by default, so it starts by
-  itself whenever one of those rules is on. C5 does not remove these tools by default; see
+- **Hermes Agent's and PicoClaw's own tools, in a chat with them.** A gateway's own web
+  search, browser and command line run inside the gateway and connect from there, not
+  from C5, so the offline posture, the
+  [Network Containment allowlist](../security/guardrails.md) and the
+  [data-loss checks](../security/data-protection.md) never see what they send. By
+  default C5 keeps such tools out of everything but that chat: it turns off OpenClaw's
+  own shell, web and other network tools for every agent, never sends Hermes Agent or
+  PicoClaw task steps, scheduled tasks or C5's own background work, removes a cloud
+  provider's own web search (OpenRouter's `web` plugin, `:online` models, OpenAI's search
+  option) from C5's requests, and skips models that only search the web. While the
+  gateways are routed through the [egress gateway](../security/egress-gateway.md),
+  offline, the allowlist and the audit trail apply to the connections those tools make.
+  **Route agent gateways through C5** is on **Auto** by default, which routes them
+  whenever an egress rule is on (the data-loss checks, which are on by default, Network
+  Containment, **System Control** or the offline posture). A program that
+  ignores its proxy settings, such as a command or a browser that Hermes Agent or
+  PicoClaw starts, still goes round it. Only an administrator can turn off the default
+  that keeps those tools out; if one does, every gateway's own tools can run in any kind
+  of work and are covered by the offline posture only while the gateways are routed, and
+  the providers' own web search is outside the offline posture again. See
   [Native network tools](agent-gateways.md#native-network-tools).
 
 `growther update` run by hand still contacts the platform. The three model
@@ -515,7 +524,7 @@ earlier, before C5 kept the proxy out of them, or by an older version after a
 rollback, are cleaned when C5 shows them. C5 cannot know which proxy an old
 line refers to, so in those lines it hides every network address in a
 connection error except this machine's own, and shows *(address withheld)*.
-**The log file itself is not rewritten**: older lines still contain the address
+**The log file itself is not rewritten**: older lines still hold the address
 on disk, for anyone who can open `logs/errors.log` on the machine.
 
 **Where an administrator sees which proxy failed:**

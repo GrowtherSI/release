@@ -1,53 +1,111 @@
 ---
 title: OpenClaw and Hermes
-description: How C5 works with agent gateways, the suggestions on their Config tabs, restarts, and what C5 does when a gateway goes down.
+description: How C5 works with agent gateways (OpenClaw, Hermes Agent and PicoClaw), which tools their agents use, why work sent to them counts as untrusted, the suggestions on their Config tabs, restarts, and what C5 does when a gateway goes down.
 order: 11
 ---
 
 # OpenClaw and Hermes
 
-OpenClaw and Hermes Agent are **gateways**: separate programs that run agents with their own
-tools, and that C5 hands work to. You turn each one on in **Settings › Integrations**, where
-its card shows whether it is connected and has a **Restart** button. Each gateway you turn on
-also adds a **Config** tab with its icon (hover it to read _OpenClaw Config_ or _Hermes
-Config_) for its own settings file; how its optimizers work is in
-[Config tabs and optimizers](/c5/configuration/model-providers#config-tabs-and-optimizers).
+OpenClaw, Hermes Agent and PicoClaw are **gateways**: separate programs that run agents with
+their own tools, and that C5 hands work to. You turn each one on in **Settings ›
+Integrations**, where its card shows whether it is connected; the OpenClaw and Hermes cards
+also have a **Restart** button.
+Each gateway you turn on also adds a **Config** tab with its icon (hover it to read its name,
+such as _OpenClaw Config_ or _Hermes Config_) for its own settings file; how its optimizers
+work is in [Config tabs and optimizers](/c5/configuration/model-providers#config-tabs-and-optimizers).
 
-## Your agents' own tools come first
+## Which tools your agents use
 
-A gateway gives its agents tools of their own, such as web search. C5 can add its tools on
-top: **Settings › Tools › Supplement Gateway with C5 Tools** (on by default; only an
-administrator can change it). See also
-[Tools for gateway agents](/c5/tools/what-tools-do#tools-for-gateway-agents).
+<a id="your-agents-own-tools-come-first"></a>A gateway gives its agents tools of their own,
+such as web search, a browser and a command line. Those run inside the gateway, where C5's
+approvals, the guardian, the [data-loss checks](/c5/security/data-protection) and the audit
+trail never see them. So C5 works the other way round:
 
-C5 now asks the gateway what each agent already has, and adds only what is missing. So an
-agent with its own web search no longer sees two web searches, and its prompts carry fewer
-tool descriptions. Two rules hold:
+- **C5 adds its own tools** to OpenClaw agents: **Settings › Tools › Supplement Gateway with
+  C5 Tools** (on by default, for models that can call tools; only an administrator can change
+  it). Web search, reading a web page, files, commands, and pictures or video all go through
+  C5's versions, which ask for permission where needed, are checked, and are recorded. Files
+  and commands work inside your task's working folder. See also
+  [Tools for gateway agents](/c5/tools/what-tools-do#tools-for-gateway-agents).
+- **OpenClaw's own shell, web and other network tools are turned off** for every agent, on
+  every installation, by default. Its own file tools stay, but reach only the agent's own
+  OpenClaw workspace. See [Native network tools](#native-network-tools).
+- **Hermes Agent and PicoClaw** can be offered C5's tools through C5's local MCP server
+  instead (see
+  [Egress gateway](/c5/security/egress-gateway#c5s-tools-for-hermes-agent-and-picoclaw)).
+  C5 cannot turn their own tools off, so by default they are used for chat only; see
+  [Hermes Agent and PicoClaw are used for chat only](#hermes-agent-and-picoclaw-are-used-for-chat-only).
 
-- **Web search and reading a web page** are left to the agent's own tools only while your
-  egress controls are off. While **Block PII Exfiltration** or **Zero-Trust Default** is
-  on (**Settings › Guardrails**, see [Guardrails](/c5/security/guardrails)), C5's
-  own versions are used, because only they are checked by those controls.
-- **Files, commands, and pictures or video** always use C5's tools. They work inside your
-  task's working folder, and they go through C5's approvals, safety checks and audit trail,
-  which the gateway's own tools do not.
+If you turn **Supplement Gateway with C5 Tools** off while OpenClaw's own network tools are
+off, OpenClaw agents have no web search and no command line at all.
 
-If C5 cannot ask the gateway (it is restarting, say), it adds all of its tools, as before.
+## Work sent to a gateway counts as untrusted
+
+A gateway agent's own tools run inside the gateway, where C5 cannot check each call. Even with
+OpenClaw's network tools turned off, an agent still reads the files and memory notes it wrote
+earlier in its own workspace, which C5 never sees. So every conversation or run C5 hands to an
+OpenClaw, Hermes Agent or PicoClaw agent is treated as having **read untrusted content from
+the start**, whatever else is set. No agent is exempt.
+
+The same rules then apply as after reading a web page (see
+[Guardrails](/c5/security/guardrails) and **Settings › Extensions › After untrusted
+content**): an action that would normally run on a broad approval needs a person, or an
+approval for that exact action; commands C5 runs for that work get no network and can change
+files only in the task's folder; and work nobody is watching skips what needs approval and
+finishes without it.
+
+You can see it in three places:
+
+- **Untrusted from dispatch** on the agent's card in **Fleet › Roster**.
+- A shield on a Kanban card assigned to a gateway agent; hover it for the explanation.
+- An **Untrusted from dispatch** notice in a task's details when its run was sent to one.
+
+It also changes a few other things:
+
+- **OpenClaw's own multi-agent mode** (the swarm) is never given a run that has read untrusted
+  content, and every run sent to OpenClaw has. Instead, C5 delivers the work already done with
+  a note of what is missing, or, with nothing done, the task waits in **Blocked** (see
+  [The recovery team](/c5/agents/how-it-works#the-recovery-team)). An administrator who has
+  checked what a run read can mark it trusted.
+- **What an agent creates in C5 directly.** A gateway agent can create notes, documents,
+  deliverables, projects and tasks, and write memory files, in C5 directly, without going
+  through C5's tools. These always count as untrusted content: work that later reads them is
+  treated as having read untrusted content, a task created this way starts untrusted, and
+  pictures in its text that would load from another website are removed.
+- **Pictures.** When C5 analyses or describes an image from the web, or any image in work that
+  has read untrusted content (so any image a gateway agent asks C5 to look at, and a web
+  picture in your Library), it uses only a model with no tools of its own: a cloud model
+  provider, or a local model such as [LM Studio](/c5/configuration/lm-studio). It never uses
+  an OpenClaw, Hermes Agent or PicoClaw agent for this, even when you picked one in chat.
+  Without such a model that can see images, C5 refuses the analysis with a message saying
+  why, and a picture in your Library shows that its analysis failed. A picture you attach to
+  a message in a chat with a gateway agent is still sent to that agent with your message.
+- **Web pages.** By default, an agent that reads a web page gets a summary written by a model
+  with no tools (the **Quarantined reader for web pages**; see
+  [Guardrails](/c5/security/guardrails#the-quarantined-reader)).
+  If you have only gateways and no cloud or local model, add C5's tool-free web reader agent
+  to OpenClaw (below); without either, agents get no page text, and scheduled news and
+  research work from search results alone. Hermes Agent and PicoClaw are never used to read
+  web pages.
 
 ## Suggestions on the OpenClaw Config tab
 
-Besides tuning the gateway itself, the OpenClaw **Config** tab's optimizers now suggest
-these, about how it works with C5:
+Besides tuning the gateway itself, the OpenClaw **Config** tab's optimizers suggest these,
+about how it works with C5:
 
 | Suggestion | Group | What it does |
 | --- | --- | --- |
 | **Add C5's Lean Health-Ping Agent** | Reliability | Adds a small agent named `c5-ping`, with no tools, no skills and no workspace files, on your agents' default model. C5 uses it to check that the gateway is alive. Without it, C5 checks by sending a message to your `main` agent, whose large prompt can overflow a local model, so a healthy gateway can look dead and be restarted for nothing. |
 | **Deny All Tools on C5's Health-Ping Agent** | Reliability | Shown when `c5-ping` exists but still has tools. C5 uses the agent only once all its tools are turned off. |
-| **Trim Native Tools for "…"** | Performance | For an agent with OpenClaw's full tool set: switches it to a small set (files, shell, web, memory, sub-agents, skills). The full set puts about 37,000 tokens of tool descriptions into every prompt, most of a local model's budget. Add back anything the agent needs. |
-| **Stop Inheriting Global Native Tools** | Harden | When a global tool list gives many agents OpenClaw's own file and shell tools: clears it, so those agents use C5's instead. Agents with their own list (such as `main`) are not affected. |
-| **Native Network Tools Bypass C5 Egress Controls** | Harden | Advice only, nothing to apply. Names the agents that can reach the internet with OpenClaw's own tools, which C5's egress controls do not see. See [Native network tools](#native-network-tools). |
+| **Add C5's Tool-Free Web Reader Agent** | Harden | Adds an agent named `c5-reader` with no tools, no skills and no workspace files or memory, on your agents' default model. C5 reads web pages with it only when you have no cloud or local model, and only after OpenClaw confirms, for every page, that the agent has no tools at all. A cloud or local model, when you have one, is always used first. |
+| **Make C5's Web Reader Agent Tool-Free** | Harden | Shown when `c5-reader` exists but still has tools, skills or workspace files. C5 uses it only once they are gone. |
+| **C5's Web Reader Agent Is Not Tool-Free** | Harden | Advice only, nothing to apply. Shown when `c5-reader` has its own list of allowed tools, so C5 does not use it to read web pages. Remove that list from the agent by hand; it should only deny every tool. |
+| **Trim Native Tools for "…"** | Performance | For an agent with OpenClaw's full tool set: switches it to a small set (files, shell, web, memory, sub-agents, skills). The full set puts about 37,000 tokens of tool descriptions into every prompt, most of a local model's budget. Add back anything the agent needs. The shell and web tools in the set stay off while C5 keeps OpenClaw's own network tools turned off. |
+| **Stop Inheriting Global Native Tools** | Harden | When a global tool list gives many agents OpenClaw's own file tools: clears it, so those agents use C5's instead. Agents with their own list (such as `main`) are not affected. |
+| **Native Shell and Web Tools Bypass C5's Permissions** | Harden | Advice only, nothing to apply. Shown only while some agents can still use OpenClaw's own shell, web or other network tools, and names them. C5 turns those tools off itself within a few minutes, or before the next work it sends; if you still see this, OpenClaw refused the change (the administrators are notified) or an administrator turned it off. See [Native network tools](#native-network-tools). |
 
-`c5-ping` is C5's own agent. It does not appear in your agent lists or in chat.
+`c5-ping` and `c5-reader` are C5's own agents. They do not appear in your agent lists or in
+chat.
 
 **Suggestions that were removed.** Several older suggestions wrote settings that newer
 versions of OpenClaw no longer accept, and OpenClaw refuses a settings file with even one
@@ -109,21 +167,104 @@ Clean Native-Inputs Media Cache**.
 ## Native network tools
 
 A gateway's own tools, such as its web search, browser or command line, run inside the
-gateway, so C5's checks on its own tools do not see them. There are two ways to bring them
-under your network rules, both for administrators:
+gateway, so C5's approvals, the guardian, the data-loss checks, your network rules and the
+audit trail do not see them. C5 therefore turns them off **by default, on every
+installation**, whatever your other network rules say.
 
-- **Route the gateways through the egress gateway** (**Auto** by default: on whenever an
-  egress rule is on). Their tools keep working, and their connections are checked against
-  your rules and recorded. This is the recommended way; see [Egress gateway](/c5/security/egress-gateway), including what it
-  cannot cover.
-- **Turn the gateways' network tools off** while an egress rule is on (also off by default).
-  C5 then turns off OpenClaw's network tools for every agent, checks that OpenClaw accepts
-  the change and records it; it will not send work to an agent that still has one; and cloud
-  providers' own web search is not used. Agents still search and read the web through C5's
-  own tools. This removes capability C5 does not fully replace (browsing, speech, GitHub,
-  background commands, MCP servers configured in OpenClaw), and turning it off again restores
-  exactly what C5 changed. See the settings table in
-  [Egress gateway](/c5/security/egress-gateway#the-settings).
+### What C5 changes in OpenClaw
+
+C5 turns off OpenClaw's own shell, web and other network tools for every agent: the command
+line and background commands, web search and web fetch, the browser, deep research, GitHub,
+file transfer to paired devices, speech, image and video generation, and MCP servers
+configured in OpenClaw, among others. It checks that OpenClaw accepts the change and records
+it in the audit trail. Your agents search, read the web and run commands through C5's own
+tools instead, which ask for permission, are checked by the guardian and the data-loss checks,
+and are recorded. This removes some things C5 does not fully replace, such as browsing,
+speech, GitHub and MCP servers configured in OpenClaw.
+
+- **Checked before every message and task step.** If OpenClaw's settings lose the change (an
+  edit by hand, a save from the OpenClaw **Config** tab, `openclaw doctor`, or OpenClaw
+  restoring an older copy), C5 notices before it sends the next message or task step. It
+  writes the change back first or, if OpenClaw will not accept it, sends nothing to that
+  agent until it is fixed and notifies the administrators. C5 also checks every few minutes.
+- **No work for an agent that still has one.** If an agent's own tool list still holds one of
+  those tools, C5 does not send it work, says why, and notifies the administrators.
+- **File tools stay inside the agent's workspace.** OpenClaw's own file tools (read, write,
+  edit and apply patch) stay on, but C5 sets OpenClaw's options that keep them inside the
+  agent's own OpenClaw workspace, and undoes an agent's own setting that would widen them.
+  C5 sends no work to an agent while those options are off, or while its workspace is your
+  home folder or holds OpenClaw's own settings: from there the agent could change OpenClaw's
+  settings or your shell's start-up files, and turn its tools back on.
+- **A conversation set to Full is refused.** In OpenClaw, a session's own permission mode
+  overrides those options. C5 does not send a message or task to an OpenClaw session whose
+  permission mode is **Full**, or whose folder is your home folder or OpenClaw's settings
+  folder. The message says what to do: set that session to **Workspace** in OpenClaw, or
+  start a new conversation. C5 does not change the session's mode itself.
+
+Cloud providers' own web search is not used either: OpenRouter's web plugin, `:online` models
+and OpenAI's search option are removed from requests, and models that only search the web
+(such as Perplexity Sonar) are skipped, so the next model in line answers.
+
+### Hermes Agent and PicoClaw are used for chat only
+
+Hermes Agent and PicoClaw also run their own shell, code and web tools inside their gateways,
+and C5 can neither turn them off nor check that they are off. So, by default, C5 sends them
+**only chat**:
+
+- A task step, including one of a scheduled task, that would have gone to Hermes or PicoClaw
+  goes to the next coordinator in the list instead (an OpenClaw agent, or a cloud or local
+  model), and the step says why.
+- C5's own background work (checking new skills, reviews, quality evaluations, practice runs)
+  is not sent to them either, because it carries text C5 has not checked yet.
+- If Hermes or PicoClaw is the only coordinator under **Task Priority**, or under **System
+  Priority** for background work (**Settings › Integrations › Coordinator Priority**), that
+  work waits until you add another.
+- The administrators get one notification explaining it, _C5 did not send work to Hermes
+  Agent_ (or _to PicoClaw_).
+
+Chatting with Hermes Agent or PicoClaw works as before.
+
+### Routing the gateways through the egress gateway
+
+**Route agent gateways through C5** (**Settings › Tools**, administrators only; **Auto** by
+default, which routes whenever an egress rule is on) still applies your network rules to the
+connections the gateways make, and records them. That matters most for what C5 cannot turn
+off. It is not a replacement for turning the tools off: a command line that is routed still
+runs commands nobody approved. See [Egress gateway](/c5/security/egress-gateway), including
+what routing cannot cover.
+
+### Turning it off
+
+Only an administrator can turn this off, with the stored setting **Deny providers' native
+network tools** (`native_egress_deny_strategy`) set to `off`; it has no switch in Settings.
+See the settings table in [Egress gateway](/c5/security/egress-gateway#the-settings).
+Turning it off:
+
+- puts back exactly what C5 changed in OpenClaw's settings, including the options that kept
+  its file tools in the workspace;
+- lets cloud providers search the web themselves again;
+- lets Hermes Agent and PicoClaw take task steps, scheduled tasks and background work again.
+
+Work sent to a gateway agent still counts as untrusted, and OpenClaw's swarm is not used at
+all, because it needs an agent with none of those tools. Turn it off only if you accept that
+those agents then run commands and reach the web with nobody approving each call.
+
+## Who owns the tasks a gateway creates
+
+Every task belongs to a person. Two settings in **Settings › Tools**, both for administrators
+only, say whose tasks the gateways create:
+
+- **Who owns the tasks it creates**, under **Serve C5's tools to Hermes and PicoClaw (MCP)**
+  in the **Egress gateway** card: a task Hermes Agent or PicoClaw creates through C5's tools
+  belongs to this person. It starts as **Nobody (refuse task requests)**, and while nobody
+  is chosen those requests are refused.
+- **Chat interceptor account links**: a `/c5 task` sent from a conversation that runs through
+  OpenClaw, by a participant your installation allows, belongs to the C5 account linked to
+  that participant here, and lands on that person's board. A participant with no link cannot
+  create tasks, and is told where the link is set. Participant names are matched ignoring
+  capital letters, so the same participant cannot be linked twice.
+
+A link to an account that does not exist or is disabled is refused when you save it.
 
 ## Where to go next
 
@@ -131,4 +272,5 @@ under your network rules, both for administrators:
 - [Egress gateway](/c5/security/egress-gateway)
 - [What tools do](/c5/tools/what-tools-do)
 - [Guardrails](/c5/security/guardrails)
+- [Permissions](/c5/security/permissions)
 - [Common issues](/c5/troubleshooting/common-issues#gateways-and-local-models)

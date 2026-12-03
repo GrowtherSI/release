@@ -78,12 +78,50 @@ connect it like any other provider and C5 will list everything it offers.
 
 This is a simple way to try lots of models without signing up everywhere.
 
+## What needs a cloud or local model
+
+OpenClaw, Hermes Agent and PicoClaw are agent gateways, not model providers: they run agents
+that keep tools of their own (see [OpenClaw and Hermes](/c5/configuration/agent-gateways)).
+Some of C5's work goes only to a model with no tools of its own (a cloud provider, OpenRouter
+included, or a local model), and some of it never to Hermes Agent or PicoClaw. If you use only
+agent gateways, add at least one cloud or local model as well; with OpenClaw alone, part of
+this work still runs, as below. A cloud or local model is needed for:
+
+- **Reading web pages.** While the quarantined reader is on (the default), an agent that reads
+  a web page gets a summary written by a separate model with no tools (see
+  [The quarantined reader](/c5/security/guardrails#the-quarantined-reader)). C5 uses the first
+  cloud or local model in **Coordinator Priority**, looking first in the column for the work
+  at hand. With none, it can use OpenClaw's tool-free reader agent, which an administrator
+  adds from the OpenClaw **Config** tab: **Harden**, then **Add C5's Tool-Free Web Reader
+  Agent**. C5 reads a page with that agent only after OpenClaw confirms, for every page, that
+  it has no tools at all. Hermes Agent and PicoClaw never read web pages. With neither, agents
+  get no text from a web page they read (the result says why), and scheduled news and
+  research finish from search results alone.
+- **Pictures from the web.** An image from the web, or any image looked at in work that has
+  read untrusted content, is shown only to a cloud or local model that can see images, never
+  to a gateway agent. Without one, C5 refuses to analyse it and says why.
+- **Tasks and C5's background work.** By default C5 sends Hermes Agent and PicoClaw only
+  chat, because it can neither turn off nor check their own shell, code and web tools. A task
+  step, including one of a schedule, goes to the next coordinator under **Task Priority**
+  instead, and C5's own background work (checking new skills, reviews, quality evaluations,
+  practice runs) to the next under **System Priority**. If the only coordinators in one of
+  those columns are Hermes Agent, PicoClaw or both, that work cannot run until a cloud or
+  local model, or OpenClaw, is turned on. See
+  [Hermes Agent and PicoClaw are used for chat only](/c5/configuration/agent-gateways#hermes-agent-and-picoclaw-are-used-for-chat-only).
+
+**Coordinator Priority** is in **Settings › Integrations**, with columns for **Chat
+Priority**, **Task Priority** and **System Priority**. Every provider and gateway that is
+turned on appears in each column. Only an administrator can turn one on or off, or change the
+order.
+
 ## Config tabs and optimizers
 
 Each gateway or model provider you turn on in **Settings › Integrations** adds a **Config**
 tab at the end of the Settings tab bar, marked with that provider's icon. Hover the icon to
 read its name, such as _OpenClaw Config_, _Hermes Config_ or _LM Studio Config_. A Config tab
-holds that provider's own settings.
+holds that provider's own settings. The OpenClaw, Hermes and PicoClaw Config tabs open only
+for an administrator, and not from a device paired through Remote Control; anyone else sees a
+note saying so.
 
 On the OpenClaw and Hermes Agent tabs, a row of **optimizer** buttons sits above the
 settings: **Harden**, **Performance**, **Reliability** and **Quality**. Each one checks the
@@ -110,8 +148,9 @@ refused while the raw text holds edits you have not saved.
 OpenClaw's suggestions tune the gateway itself, such as its web search caches, model
 fallbacks and session upkeep.
 
-Some suggestions are about how OpenClaw works with C5, such as the lean health-ping agent;
-see [OpenClaw and Hermes](/c5/configuration/agent-gateways#suggestions-on-the-openclaw-config-tab).
+Some suggestions are about how OpenClaw works with C5, such as the lean health-ping agent and
+the tool-free web reader agent; see
+[OpenClaw and Hermes](/c5/configuration/agent-gateways#suggestions-on-the-openclaw-config-tab).
 C5 can also hand its own tools to OpenClaw agents; see
 [Tools for gateway agents](/c5/tools/what-tools-do#tools-for-gateway-agents).
 
@@ -122,7 +161,7 @@ gateway serves several profiles: watchdog limits that stop the gateway while it 
 sessions that are never pruned, caches with no limit, and missing fallback providers,
 secret redaction or stall guards.
 
-For an administrator, the tab also looks inside Hermes's own folder and adds what it finds:
+The tab also looks inside Hermes's own folder and adds what it finds:
 
 | Suggestion | What it means |
 | --- | --- |
@@ -131,7 +170,7 @@ For an administrator, the tab also looks inside Hermes's own folder and adds wha
 | **Prune & Compact Oversized Profile Databases** (**Performance**, advice only) | Profile databases over 500 MB, with the `hermes` commands that shrink them |
 | **Recent Watchdog Crash-Loop Fires Detected** (**Reliability**, advice only) | Hermes's watchdog stopped the gateway recently. Apply the watchdog fix and clean the media cache, then restart the Hermes gateway |
 
-The two buttons need permission to change settings.
+Like the rest of the tab, the two buttons work only for an administrator.
 
 ## OpenRouter routing settings
 
@@ -193,10 +232,16 @@ answers C5 reads line by line; such plans now work as with every other provider.
   `"response_healing"`, `"context-compression"`). To give a plugin options, write it in
   **Raw JSON** as an entry with an `id`, such as `{"id": "web", "max_results": 3}`; to keep
   one off, give it `"enabled": false`. A save from the tab keeps such an entry with its
-  options. Its switch shows what requests carry: on, unless the entry says
-  `"enabled": false`. Flipping that switch changes only `enabled`, and keeps the options.
-  The `web` plugin, like an `:online` model, searches the web at OpenRouter, outside C5's
-  allowlist and data-loss checks; see
+  options. Its switch shows whether the entry is on: on, unless it says `"enabled": false`.
+  Flipping that switch changes only `enabled`, and keeps the options.
+- **Web Search** (the `web` plugin), like an `:online` model, would search the web at
+  OpenRouter, outside C5's allowlist and data-loss checks. So, by default, C5 takes both out
+  of every request, whatever the switch shows: the model answers without searching, and
+  agents can still search with C5's own web search. A model that only searches the web, such
+  as Perplexity Sonar, is skipped, and the next model in line answers. Only an administrator
+  can change this, with the same setting that keeps OpenClaw's own network tools off; see
+  [Native network tools](/c5/configuration/agent-gateways#native-network-tools). Once it is
+  changed, OpenRouter searches as configured, and the offline setting does not stop it; see
   [What offline does not cover](/c5/configuration/network#what-offline-does-not-cover).
 
 ### When a save is refused
@@ -290,4 +335,6 @@ When both apply, only **Skipped** is shown. See
 ## Where to go next
 
 - [Choosing models](/c5/agents/model-routing) — match the model to the job.
+- [OpenClaw and Hermes](/c5/configuration/agent-gateways) — agent gateways, and what C5
+  sends them.
 - [Budgets](/c5/using-c5/ops) — keep spending under control.
