@@ -8,8 +8,10 @@ order: 11
 
 Some things C5 will not decide alone. A task can pause until someone signs it off, the
 guardian can block an agent's tool call, and C5's self-improvement proposes rules and
-training examples that a person confirms. All of them wait in one place: the **HITL**
-(human-in-the-loop) window.
+training examples for an administrator to confirm. All of them wait in one place: the
+**HITL** (human-in-the-loop) window. An agent's request to use a tool is answered in a
+prompt of its own instead (see
+[When an agent asks to use a tool](#when-an-agent-asks-to-use-a-tool)).
 
 ## Opening it
 
@@ -47,16 +49,18 @@ pass. Three tabs follow other rules, the ones C5 itself applies to their decisio
 - **Rules** and **Training**: their buttons are for an administrator at the machine running
   C5. Anyone else, and any device paired through Remote Control, sees the lists without
   them, whatever their HITL permission.
-- **Variants** follows the **Variants** row under **Labs** in **Settings › Access**, not
-  this one: its **View** lists the proposed variants, and its **Edit** approves or rejects
-  them, with or without **Edit** here.
+- **Variants** follows the **Variants** row under **Labs Page Master** in **Settings ›
+  Access**, not this one, and that row counts only while **Labs Page Master** grants the
+  same: **View** on both lists the proposed variants, and **Edit** on both approves or
+  rejects them, with or without **Edit** here.
 
 **Guardian blocks** and **Teach the classifier** are for administrators, and never on a
-device paired through [Remote Control](/c5/remote-control/overview). The account needs a
-second factor (a passkey, or a sign-in your identity provider marks as multi-factor), unless
-the install was set up without any sign-in. On an install bound beyond this machine
-(`GROWTHER_BIND_HOST`), an administrator signed in from another computer's browser sees them
-too: what counts is the role, not where the browser runs.
+device paired through [Remote Control](/c5/remote-control/overview). Like every
+administrator, the account needs a sign-in credential: a passkey, a password or a PIN, any
+one of them, or for an account from single sign-on or a directory, that sign-in. On an
+install bound beyond this machine (`GROWTHER_BIND_HOST`), an administrator signed in from
+another computer's browser sees them too: what counts is the role, not where the browser
+runs.
 
 ## The tabs
 
@@ -66,7 +70,7 @@ too: what counts is the role, not where the browser runs.
 | **Guardian blocks** | Administrators | Tool calls the guardian refused, waiting for a verdict |
 | **Teach the classifier** | Administrators, while something is asked | Questions whose answers measure the [classifier](/c5/tools/local-classifier) |
 | **Evaluations** | Anyone who may use the window | How C5's review rules have classified recent runs |
-| **Variants** | Anyone who may use the window; its lists need **View** on **Labs › Variants** | Proposed changes to how agents work, and the variants already kept |
+| **Variants** | Anyone who may use the window; its lists need **View** on **Labs Page Master** and its **Variants** row | Proposed changes to how agents work, and the variants already kept |
 | **Analysis** | Anyone who may use the window | The Retrospective Loop |
 | **Rules** | Anyone who may use the window | Review rules C5 proposed, and the rule book in force |
 | **Training** | Anyone who may use the window | Defects C5 found in past steps, to confirm or reject |
@@ -92,6 +96,17 @@ there. Drag it out of the block first; that is also how you approve the sub-task
 If a task has [post-completion recipes](/c5/using-c5/productivity#running-recipes-after-a-task-finishes)
 lined up on it, those recipes start automatically once the task reaches **Done**, with the
 deliverables you just signed off.
+
+**A step that waits for sign-off waits every time.** A recipe step that asks for a person's
+approval asks on every run, however often it was approved before, unless its task has
+**Automated Review** on. Only an administrator, at the machine running C5, can let earlier
+approvals stop it asking, with **State Machine HITL Decay** under **Global Rules** in
+**Settings › Autonomy**. It is off by default (_Off — every approval step asks a
+person, every time_). Turned on, a step a person has approved **State Machine HITL Decay
+Threshold** times in a row (5 unless changed, from 1 to 20) stops asking, for every later run
+and whatever its input. C5 keeps counting approvals while it is off, so a step already
+approved that many times stops asking as soon as it is turned on. If C5 cannot read either
+setting, the step asks.
 
 ### Every decision needs a reason
 
@@ -121,8 +136,24 @@ made here does: C5 records it as a human label and learns from it.
 If a step keeps failing on a run at autonomy level 1, 2 or 3, the run stops and its task
 waits in **Blocked** with a request here asking what to do. Nothing else happens until you
 decide: C5 does not hand a run you chose to supervise to an unsupervised recovery team,
-and it never raises the run's autonomy level on its own. Runs at level 4 or 5 already work
-on their own, so a recovery team takes over and the request is there for you to review.
+and it never raises the run's autonomy level on its own. Only an administrator, at the
+machine running C5, can ask for level 4 or 5, and only a task an administrator owns runs
+above level 3; everyone else's tasks run at level 3 at most, whatever level was saved on
+them.
+
+A run at level 4 or 5 already works on its own, so a recovery team (OpenClaw's own
+multi-agent mode) takes over, and the request is here for you to review. That team works
+outside C5's permissions, so C5 hands a run to it only when nothing stands in the way:
+
+- **C5 refused a tool during the run**, at any step and not only the one that failed: a
+  **Deny**, a tool set to **Disabled**, an approval nobody answered, the guardian or a
+  data-loss check. The run is never handed over, and its task waits in **Blocked** with the
+  request, as at levels 1 to 3.
+- **The hand-off is refused** when the run has read untrusted content (a web page, search
+  results, anything from outside C5), or when the OpenClaw agent the team runs as has tools of
+  its own beyond a few safe ones (its own files and notes, and handing work to helpers). C5
+  then delivers the work already done, with a note of what is missing; with nothing done, the
+  task waits in **Blocked**. The same happens when OpenClaw cannot be reached.
 
 ### What approving does
 
@@ -154,6 +185,79 @@ exactly that fix under a fresh budget instead, and the task moves to **In Progre
 
 Reject a step's output that was held for your check, and C5 sets it aside: the step is not
 run again, and the steps after it are not given what it produced.
+
+## When an agent asks to use a tool
+
+An agent's request to use a tool is not listed in this window. It comes as a **Tool
+Authorization Required** prompt, which only an administrator at the machine running C5 can
+answer (see [When an agent asks](/c5/security/permissions#when-an-agent-asks)). Whether
+anything waits for the answer depends on the work:
+
+- **In chat**, you are asked at once. A request nobody answers is refused when the
+  **Authorize-Use Timeout** passes.
+- **In a task somebody started**, the task waits for the answer. If nobody answers within the
+  **Authorize-Use Timeout**, the agent stops and the task waits in **To Do**. An answer given
+  later, even after C5 restarts, lets it carry on.
+- **In scheduled work**, a **Send Request** schedule never waits, and a scheduled task stops
+  waiting once its run has read untrusted content (see
+  [Scheduled work skips what needs a person](#scheduled-work-skips-what-needs-a-person)).
+
+What asks, and what never does:
+
+- **Commands.** Running a command asks unless that agent has an **Always Allow** for it, or an
+  administrator set the tool to **On**. A task's autonomy level never lets a command run
+  without one.
+- **Writing files.** In a task, an agent writes inside the task's own folder without asking
+  when the task's autonomy allows it. Writing anywhere else, the task's **Code Directory**
+  included, needs a grant like any other, or asks.
+- **A page's or a document's own text.** An agent gets a summary of each document it
+  downloads, and, while the
+  [quarantined reader](/c5/security/guardrails#the-quarantined-reader) is on, as it is by
+  default, of each web page it reads. Asking for a document's own text, or for a page's own
+  text or its list of links while the reader is on, is asked every time: the prompt says why, offers only **Approve Once** and **Deny**, and reads _This
+  request is asked every time: no saved choice answers it._
+- **Disabled and Prompt.** A tool an administrator set to **Disabled** under **Master Tool
+  Authorizations** in **Settings › Extensions** is refused for every agent without asking
+  anyone, whatever any **Always Allow** says. A tool at **Prompt** asks before every call, even
+  for an agent with an **Always Allow** for that one file or address. When you save an
+  **Always** that one of these switches overrides, the prompt says it will not take effect, and
+  keeps it for when the switch changes.
+- **After untrusted content**, a tool at **On** and an agent's **Always Allow** for the whole
+  tool no longer answer for the riskier actions, so you may be asked where you were not
+  before. The prompt then opens with **Read untrusted content** and the sites the work read
+  (see [After untrusted content](/c5/tools/what-tools-do#after-untrusted-content)).
+
+### Scheduled work skips what needs a person
+
+Nobody watches a scheduled run. A **Send Request** schedule never waits for an approval: it
+refuses the action at once, with a notification naming the tool and the agent to grant it to.
+A scheduled task waits for an answer like any other task until its run has read untrusted
+content. From then on it skips such an action at once: the run carries on without it, and its
+agent is told to say in its result what was not done. News and research schedules read the
+web from their first step, so for them this is the usual case.
+
+Each run that skipped something sends its owner one notification, in **Tool Activity**,
+headed **Not run after untrusted content** and the tool's name, with two buttons:
+
+- **Allow for this run** first lists every skipped action with its full details, secrets
+  hidden. **Allow these N actions once** (**Allow this action once**, for one) lets exactly
+  those actions run, each once, in this run only, within a day. The same action with other
+  details is skipped again, and so is anything skipped after you opened the list. An action
+  marked _Needs a person's approval each time (for example, a file that runs as code): it
+  cannot be allowed from here._ (a script, a git hook or another file that runs as code, a
+  hidden file, or anything in a run whose content a safety scan flagged) stays skipped; to
+  have it done, do the work as a task you start yourself. However many actions a run
+  skipped, all those that can be allowed go at once, and if only some go through, the
+  notification says so.
+- **Re-run step** puts the steps that skipped something back in the queue, finished ones
+  included, so they run again with what you allowed.
+
+Both are for the task's owner and for administrators, and need **Edit** on **Chat Pipeline
+Runner** in **Settings › Access** (administrators always have it). Allowing changes no
+grant: the next run skips the same action again. A news or research schedule finishes with
+nothing skipped when its agent has the **Always Allow** it needs for saving web pictures and
+publishing its result, and, for research, for running commands. See
+[Skipped, not stopped](/c5/using-c5/schedules#skipped-not-stopped).
 
 ## Guardian blocks
 
@@ -187,13 +291,13 @@ A guardian block's row in the notification list's **Tool Activity** opens this t
 administrator who is not on a paired device.
 
 **If the list cannot be loaded**, the tab says why instead of showing an empty list. An
-administrator without a second factor reads _Only an administrator with multi-factor
-authentication can review guardian blocks._, followed by how to add one (_Add a passkey to
-your profile — that is what counts as MFA here — then try again._, or your identity
-provider's advice for a directory account). On a paired device it reads _You can review
-guardian blocks only on the machine running C5._, and for an account that is no longer an
-administrator _Only an administrator can review guardian blocks._ A session that expired
-says _Your session has expired. Sign in again to load guardian blocks._
+administrator account with no sign-in credential reads _Only an administrator with a sign-in
+credential can review guardian blocks. This administrator account has no sign-in credential.
+Open your profile and set a PIN, a password or a passkey, then try again._ On a paired device
+it reads _You can review guardian blocks only on the machine running C5._, and for an
+account that is no longer an administrator _Only an administrator can review guardian
+blocks._ A session that expired says _Your session has expired. Sign in again to load
+guardian blocks._
 
 ## Teach the classifier
 
@@ -215,12 +319,16 @@ its answer counts.
 **Variant Proposal** naming the file it changes, the agent's role and the kind of change;
 **Stable Variants (N)** lists those already kept. **Approve** keeps a proposal and **Reject**
 reverts it, each after you confirm. Both are offered to administrators and to anyone with
-**Edit** on the **Variants** row under **Labs** in **Settings › Access**; that row's grant
-alone is enough, without the Labs page's own.
+**Edit** on both **Labs Page Master** and its **Variants** row in **Settings › Access**: the
+**Variants** row counts only while **Labs Page Master** grants the same.
 
-Without **View** on that row, the tab reads nothing and says _Harness variants need the Labs
+Without **View** on both rows, the tab reads nothing and says _Harness variants need the Labs
 › Variants view permission. An administrator can grant it in Settings › Access._ An **Edit**
-grant on the row counts as **View** too.
+grant on a row counts as **View** too.
+
+A new version of an agent's role prompt that C5 writes for itself is not listed here. It is
+learned from past work, so it waits for an administrator in **Labs › Review**: until it is
+approved it stays switched off and no task uses it (see [Review](/c5/using-c5/labs#review)).
 
 ## Analysis
 
@@ -241,6 +349,26 @@ expired._ Run it again once the queue has drained.
 lists those in force. Approve a proposal to put it in force, or reject it. These buttons,
 and the tab's others, are for an administrator at the machine running C5: anyone else sees
 both lists without them.
+
+**No rule C5 learns is used until an administrator approves it.** C5 learns a rule from
+what its runs produced, which can include text from a web page, so a new rule is held: no
+review and no agent's instructions use it. It waits under **Pending Human Approval**, marked
+**held for review**, even when it is switched on, and **Approve** (or **Approve & Replace**)
+releases it. Rules shared from the fleet are held the same way, and so are the rules C5
+had learned before it held them, those in force included: each waits here until it is
+approved. The held rules are also listed in **Labs › Review**, with the skills, Learning
+DB entries and role prompt variants held the same way, for an administrator to approve or
+reject (see [Review](/c5/using-c5/labs#review)). A rule rejected there is switched off and
+offered nowhere again: it leaves this tab and its notification, and it cannot be approved.
+
+**A merged rule replaces others only when you approve it so.** When rules in force overlap,
+the **Rule Consolidation Sweep** (in [Settings › Learning](/c5/configuration/settings#learning))
+proposes one rule to merge them. Its description ends _Would replace:_ and the names of the
+rules it would replace, and those stay in force meanwhile. To put it in their place, press
+**Compare**, which lists the rules it overlaps (it needs the Retrospective Loop on), tick
+the ones it should replace, and approve it with **Approve & Replace (N)**. A plain
+**Approve** adds it beside them. C5 looks at each agent role's rules in force once: a merged
+rule you reject is not proposed again until that role's rules in force change.
 
 **A proposal nobody reviews for 30 days expires.** Every night at 23:55, and at the start of
 each Retrospective Loop, C5 expires the proposals still waiting 30 days after they were made,
@@ -275,12 +403,20 @@ Versions before v327 do not know that a rule proposal or a finding expired. Afte
 to one, the expired ones come back into its **Rules** and **Training** queues.
 
 A rule you approve after going back to an earlier version stays in force when you update
-again: C5 clears its old expiry at start-up, so it is listed under **Active Rule-Book** as
-before. Only proposals nobody reviewed stay expired.
+again, unless it is held for review (below): C5 clears its old expiry at start-up, so it is
+listed under **Active Rule-Book** as before. Only proposals nobody reviewed stay expired.
+
+Earlier versions do not hold rules for review either: they use every rule that is switched
+on, held or not. Approving a held rule there does not release it, so after you update again
+it waits under **Pending Human Approval** once more, until an administrator approves it here.
 
 ## Related
 
 - [Classifier](/c5/tools/local-classifier) — what the questions in Teach the classifier and
   Guardian blocks measure
-- [Permissions](/c5/security/permissions) — what agents may do without asking
+- [Permissions](/c5/security/permissions) — what agents may do without asking, and the
+  approval prompt
+- [Schedules](/c5/using-c5/schedules) — work that runs with nobody there to answer
+- [Labs › Review](/c5/using-c5/labs#review) — where what C5 learned waits for an
+  administrator
 - [Settings](/c5/configuration/settings) — the access permissions and the alert sounds

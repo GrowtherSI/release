@@ -20,12 +20,14 @@ keywords:
   - task orchestration
   - agent network
   - virtual office
+  - task owner
+  - untrusted content
 ---
 
 # Productivity
 
-Productivity is the task board — a **Kanban** board. Every job your agents are doing shows
-up here as a card, so you can see the whole picture at once.
+Productivity is the task board — a **Kanban** board. Every job your agents are doing for you
+shows up here as a card, so you can see the whole picture at once.
 
 The tabs at the top of the page switch between four views of the same work:
 
@@ -42,7 +44,7 @@ Work moves across columns from left to right as it goes:
 
 | Column       | What it means                                     |
 | ------------ | ------------------------------------------------- |
-| **To do**    | Lined up and waiting to start.                    |
+| **To do**    | Lined up and waiting to start, or paused until an agent's request is answered. |
 | **In progress** | An agent is working on it right now.           |
 | **Blocked**  | The work stopped before it passed. The card says why. |
 | **Review**   | The work passed C5's final check and waits for you to approve it. |
@@ -67,6 +69,26 @@ progress** with nothing running is still moved back to **To do**, so C5 can star
 
 A sub-task that orchestration created waits in its own block under **To do** until you
 approve it. See [Sub-tasks](#sub-tasks).
+
+A card assigned to an OpenClaw, Hermes Agent or PicoClaw agent carries a small shield. Point
+at it to read why: work sent to such an agent counts as untrusted content from the start. See
+[Work that read untrusted content](#work-that-read-untrusted-content).
+
+### Whose tasks you see
+
+Every task belongs to a person. The tasks you create, on the board or in
+[Chat](/c5/using-c5/chat#asking-for-something), are yours, and so is a task an agent files
+while working on your task or in a run you started. A sub-task, and a follow-up task that a
+[post-completion recipe](#running-recipes-after-a-task-finishes) starts, belongs to the owner
+of the task it came from. See [Who owns the work](/c5/security/permissions#who-owns-the-work).
+
+Out of the box, a teammate who is not an administrator sees only their own tasks on the
+board, and only their own runs on **Task Orchestration**. An administrator sees every task in
+their own workspace. A task that an older version of C5 left without an owner is an
+administrator's: only an administrator can see it, change it, rule on it or see what
+untrusted content it read. Only an administrator can widen this so that teammates see each
+other's tasks; there is no switch for it in **Settings**. See
+[Whose work you see](/c5/configuration/workspaces#whose-work-you-see).
 
 ## Creating a task
 
@@ -149,9 +171,18 @@ so a request is never too big for the model to accept:
   images themselves.
 - Other files, such as PDFs and documents, are passed on as text where C5 can read them,
   up to 12,000 characters each, and never as images.
+- A file an agent downloaded from the web is passed on as C5's summary of it, never its own
+  text. If a safety scan flagged it, the step is told only that it was held back.
 
 If a model still refuses a request because of the images in it, C5 tries that step once
 more with the images left out (the agent is told their names), so the work can carry on.
+
+A picture or file that came from the web, or was made from untrusted content, is untrusted
+content itself: a step that is given one counts as having read it (see
+[Work that read untrusted content](#work-that-read-untrusted-content)). When you attach such a
+picture, C5 describes it only with a model that has no tools of its own, one of your
+[model providers](/c5/configuration/model-providers). If none of them can read pictures, the
+picture cannot be described: it is ringed in red, and says so when you point at it.
 
 ### Picking a recipe
 
@@ -191,6 +222,7 @@ Click any card to open it. Inside you will find:
 - **The cost** — how much this task has used so far
 - **The files** — anything made along the way
 - **Post-completion recipes** — follow-up recipes that start automatically once this task's work is approved
+- **Untrusted content** — whether its work read anything written outside C5, such as web pages, and where from
 - **The history** — a full record of what happened, in order
 
 This is the place to look when you want to know *why* something turned out the way it
@@ -207,19 +239,56 @@ Files open on the computer running C5. If one cannot be opened, the card says wh
 - _Files open on the machine running C5, not from a remote device._ — you are using C5
   through [Remote Control](/c5/remote-control/overview).
 
+### Approving work in review
+
 **A task waiting for review** shows **Human Review Required** inside it. Enter your
 reasoning, then choose **Approve** or **Deny**. The ruling is offered to someone with
 **Edit** on **Sidebar: HITL Button & Modal** in **Settings › Access** who is also the task's
-owner or an administrator. A task an agent or C5 itself created has no owner, so anyone
-with that permission can rule on it. Anyone else sees why instead of the buttons: _Needs
-HITL edit permission to approve or reject tasks._, or _Only this task's owner or an
-administrator can approve or reject it._ See [Human review (HITL)](/c5/using-c5/hitl).
+owner or an administrator. Every task has an owner, including one an agent or C5 itself
+created (see [Whose tasks you see](#whose-tasks-you-see)); a task left without one by an
+older version of C5 is an administrator's to rule on. Anyone else sees why instead of the
+buttons: _Needs HITL edit permission to approve or reject tasks._, or _Only this task's
+owner or an administrator can approve or reject it._ See [Human review (HITL)](/c5/using-c5/hitl).
 
 When you edit a task, the title, description and reasoning boxes each have a small microphone.
 Click it, say what you mean, and click again to stop — your words land in the box so you can read
 them over before saving. Reasoning is the one people dictate most: it is the field where you are
 explaining yourself rather than naming something, and it is quicker said than typed. See
 [Voice](/c5/using-c5/voice).
+
+### Work that read untrusted content
+
+Web pages, search results, files and pictures from the web, and what an extension (MCP
+server) returns were written by people you do not know, and some are written to steer an
+agent. C5 calls that **untrusted content**, and it remembers which tasks and runs have read
+some. A task created by such work, a task an agent created through C5's agent API, a
+sub-task or follow-up task of an untrusted task, and every later run of a task once one of
+its runs has read untrusted content count as untrusted from the start. So do tasks and runs
+from before C5 kept this record.
+
+When a task's work has read some, its details show **Read untrusted content: N sources** (or
+**Read flagged content**, when a safety scan flagged some of it), and so does the run you pick
+on the **Task Orchestration** tab. Click it to see where it came from: the sites and kinds of
+source (never search words or file paths), the tools that read them, under **Read with:**,
+and whether some of it came from this task's other runs or a parent task. With **After
+untrusted content** in **Settings › Extensions** at **On**, the default, or **Strict**,
+actions that would normally run on their own ask a person first, and scheduled work skips
+them and carries on. Only an administrator can change that setting. See
+[After work reads untrusted content](/c5/security/permissions#after-work-reads-untrusted-content).
+
+An administrator at the machine running C5 can click **Mark trusted**, answer **Why is this
+task safe to trust?**, and confirm with **Mark trusted** (on a run, the question asks about
+the run). The reason is kept in the [audit trail](/c5/security/audit-trail). The task then
+gets the usual checks again, until it reads untrusted content again. Marked while it is
+working, it is trusted from its next step. If it still inherits untrusted content (a task
+from a parent task, a run from its task), C5 says it is still untrusted. Everyone else sees
+the badge without the button.
+
+**Work sent to a gateway agent.** An OpenClaw, Hermes Agent or PicoClaw agent runs tools of
+its own inside its gateway, where C5 cannot check each call, so everything sent to one counts
+as untrusted from the start. A task whose run was sent to one shows an **Untrusted from
+dispatch** notice in its details. See
+[Tools for gateway agents](/c5/tools/what-tools-do#tools-for-gateway-agents).
 
 ## Sub-tasks
 
@@ -229,7 +298,9 @@ Sub-Tasks** turned on in **Settings › General › Tasks**. It is **off** by de
 it is off, tasks are never split. See
 [the Tasks panel](/c5/configuration/settings#general-the-tasks-panel).
 
-Nothing a sub-task does starts without you. Every new sub-task waits for your approval.
+Nothing a sub-task does starts without you. Every new sub-task waits for your approval. A
+sub-task belongs to the owner of the task it came from, so it appears on that person's
+board; if C5 cannot find an owner for it, the sub-task is not made.
 
 ### Telling a sub-task apart
 
@@ -441,6 +512,37 @@ You are not stuck with the plan C5 made. You can:
 - **Pause** a task and come back to it
 - **Cancel** a task you no longer want
 - **Retry** a task that failed, after you fix what caused it
+
+## When an agent asks for approval
+
+Some actions need a person's say-so when no approval already covers them, such as running a
+command or writing outside the task's own folder. The agent asks with a **Tool Authorization
+Required** prompt, which only an administrator at the machine running C5 can answer (see
+[When an agent asks](/c5/security/permissions#when-an-agent-asks)). The task waits for the
+answer.
+
+If nobody answers within the **Authorize-Use Timeout**, the agent stops and the task goes
+back to **To do**, paused: none of its agents starts a new step until the request is
+answered, and nothing it made while paused is kept. The request keeps waiting, even if C5
+restarts. Answer it later and the task carries on, running that step again. **Approve** lets
+through only that exact action: if the task tries it with any other details, such as other
+file contents, it asks again. **Deny** refuses that file, command or address for the rest of
+the run, and the task carries on without it. See [If nobody answers](/c5/security/permissions#if-nobody-answers).
+
+When the task's work has read untrusted content, the prompt opens with **Read untrusted
+content** (or **Read content a safety scan flagged**) and the sites or kinds of source it
+read. Unless a safety scan flagged it, the prompt also offers **Allow for this run**. That
+approves this exact call — the same details, word for word — now and up to 10 more times in
+the same run, within a day. The same action with other details is asked again, and so is
+anything in another run. It is not offered for writing a file that runs as code or any
+hidden file or folder, for a page's own text or links, for an escalation, or for a request
+left waiting when C5 restarted. See
+[Allow for this run](/c5/security/permissions#allow-for-this-run).
+
+A task a schedule started does not wait once its work has read untrusted content: an action
+that needs a person is skipped at once, the run carries on without it, and its owner gets a
+notification listing what was skipped. See
+[Skipped, not stopped](/c5/using-c5/schedules#skipped-not-stopped).
 
 ## The LLM Queue badge
 

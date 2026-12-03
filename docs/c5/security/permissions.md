@@ -12,11 +12,12 @@ you first.
 This is the most important setting in C5. It is worth ten minutes. Everyone who uses C5
 benefits from reading it; many of the switches it describes can be changed only by an
 administrator (see
-[Settings only an administrator can change](#settings-only-an-administrator-can-change)).
+[Settings only an administrator can change](#settings-only-an-administrator-can-change)
+and [Who counts as an administrator](#who-counts-as-an-administrator)).
 
 > **Human teammate access & user permissions (RBAC)**
 > Looking to control what human team members can see, edit, or execute in the C5 interface?
-> This page covers autonomous **agent** permissions. To configure role-based access control (RBAC), feature locks, and server controls for human teammates, see [Access & user permissions (RBAC)](/c5/configuration/settings#access-user-permissions-rbac) in Settings.
+> This page covers autonomous **agent** permissions, who owns the work agents do, and who counts as an administrator. To configure role-based access control (RBAC), feature locks, and server controls for human teammates, see [Access & user permissions (RBAC)](/c5/configuration/settings#access-user-permissions-rbac) in Settings.
 
 ## The ladder
 
@@ -24,7 +25,7 @@ Think of it as a ladder, from safest to most powerful:
 
 | Level          | What it covers                                          | Default   |
 | -------------- | ------------------------------------------------------- | --------- |
-| **Read**       | Looking at files and pages. Changes nothing.            | Allowed   |
+| **Read**       | Looking at files and pages. Changes nothing.            | Allowed in task runs; asks in chat |
 | **Write**      | Creating and editing files.                             | Asks you  |
 | **Run**        | Running commands on your computer.                      | Asks you  |
 | **Send**       | Sending anything off your machine — email, posts, calls.| Asks you  |
@@ -33,7 +34,10 @@ Think of it as a ladder, from safest to most powerful:
 | **Control**    | Driving your screen, mouse, and keyboard.               | Off       |
 
 Reading is safe: worst case, an agent wastes time. Deleting and sending are not: worst
-case, something is gone or something private went somewhere public.
+case, something is gone or something private went somewhere public. In a task run or a
+schedule nobody is there to answer, so C5's own tools that only read go ahead there; in a
+chat they ask until you allow them (see
+[Reads in unattended work](#reads-in-unattended-work)).
 
 > **Note**
 > Writing asks you by default, wherever the file is. A write goes ahead without asking only
@@ -41,7 +45,11 @@ case, something is gone or something private went somewhere public.
 > **Settings › Extensions** (empty until you add to it), an **Always Allow** you gave that
 > agent for that tool, or the tool set to **On** in **Settings › Extensions**. An
 > orchestrated run you have given filesystem autonomy can also write inside its own task
-> workspace without asking, and only there.
+> workspace without asking, and only there. Files an agent writes by putting them in its
+> answer, rather than with a file tool, follow the same rules: one it may not write is not
+> written, and the task notes why. Once the work has read untrusted content, only a write
+> inside the task's own folder, or an **Always Allow** for that exact file, still goes ahead
+> without asking (see [After work reads untrusted content](#after-work-reads-untrusted-content)).
 >
 > **Settings › Locations** is a different setting and does not grant anything. See the
 > warning further down this page.
@@ -55,32 +63,50 @@ which command. Then you choose:
 - **Deny** — not this time; the agent finds another way or stops.
 - **Always Allow** — do not ask again for this agent and this tool. It covers only the agent
   that asked: every other agent is still asked, and an **Always Deny** you gave another agent
-  stands. Where the prompt offers it, you can limit this to the one file or address it asked
-  about. Under **"Always" lasts** you pick how long it holds: **Forever**, **1 hour** or
-  **10 uses**.
+  stands. Where the prompt offers it, **Apply "Always" to** limits this to the one file,
+  address or command it asked about (**Only this …**, where the prompt starts) or widens it
+  to **Any use of** the tool. Under **"Always" lasts** you pick how long it holds:
+  **Forever**, **1 hour** or **10 uses**.
 - **Always Deny** — refuse this agent and this tool from now on, without asking (or only that
   file or address, if you chose that).
+
+In a task run that has read untrusted content, the prompt also offers
+**Allow for this run** (see [Allow for this run](#allow-for-this-run)). An agent's saved
+answers go with it: when an agent is removed, its **Always Allow** and **Always Deny**
+answers are deleted, so a new agent with the same name starts with none.
 
 **An "Always" is about this agent.** It never sets the tool's switch under **Master Tool
 Authorizations** (below) to **On**, which would let every agent use the tool without asking.
 The one move it can make is the other way: an **Always Deny** for the whole tool turns a
 switch that is **On** to **Off**, because while it is On every agent runs the tool, this one
-included, whatever its own rule says. A switch at **Prompt** or **Off** is left as it is, and
-an "Always" for one file or address moves no switch.
+included, whatever its own rule says. A switch at **Prompt**, **Off** or **Disabled** is left
+as it is, and an "Always" for one file or address moves no switch.
 
 **Under Prompt, C5 still asks.** A tool at **Prompt** asks before every call, whatever an
 agent's own rule says, so your answer tells you so: _read_file is set to Prompt in Master
 Tool Authorizations, which asks before every call to it, so C5 will still ask. Your “Always
 Allow” for researcher is saved and applies if that switch is set to Off in Settings ›
-Extensions._
+Extensions._ A tool at **Disabled** is refused for every agent, and an **Always Allow** for
+it says that too: _read_file is Disabled in Master Tool Authorizations, which refuses it for
+every agent, so it will not run._
 
 If C5 could not save part of your choice, a message says which part, for example _“Always
 Allow” for read_file was not saved (HTTP 403), so C5 will ask again next time._ or, for an
 Always Deny that had to turn the switch off, _The Master Tool Authorizations switch for
 read_file was not changed (…); it is still On, so every agent still runs read_file without
 asking. Set it to Off in Settings › Extensions._ When C5 cannot read the switches, it changes
-none of them and says so, so the other tools' switches are never reset. Your answer to the
-call itself goes through either way.
+none of them and says so, so the other tools' switches are never reset. A remembered choice
+that was not saved never holds up your answer to the call itself. If that answer is not
+saved, the prompt stays, with the same choices, and says _Your approval was not saved, so the
+call was not answered. Try again._
+
+**The prompt says when the work has read untrusted content.** When the work asking has read
+content from outside — a web page, search results, an extension's answer, a file made from
+one — the prompt says so at the top, under **Read untrusted content** (or **Read content a
+safety scan flagged**), naming the sites or kinds of source. When the request would
+otherwise have gone ahead without asking, it adds _Without that, this would have run without
+asking._ The waiting row in **Tool Activity** shows the same line. See
+[After work reads untrusted content](#after-work-reads-untrusted-content).
 
 **Only an administrator at the machine can answer.** Anyone else sees the request, with
 _Only an administrator can answer tool requests._ in place of the buttons (on a paired
@@ -95,6 +121,70 @@ administrator can approve or deny tool requests._ instead.
 > Be slow with **Always Allow**. It is the choice people regret. **Approve Once** costs you
 > two seconds and keeps you in the loop.
 
+### Requests that are asked every time
+
+Some requests no saved answer can cover. The prompt offers only what applies to them:
+
+- **A page's own text or its list of links, or a downloaded document's own text.** An agent
+  normally gets a summary of what it reads on the web, written by a separate model with no
+  tools. Asking for the page itself, its links, or a downloaded document's text needs your
+  approval every time: the prompt offers only **Approve Once** and **Deny**, and says _This
+  request is asked every time: no saved choice answers it._ **Deny** runs nothing; the agent
+  can read it again without asking for the text, and gets the summary. Reading a downloaded
+  file with `read_file` — or a copy of it, renamed or moved, from any task or chat — gives the
+  agent the same summary, not the file's text. In scheduled work nobody is asked: a request for the
+  text gets only the summary, and a request for the list of links is refused.
+- **A command that would run unconfined.** On a computer where C5 cannot sandbox the
+  commands agents run — Windows, Linux without a working sandbox, or where it has been
+  switched off — task runs, schedules, and Hermes Agent or PicoClaw calling C5's tools never
+  run a command, whatever you granted. In chat every command asks, with a warning that it
+  would run unconfined. A command you approve there counts as having read web content, so,
+  with **After untrusted content** at **On**, that chat's later commands are not run at all
+  until you **Start a fresh conversation**.
+- **A command that would write outside its task's folder.** A command can write only in its
+  task's folder (and your **Code Directory**, when you turned it on for the task). In chat, a
+  command that starts in another folder asks first, naming the folder, and only that one
+  command may write there; no saved **Always** answers it. Task runs and schedules are never
+  paused for it: the folder simply stays read-only to them. See
+  [Egress gateway](/c5/security/egress-gateway#run_command-is-confined-by-default).
+- **A command that would run code changed during the task.** A command allowed by an
+  **Always Allow** still asks first when it would run a script written or changed while the
+  task was running — including a script in another folder the command moves into, one run
+  without its extension, a build or test tool (`make`, `npm test`, `pytest`) whose files the
+  task changed, a git hook, or an older script moved into place. Reports and data files the
+  task wrote do not count. In a scheduled request, where nobody can answer, such a command is
+  skipped and a notification says why. An approval you give a command that runs a script the
+  task wrote covers the script as it was then: if the task changes it afterwards, the same
+  command asks again.
+- **An escalation request** (below).
+
+### If nobody answers
+
+C5 waits for the **Authorize-Use Timeout** in **Settings › Tools** (120 seconds unless an
+administrator changes it). Then:
+
+- **In chat**, the request is denied.
+- **In a task run**, the task pauses completely: the agent stops at once, the task goes back
+  to **To Do**, and its other agents do not start a new step until you answer. Nothing it
+  made while paused is kept; the step runs again when the task resumes. The request keeps
+  waiting for you, even if C5 restarts. An answer you give later — even at the very moment it
+  timed out — is remembered and the task resumes. **Approve** lets through only that exact
+  action: the same file with the same contents, the same command in the same folder, the
+  same escalation. If the resumed task tries it with any other details, you are asked again.
+  **Deny** refuses that file, command or address for the rest of the run, and the task
+  carries on without it.
+- **In a scheduled request** (a **Send Request** schedule), and for Hermes Agent or PicoClaw
+  calling C5's tools, nobody can wait, so an action that needs approval is refused at once,
+  with one notification saying what to grant.
+- **In scheduled work that has read untrusted content**, the action is skipped at once; see
+  [Allow for this run](#allow-for-this-run).
+
+**A chat is always a chat.** A chat can never act as a task run, a scheduled task or C5's own
+background work: such a conversation is not found, and nothing runs. So a chat never gets a
+run's folder, permissions or automatic approvals, the rules you set in
+[Guardrails](/c5/security/guardrails) apply to every chat, and an unanswered request pauses
+— and an answer resumes — only the run it came from.
+
 ### When an agent lacks a tool
 
 An agent sometimes needs something C5 has not been set up with — a local tool, or a way to
@@ -106,15 +196,20 @@ The request comes as a **Tool Authorization Required** dialog, marked **Tool Cap
 Escalation**, **Free Web Resource Escalation** or **System Control & Web Escalation**, and
 saying why: _Agent … is requesting tool escalation because a local capability is
 unconfigured._ It shows the **Missing Capability**, the **Free Web Resource** where there is
-one, and the **Escalation Target**. You answer it like any other request. What an approval
-grants is fixed:
+one, the **Escalation Target**, and a sentence saying exactly what approving grants: which
+tool, for what, how many uses and for how long.
+
+**Every escalation is put to you.** No **Always Allow**, no **On** switch and no **Allow for
+this run** answers an escalation request, so the dialog offers **Approve Once**, **Deny** and
+**Always Deny** only. A grant that is spent or expired is never renewed without asking you
+again. What an approval grants is fixed:
 
 - **A local tool** (`request_tool_escalation`): that tool, for that agent, for up to 10 uses
   within 30 minutes.
 - **A public web resource** (`request_web_resource_escalation`): reading that address, and —
-  unless the agent asked without it — **System Control** for that agent: C5's tools that
-  drive the screen, mouse and keyboard, each for up to 25 uses within 30 minutes. Approve
-  this only if you would let the agent drive your screen.
+  unless the agent asked without it — **System Control** for that agent while System Control
+  is on for the task: C5's tools that drive the screen, mouse and keyboard, each for up to 25
+  uses within 30 minutes. Approve this only if you would let the agent drive your screen.
 
 An approval never overrides a rule you set:
 
@@ -139,19 +234,21 @@ cleared away every night.
 
 With the checkbox off, an agent's request for escalation is answered that escalation is off,
 and you are not asked — unless the request tool is set to **On** or **Prompt** under
-**Master Tool Authorizations** (below), or you gave that agent an **Always** for it.
+**Master Tool Authorizations** (below), or that agent holds an **Always** for it. Even then
+nothing is approved by itself: each request is still put to you.
 
 ## Setting the level
 
 Which tools ask you first is set per tool, in **Settings › Extensions**, and by your answers
-to the approval prompt above. **Settings › Extensions** gives every tool one of three master
+to the approval prompt above. **Settings › Extensions** gives every tool one of four master
 positions:
 
 | Position   | What it means                                  |
 | ---------- | ---------------------------------------------- |
-| **On**     | Every agent may use this tool without asking.  |
-| **Prompt** | Agents must ask you each time, even an agent you gave **Always Allow** for the whole tool. An **Always** answer for one file or address still applies to that file or address. In a task run nobody may be there to answer: once the **Authorize-Use Timeout** in **Settings › Tools** passes, the step is suspended, not refused, and resumes when you approve it. A chat nobody answers is denied at the timeout. |
-| **Off**    | No override: the tool's own per-agent rules decide, and anything you have not answered with an **Always** still asks you. It is not a block. To stop a tool, choose **Always Deny** when it asks. A tool nobody has set is at **Off**, and the panel shows it so. |
+| **Disabled** | No agent may use this tool, and nobody is asked. It beats every other rule: every agent's **Always Allow**, an **Always** for one file or address, and C5's automatic approvals. This is how you block a tool for every agent. |
+| **Off**    | No override: the tool's own per-agent rules decide, and anything not covered by an **Always** or one of C5's automatic approvals asks you. It is not a block: an agent holding an **Always Allow** still runs the tool. To stop a tool for every agent, choose **Disabled**; for one agent, choose **Always Deny** when it asks. A tool nobody has set is at **Off**, and the panel shows it so. |
+| **Prompt** | Agents must ask you each time, even an agent you gave **Always Allow** — for the whole tool or for one file or address — and even where C5 would otherwise approve the call by itself. An **Always Deny** for one file or address still refuses that one. In a task run nobody may be there to answer: once the **Authorize-Use Timeout** in **Settings › Tools** passes, the step is suspended, not refused, and resumes when you answer (see [If nobody answers](#if-nobody-answers)). A chat nobody answers is denied at the timeout. |
+| **On**     | Every agent may use this tool without asking. An **Always Deny** for one file or address still refuses that one. Once work has read untrusted content, **On** no longer covers its riskier actions (see [After work reads untrusted content](#after-work-reads-untrusted-content)). |
 
 **Master Tool Authorizations**, in **Settings › Extensions**, is where those positions are
 set, one switch per tool, listed by the tool's own name. Besides the tools agents already
@@ -160,14 +257,14 @@ have, it lists:
 | Tool | Group | What it does |
 | --- | --- | --- |
 | `render_video` | Media — generate | Makes a video with captions from slides, on this machine |
-| `fetch_web_image` | Media — generate | Downloads one image from the web into the task |
+| `fetch_web_image` | Media — generate | Downloads one image from the web into the task. Any agent may use it, whatever its role, when its permissions allow |
 | `create_file` | Files — write | Another name for `write_file`, with its rules |
 | `request_tool_escalation` | Tool & Web Escalation | Lets an agent ask for a local tool it lacks |
 | `request_web_resource_escalation` | Tool & Web Escalation | Lets an agent ask for a public web resource, and System Control with it |
 
-**On** for `request_web_resource_escalation` approves every such request without asking,
-System Control included. Only an administrator at the machine can change a switch (see
-[Settings only an administrator can change](#settings-only-an-administrator-can-change)).
+**On** or **Prompt** for the two escalation tools lets agents ask; it never approves a
+request, System Control included. Only an administrator at the machine can change a switch
+(see [Settings only an administrator can change](#settings-only-an-administrator-can-change)).
 
 **Settings › Autonomy** (headed **Autonomy Policies**) sets how far agents may go without
 you for each type of work: under **Work Type Thresholds**, the minimum autonomy level that
@@ -176,32 +273,294 @@ level is too low (**Downgrade** or **Block Task**). **Agent Overrides** forces t
 one agent and type of work, and **Escalation Notifications** lists the tasks that were
 blocked or downgraded this way.
 
+**Levels above 3 are an administrator's.** How high a person may set a task's autonomy is
+their **Max Settable Autonomy**, in their profile, which only an administrator changes. For
+a teammate it starts at 3 and cannot go higher; for an administrator it starts at 5. A
+request for more — a task, a run, or **Raise to L4 & Restart** — is refused, not quietly
+lowered: _Only an administrator can request autonomy above L3 (you asked for L4)._ A task
+saved at a higher level earlier starts its runs at its owner's limit, and an administrator
+who is made a teammate again comes back down to 3.
+
 Between the two, you decide exactly how much rope your agents get.
+
+## After work reads untrusted content
+
+Web pages, search results and other outside content were written by people you do not know,
+and some are written to steer an agent into doing something you never asked for. C5 calls
+that **untrusted content**. It remembers which work has read some, and once a run, a
+schedule or a chat has, a broad approval no longer speaks for you on the riskier actions.
+
+### What counts as untrusted
+
+Work counts as having read untrusted content once it has:
+
+- read a web page, searched the web or for images, downloaded a file or an image from the
+  web, or used an extension (MCP server), memory search included;
+- read a note, document, deliverable, project, task, image or file that untrusted work
+  wrote, however it reaches it: a copy, a moved file, an attachment, a shortcut to its
+  folder, or its name spelled with other capital letters;
+- run a command that reached the network, or that read a file from untrusted work — even with
+  **Command network confinement** off — or had a command approved on the "runs unconfined"
+  warning;
+- been given an untrusted attachment, Library item or memory search result to work from, or
+  read a follow-up task C5 made when an untrusted task finished.
+
+Some work starts out that way:
+
+- a task created by untrusted work, a sub-task of an untrusted task, and every later run of a
+  task once one of its runs has read untrusted content;
+- work handed to an OpenClaw, Hermes Agent or PicoClaw agent, because their own tools run
+  inside the gateway where C5 cannot check each call;
+- anything an agent writes into C5 through C5's agent API;
+- work a run hands to OpenClaw's swarm, which shares the record of the run it came from;
+- everything from before C5 kept this record: earlier runs, tasks and chats, Library items,
+  and, on a computer that used C5 before, the files chats left in the agents' working folder
+  and the Code Directories of tasks that already existed. A new installation starts with
+  none.
+
+When an agent reads text from untrusted work, C5 hands it over marked as untrusted, so the
+agent treats anything in it that reads like an instruction as content, not an order. What C5
+learns from such work — rules, skills, lessons — waits for an administrator in
+**Labs › Review** before other work uses it (see
+[How C5 learns](/c5/agents/how-c5-learns)).
+
+### What changes
+
+With **After untrusted content** at **On**, the default:
+
+- **Broad approvals give way.** A tool's **On** switch, an agent's **Always Allow** for the
+  whole tool, the write-allowed folders and C5's automatic approvals no longer cover writing
+  a file outside the task's own folder (your Code Directory included), moving a file,
+  another task's notes, documents or deliverables, a project, changing a task, an extension
+  tool that writes, paid image or video generation, or a tool C5 does not know. A person is
+  asked instead; scheduled work skips the action and carries on.
+- **Exact approvals keep.** An **Always Allow** for one exact file, address or command still
+  applies — except for a file that runs as code or decides what runs (a script, a build or
+  package file, a git hook or a hook manager's settings, a CI pipeline file such as
+  `.gitlab-ci.yml` or `Jenkinsfile`, a Python start-up file), any hidden file or file in a
+  hidden folder (an agent's or editor's settings, an SSH config), and anything of the kinds
+  above once a safety scan has flagged something the work read.
+- **Refusals stay.** **Always Deny** still refuses, and **Disabled** still blocks.
+- **Unaffected:** reading, writing inside the task's own folder, and the run's own
+  deliverables and notes.
+- **Commands** still run on their approval, but only after Guardian has checked them, with no
+  network at all and writing only in the task's folder. With Guardian vetting off, chat asks a
+  person instead, and tasks and schedules do not run them; on a computer with no sandbox they
+  are not run at all, not even in chat.
+- **Searches, and links the work was not given**, are checked first (see
+  [Guardrails](/c5/security/guardrails)); a link the work was given — in its task, in a
+  search result, on a page it read — is followed as before. Once a safety scan has flagged
+  something, only links the work was given are followed.
+- **System Control** asks a person before every action in chat, and never runs in tasks and
+  schedules.
+- An approval you give for one of these does not use up a grant's remaining uses.
+
+There is no exemption: no agent, schedule or setting is trusted past these checks. For
+recurring work, give the agent an **Always Allow** for the exact file, address or command it
+needs, or use **Allow for this run**. News and research schedules keep working: searching,
+reading pages, saving their images, writing the article in the task's folder and publishing
+the deliverable go ahead as long as the agent could already do them without asking.
+
+### Allow for this run
+
+**In the approval prompt.** In a task run that has read untrusted content, the prompt offers
+**Allow for this run**. It approves this exact call — the same details, word for word — now
+and up to 10 more times in the same run, within a day. The same action with any other
+details (other file contents, another address) is asked again, and so is anything in another
+run. Since an **Always Allow** for the whole tool no longer applies once a run has read
+untrusted content, this is the answer that sticks for the run. It is not offered in chat
+(**Start a fresh conversation** is the way out there), for work a safety scan flagged, for
+writing a file that runs as code or any hidden file or folder, for a page's own text or
+links, for an escalation, or for a request left waiting when C5 restarted.
+
+**In scheduled work** nobody is there to ask, so an action that would need a person is
+skipped at once: the run finishes without it and says what was not done. One notification
+per run lists what was skipped, with two buttons:
+
+- **Allow for this run** first lists each skipped action in full — the tool and its details,
+  with secrets hidden — and then allows exactly those, each once, in that run, within a day
+  (**Allow this action once**, or **Allow these … actions once**). They run when the step is
+  re-run. An action skipped after you opened the list is not included, and the same action
+  with other details is skipped again. An action the prompt would never offer **Allow for
+  this run** for is listed with _Needs a person's approval each time (for example, a file
+  that runs as code): it cannot be allowed from here._
+- **Re-run step** puts the steps whose actions were skipped back in the queue, a step that
+  finished included.
+
+Both are for the run's owner or an administrator, with **Edit** on **Chat Pipeline Runner**
+in **Settings › Access**, and neither changes any grant. A task run somebody started is not
+skipped this way: it waits for an answer, as in [If nobody answers](#if-nobody-answers).
+
+### In chat
+
+A chat has no **Allow for this run**. In a chat that has read untrusted content, what the
+agent's reply would do in C5 — create a task, note, document, project or deliverable, change
+a task's status, add to its memory, send a notification — waits as a card for you to
+**Apply** or **Dismiss** (see [Chat](/c5/using-c5/chat)), and an agent that makes a note,
+document or deliverable with its own tools asks you first every time, even with **Always
+Allow**. A chat that read untrusted content stays that way for the whole conversation, for
+everyone in it.
+
+**Start a fresh conversation**, in the chat header, ends that: the agent forgets the
+conversation, summary included, and starts clean, while the messages on screen stay. A chat
+with an agent is shared by everyone in the workspace who talks to it, so the fresh start is
+theirs too. It cannot start while a reply is still being written; try again when the reply
+has finished. Chats from before C5 kept this record count as untrusted until you start a
+fresh conversation.
+
+### Seeing it, and marking work trusted
+
+A task's details, and the run you select on **Productivity › Task Orchestration**, show
+**Read untrusted content: N sources** (or **Read flagged content**) when that work has read
+some. Opening it lists the sites and kinds of source — never search words or file paths —
+the tools that read them, and whether some of it came from the task's other runs or a parent
+task.
+
+An administrator can press **Mark trusted** and give a reason, which is kept in the
+[audit trail](/c5/security/audit-trail). The work then gets the usual approvals again, until
+it reads untrusted content again. If it still inherits untrusted content from its task or a
+parent task, C5 says it is still untrusted. Marking a run trusted while it is working takes
+effect from its next step. Everyone else sees the badge without the button.
+
+### How strict it is
+
+The **After untrusted content** card in **Settings › Extensions** sets this, and only an
+administrator can change it:
+
+- **On (recommended)** — the default, as described above.
+- **Strict** — as On, and every shell command, every search and every link the work was not
+  given also asks a person. Scheduled research and news work skips those, so it may produce
+  less.
+- **Observe only** — nothing is blocked or asked; C5 only logs what On would have done. The
+  protection is off.
+- **Off** — the protection is off. C5 still records what read untrusted content, but
+  approvals apply as if nothing had been read.
+
+Moving to **Observe only** or **Off** says what it turns off before anything is saved: the
+button reads **Switch to observe only** or **Turn the protection off**. Going from **Strict**
+back to **On** is **Switch to On**. If C5 cannot read the setting, it uses **On**.
+
+## Who owns the work
+
+Every task belongs to a person, and C5 will not create a task it cannot give an owner.
+
+- **Tasks you create** — on the board, in chat, or with `/c5 task` — are yours, and so is a
+  task an agent files while working on your task, or in a run you started. Sub-tasks and
+  follow-up tasks belong to the owner of the task they came from.
+- **Schedules** belong to whoever made them, and so does the work each run does. The example
+  schedules and ROI trackers a new installation comes with belong to the first
+  administrator. A schedule with no owner never runs, and the administrators are told when
+  one is skipped.
+- **Tasks from Hermes Agent or PicoClaw**, created through C5's tools (**Serve C5's tools
+  to Hermes and PicoClaw (MCP)**), belong to the person an administrator picks under
+  **Who owns the tasks it creates**, in **Settings › Tools**, on the **Egress gateway** card. With **Nobody (refuse task requests)**, those requests are refused.
+- **A `/c5 task` from an outside chat participant** belongs to the C5 account an
+  administrator links to them under **Chat interceptor account links**, in
+  **Settings › Tools**. A participant with no link cannot create tasks, and is told where the
+  link is set. A link to an unknown or disabled account is refused, and so is linking the
+  same participant twice with different capital letters.
+- **An agent working through C5's agent API** can attach what it writes — tasks, notes,
+  documents, deliverables, projects, notifications — to a task or run only when its access
+  was issued for that work; naming another task or run is refused. Without such access, what
+  it writes is linked to no task and belongs to the administrators.
+- **Work from an earlier version** was given an owner when you updated: from the task it came
+  from, its project, whoever created it or the run that made it, and otherwise the first
+  administrator.
+
+**Who sees what.** Inside a workspace, a teammate who is not an administrator sees only their
+own work out of the box: their own tasks and runs, their own schedules, and their own Library
+items, with the comments and notes on them. An administrator sees the whole workspace, and
+can look across workspaces without changing anything there (see
+[Library](/c5/using-c5/library#whose-work-you-see)). Only an administrator can widen this so
+that teammates see each other's work; there is no switch for it in **Settings**.
+
+**Work with no owner is an administrator's.** A task, schedule, run or Library item left
+without an owner by an older version can be seen, changed, resumed or deleted only by an
+administrator, whatever else is set. That includes adding a tag, a file or a log entry to an
+unowned task, and seeing what untrusted content it read. An administrator who edits or
+resumes an unowned schedule becomes its owner.
+
+**When C5 cannot tell, it refuses.** Adding a tag, a file or a log entry to a task or a
+Library item is refused when C5 cannot read who owns it, or when the account making the
+change no longer exists.
+
+## Who counts as an administrator
+
+Wherever this page says only an administrator can do something, it means an account that:
+
+- has **Admin** under **Permissions** in its profile, and is not disabled;
+- holds a sign-in credential: a **Passkey**, a **Password** or a **Pin** — any one of them;
+  a passkey is not required — or, for an account that signs in through your organisation's
+  single sign-on or directory, that sign-in; and
+- is not reaching C5 from a phone or tablet paired through
+  [Remote Control](/c5/remote-control/overview).
+
+**An administrator always has a credential.** The profile never offers **None** for an
+administrator, and the first account, which is the administrator, is set up with a passkey,
+a password or a PIN. An administrator account with no credential — a passkey setup that was
+never finished, or one made from the command line that has not chosen one yet — is refused
+every administrator action, with _This administrator account has no sign-in credential.
+Open your profile and set a PIN, a password or a passkey, then try again._ Each account has
+one credential: choosing a new method replaces the old one. The last administrator who holds
+a credential cannot be made a teammate or disabled. See
+[Sign in with your organisation](/c5/security/identity) for single sign-on.
+
+**Adding or resetting an administrator.** When an administrator creates another
+administrator account with a PIN or a password, the administrator creating it sets that PIN
+or password. An administrator account left without a credential while another administrator
+can sign in gets its new one from that administrator: _An administrator must set this
+account's PIN, password or passkey from Users._ An account that signs in with a passkey can
+be switched to a PIN or a password only on the computer that runs C5, whether by its owner or
+by an administrator resetting it; from another device C5 refuses with _This account signs in
+with a passkey. Replace it on the computer that runs C5._ Setting a first credential without
+signing in works only for an account that has none of any kind, so nobody at the computer can
+put a PIN or a password on an account that signs in through single sign-on or a directory;
+only that person, or an administrator, can.
 
 ## Settings only an administrator can change
 
 Some settings each take a prompt away from every agent, or let C5 do more with nobody asked.
 Only an administrator can change them, and only at the machine running C5: a phone or
 tablet paired through [Remote Control](/c5/remote-control/overview) is refused, even when it
-is signed in as an administrator. Anyone else sees them as they are, held back, with the
-reason beside them (below).
+is signed in as an administrator. Anyone else sees most of them as they are, held back, with
+the reason beside them; a few are not shown at all (below).
 
 | Setting | Where it is |
 | --- | --- |
 | **Tool & Web Escalation** | **Settings › Tools**, in the **Tool Use** panel |
+| **Authorize-Use Timeout**: how long an approval prompt waits | **Settings › Tools**, in the **Tool Use** panel |
 | **System Control** (computer use) | **Settings › Tools** |
 | **Egress Data-Loss Prevention**: its mode (**Off**, **Warn**, **Redact**, **Block**) and **Scan PII** | **Settings › Tools** |
 | **Strict Path Boundary** and **Enable Root Level Terminal** | **Settings › Tools** |
+| **Command network confinement** | **Settings › Tools** (see [Egress gateway](/c5/security/egress-gateway)) |
+| **Who owns the tasks it creates**, under **Serve C5's tools to Hermes and PicoClaw (MCP)**, on the **Egress gateway** card, and **Chat interceptor account links** | **Settings › Tools** (see [Who owns the work](#who-owns-the-work)) |
 | **FFmpeg location** | **Settings › Tools** (see [Pictures and video](/c5/tools/what-tools-do#pictures-and-video)) |
 | **Master Tool Authorizations** | **Settings › Extensions**, on the **Saved Tool Authorizations** card |
 | **Permitted Directory Paths**, read and write | **Settings › Extensions**, on the **Saved Tool Authorizations** card |
-| **State Machine HITL Decay Threshold**: how many approvals of a recipe step skip its sign-off from then on | **Settings › Autonomy**, under **Global Rules** |
+| **After untrusted content** | **Settings › Extensions** (see [How strict it is](#how-strict-it-is)) |
+| **State Machine HITL Decay** (off by default) and its **Threshold**: whether, and after how many approvals, a recipe step stops asking for sign-off | **Settings › Autonomy**, under **Global Rules** |
 | **Guardian Vetting**: the guardian's check of agents' tool calls | **Settings › Budget**, under **System-Level Prompting** |
 | **Voice Spending Limit**: its switch, amount, per-person limit and reset period (see [Keeping the cost down](/c5/using-c5/voice#keeping-the-cost-down)) | **Settings › Budget** |
 | **Back up secret files** | **Settings › Integrations**, on the **GitHub** card, under **C5 Data** (see [Backing up to GitHub](/c5/security/backups#backing-up-to-github)) |
+| Everything on the **Guardrails** tab, including **Quarantined reader for web pages** under **Web Content** | **Settings › Guardrails** (see [Guardrails](/c5/security/guardrails)) |
+| **Audit Trail Retention** | **Settings › Storage** (the same number as **Audit chain, days**) |
+| **Audit chain, days** and **Legal hold** | **Settings › Enterprise**, on the **Retention and legal hold** card (see [Retention and legal hold](/c5/security/audit-shipping#retention-and-legal-hold)) |
+| Switching an **ROI Tracker** on or off | **Settings › General**, under **Schedules**, and the **ROI Trackers & System Audits** panel (see [Schedules](/c5/using-c5/schedules#roi-trackers-system-audits)) |
+
+Turning an extension (MCP server) on or off, and choosing its **OS sandbox**, is an
+administrator's too, in **Settings › Extensions**: a new extension is installed paused, and
+does not start until an administrator turns it on (see [MCP servers](/c5/tools/mcp-servers)).
 
 C5 also strips credentials from the environment of every command an agent runs. That has
-no switch in Settings, and only an administrator could turn it off.
+no switch in Settings, and only an administrator could turn it off. The same goes for the
+sandbox that confines those commands, and for who may see whose work (see
+[Who owns the work](#who-owns-the-work)).
+
+Some decisions are an administrator's too, at the machine: answering an agent's tool
+request (see [When an agent asks](#when-an-agent-asks)), switching on or approving a skill
+that did not pass its safety scan (see [Skill safety](/c5/security/skill-safety)), **Mark
+trusted** on work that read untrusted content, and approving what C5 learned from such work
+in **Labs › Review**.
 
 **Guardian Vetting is off only while it is saved off.** If C5 cannot read the setting, the
 guardian goes on vetting.
@@ -211,9 +570,9 @@ greyed out, with the reason beside them:
 
 | Where | What it says |
 | --- | --- |
-| **Settings › Tools** | Every panel is greyed out and **Save** is held back, with _Only an administrator can change tool settings._ under the heading. The list of rate-limited agents at the foot of the tab, which only reads, is not |
-| **Settings › Extensions** | The **Saved Tool Authorizations** card is read-only, with no **Save** for it and _Only an administrator can change tool authorizations._ under its heading |
-| **Settings › Autonomy** | The decay slider, with _Only an administrator can change the HITL decay threshold._ |
+| **Settings › Tools** | Every panel is greyed out and **Save** is held back, with _Only an administrator can change tool settings._ under the heading. The list of rate-limited agents at the foot of the tab, which only reads, is not. **Command network confinement**, the **Egress gateway** card (with **Who owns the tasks it creates**) and **Chat interceptor account links** are not shown at all |
+| **Settings › Extensions** | The **Saved Tool Authorizations** card is read-only, with no **Save** for it and _Only an administrator can change tool authorizations._ under its heading. An extension's switch and its **OS sandbox** are held back, with _Only an administrator can turn extensions on or choose their sandbox._ The **After untrusted content** card's choices are greyed out, with _Only an administrator can change how C5 treats untrusted content._ |
+| **Settings › Autonomy** | The **State Machine HITL Decay** switch and slider, with _Only an administrator can change the HITL decay threshold._ |
 | **Settings › Budget** | The **Guardian Vetting** switch, with _Only an administrator can change Guardian vetting._ The **Voice Spending Limit** panel, with _Only an administrator can change the voice spending limit._ |
 | **Settings › Integrations** | The **Back up secret files** switch, with _Only an administrator can change whether secret files are backed up._ |
 
@@ -287,7 +646,15 @@ your choices under **both** names and uses the stricter one. Setting `run_comman
 **No** for an agent therefore also stops it asking for `bash`, and **Always Allow** given
 when it asked for `bash` is remembered for `run_command` too, so you are not asked again.
 
-Only C5's own read-only tools are approved unattended for being read-only. A tool
+### Reads in unattended work
+
+In a task run, a schedule, or work a run hands to OpenClaw's swarm — work C5 itself started,
+with nobody watching — a call that only reads is approved without asking, since nobody can
+answer and it changes nothing. That never happens in a chat, whatever the chat is called,
+and never for Hermes Agent or PicoClaw calling C5's tools, where a call you have not allowed
+is refused at once.
+
+Only C5's own read-only tools are approved this way. A tool
 from an add-on (MCP) server is never trusted just because its name sounds harmless:
 a third-party tool called `search` still asks, and still goes through Guardian. The one
 exception is C5's own web search and page reading: when you connect one of the search
@@ -306,6 +673,9 @@ takes that as permission:
   you know to re-save it.
 - A data-loss-prevention setting C5 does not recognise is treated as **Block**. Only an
   explicit **Off** turns scanning off.
+- An **After untrusted content** setting C5 cannot read counts as **On**, and work whose
+  record C5 cannot read counts as having read untrusted content.
+- If C5 cannot read who may see whose work, each teammate sees only their own.
 
 ### Autonomy thresholds apply to every run
 
@@ -350,8 +720,10 @@ your settings match how you actually work.
 1. For your first week, leave anything that deletes, sends, spends, or controls your
    screen set to ask you.
 2. Notice which prompts you approve every single time.
-3. Loosen just those — set those specific tools to **On** in
-   **Settings › Extensions**.
+3. Loosen just those. Where the prompt offers it, choose **Always Allow** for the exact
+   file, address or command: an exact approval keeps working after an agent has read the
+   web, where a broad one gives way. Set a tool to **On** in **Settings › Extensions** only
+   when every agent should use it without asking.
 4. Leave the rest asking.
 
 You will end up with settings that fit your work instead of someone else's guess.
