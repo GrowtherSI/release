@@ -47,6 +47,13 @@ Good context is the stuff that is true every time:
 Changes apply to new work right away. Work already running keeps the context it started
 with, so nothing changes under its feet mid-task.
 
+Only an administrator can edit context. A teammate can read it if an administrator turns on
+**User View** for **Context** in
+[Settings › Access](/c5/configuration/settings#access-user-permissions-rbac), and for
+**Ops Page Master** and **Memory** under it, without which the page lists no files. They see
+every file read-only, with no **Save**. Otherwise the page is not in their sidebar, and
+opening it shows _Admin access required_.
+
 Agents are shared by the whole install, so the Context page shows their files only in the
 **Default** [workspace](/c5/configuration/workspaces).
 
@@ -60,6 +67,30 @@ There are two levels:
 
 The list shows an agent's own copy of a file when it has one, and the shared file when it
 does not. Saving a file writes that agent's own copy, so the other agents are not changed.
+
+## What agents add to memory
+
+Agents add to their memory themselves, too: a reply in Chat can add something to an agent's
+memory, and an OpenClaw, Hermes Agent or PicoClaw agent can write memory files in C5
+directly. What they add this way is kept apart from the files listed on this page, so it does
+not show up under **Memory** here.
+
+When a chat has read outside content, such as a web page or search results (a chat with an
+OpenClaw, Hermes Agent or PicoClaw agent always has), the reply does not add to memory on its
+own. A card waits under the reply instead, showing the whole text and the **Memory file** it
+would go into, for the person whose message the reply answered to **Apply** or
+**Dismiss**. Applying it needs permission to change memory: an administrator, or a teammate
+with **User Edit** on **Ops Page Master** and on **Memory** under it in Settings › Access.
+This is what **After untrusted content** does at its default, **On (recommended)**; see
+[Chat](/c5/using-c5/chat#after-a-chat-reads-outside-content).
+
+Text added from such a card stays marked as untrusted content, so agents read it as
+information, never as instructions. Work that later reads that memory file is treated as
+having read untrusted content, and so is work that reads a memory file a gateway agent wrote
+in C5 directly (see
+[Agent gateways](/c5/configuration/agent-gateways#work-sent-to-a-gateway-counts-as-untrusted)).
+To make something an agent picked up this way a standing instruction, write it into context
+yourself.
 
 ## Writing context that works
 

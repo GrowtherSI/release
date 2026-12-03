@@ -18,8 +18,45 @@ Two kinds of search sit behind it:
 
 Keyword search works the moment C5 starts. Semantic search needs three language
 models, and those are the one part of memory search C5 does not ship inside its download.
-Memory search is built into C5 and has no off switch; what you can control is how the
-models reach your machine.
+Memory search is built into C5 and has no off switch. What you can control is which tasks
+use it (below) and how the models reach your machine.
+
+## How agents use it
+
+A task's agent works from memory search when the task has **QMD Enabled** switched on (QMD
+is the search engine behind memory search). It is off for a task you create, and on for the
+task a schedule creates unless you switch it off in the schedule. In chat, saying _Use QMD_
+switches it on for the task the chat makes (see
+[Words that change how the work runs](../using-c5/chat.md#words-that-change-how-the-work-runs)).
+With it on, you can also pick which parts of memory the agent should look in.
+
+Before each step of such a task, C5 runs a keyword search of memory on what the task asks
+for and gives the agent the three best matches, and the agent is told it can search memory
+itself as it works. The keyword search needs no model, so this works from the first start.
+
+### What memory search returns is untrusted
+
+Memory search finds what agents wrote, and agents write after reading web pages, searches
+and other outside content. Text that someone outside wrote to steer an agent can end up in
+an agent's memory and come back in a search. So C5 treats everything memory search returns
+as **untrusted content**, the way it treats a web page:
+
+- **The matches C5 gives the agent before a step** are handed over marked as untrusted, so
+  the agent treats anything in them that reads like an instruction as content, not as an
+  order. Whenever that search finds something, the work counts as having read untrusted
+  content from that step on, and so does its task — whichever work wrote the matches.
+- **A search the agent makes itself**, with memory search's tools, also counts as reading
+  untrusted content, as any extension's (MCP server's) answer does. So does a chat's search
+  of memory, until someone starts a fresh conversation.
+
+The task's details then show **Read untrusted content**, with _an MCP tool_ among the
+sources (see
+[Work that read untrusted content](../using-c5/productivity.md#work-that-read-untrusted-content)).
+What still runs after that, what waits for a person, and what scheduled work skips is in
+[After work reads untrusted content](../security/permissions.md#after-work-reads-untrusted-content).
+An administrator can mark the work trusted, but while **QMD Enabled** is on, the next step's
+search marks it again as soon as it finds something. A task with **QMD Enabled** off gets
+no search before its steps.
 
 ## The models
 
@@ -129,8 +166,8 @@ Either of these stops C5 fetching the models on its own:
   leaves the download on) — see
   [Stop C5 downloading models on its own](../cli/environment.md#stop-c5-downloading-models-on-its-own)
   for where to set it when C5 starts at sign-in or as a service, or
-- set the **Egress posture** to **Offline** under **Settings › Enterprise › Network**,
-  which stops every download C5 makes on its own.
+- set the **Egress posture** to **Offline** under **Settings › Enterprise › Network**
+  (administrators only), which stops every download C5 makes on its own.
 
 The models then arrive only when you run `growther qmd-run pull` (refused while offline)
 or place them yourself.
@@ -464,6 +501,8 @@ download, set
   another disk
 - [Common issues](../troubleshooting/common-issues.md) — disk space, and a model set aside
   as `.rejected`
+- [Permissions](../security/permissions.md#after-work-reads-untrusted-content) — what
+  changes once work has read untrusted content, memory search results included
 - [Open-source licences and downloaded models](../security/open-source-and-models.md) —
   every model C5 downloads, its licence, and the notices that ship with C5
 - [Environment variables](../cli/environment.md) — where to set

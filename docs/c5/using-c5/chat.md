@@ -35,6 +35,13 @@ The **Create Task** card also holds the task's options, such as **Tools**, **Orc
 wrote. Once you pick one yourself, a suggestion that arrives later leaves your pick alone,
 and the card keeps what you chose if you reload the page or come back to the chat.
 
+**System Control**, which lets an agent drive your screen, mouse and keyboard, appears on
+the card only when an administrator has turned it on in **Settings › Tools**, and only
+while the card's **Tools** option is on. It starts off, and switches itself on only for the
+kinds of request an administrator has chosen: **Chat context-aware default** turned on in
+**Settings › Guardrails**, and the kind ticked under **Chat** in **Settings › Tools**. See
+[Computer use](/c5/tools/computer-use).
+
 With **Orchestration** on, the card also offers your [recipes](/c5/using-c5/labs#recipes),
 plans C5 saved from work that went well. It reads **No Recipe** until you pick one. The
 recipe you pick is the recipe the task runs, whether you click **Auto Create** or
@@ -75,8 +82,10 @@ When you attach an image, C5 writes a short description of it, so your agents kn
 shows. Until every image on a card has its description, **Auto Create** and **User
 Defined** show moving dots and wait. Point at one and it says _Waiting for the image
 analysis to finish_. You do not have to wait to keep chatting: you can send more messages,
-and queue more tasks, meanwhile. If an image cannot be described, the buttons stop
-waiting for it.
+and queue more tasks, meanwhile. If an image cannot be described, it is ringed in red and
+says so when you point at it, and the buttons stop waiting for it. A picture that came from
+the web is described only by a model with no tools of its own; see
+[Sharing files](#sharing-files).
 
 ### If the wizard is interrupted
 
@@ -174,6 +183,17 @@ created:
 
 > /c5 -tools -think What changed in this file last week?
 
+Every task belongs to a person. One created from your chat — with a card, a command, or by
+the agent's reply to your message — is yours.
+
+C5 can also be set up to take `/c5` commands from people who message your OpenClaw agents
+from outside C5, for example on a chat channel connected to OpenClaw. They have no C5
+account of their own, so a `/c5 task` or `/c5 orch` from one of them creates a task only
+once an administrator has linked them to a C5 account, in **Settings › Tools** under
+**Chat interceptor account links**. Their tasks then belong to that account and go on its
+workspace's board. Until they are linked, they are told that no task was created and where
+the link is set.
+
 ## Watching the work
 
 As your agents work, Chat shows you what they are doing. You will see:
@@ -186,9 +206,15 @@ Nothing is hidden. If you ever wonder why C5 did something, the answer is right 
 the conversation. The icon on each row shows the AI provider that actually answered, even
 when C5 had to switch to another one because the first was offline.
 
+Pictures in a reply are shown only when they are stored in C5. A picture that lives on
+another website is never loaded, whoever wrote the reply: it shows as its name followed by
+_(image on example.com: not loaded)_, so reading a reply never sends anything to that site.
+
 ## Sharing files
 
-You can attach files to a message. Drag them onto the chat box or click the paperclip.
+You can attach files to a message. Drag them onto the chat box or click the paperclip. To
+add a file that is already in your [Library](/c5/using-c5/library), point at the paperclip
+and click **Add existing**.
 
 C5 can read most common file types — documents, spreadsheets, PDFs, images, code, and
 plain text. Once a file is attached, you can ask questions about it or ask for changes.
@@ -204,6 +230,19 @@ otherwise the image is held back rather than sent to a model that would ignore i
 
 On a **Create Task** card, C5 describes each attached image before the task is created;
 see [Images that are still being read](#images-that-are-still-being-read).
+
+A picture that came from the web — one an agent downloaded, or one made from web content —
+is described only by a model with no tools of its own: one of your
+[model providers](/c5/configuration/model-providers), never an OpenClaw, Hermes or
+PicoClaw agent, even when that is the agent you are chatting with. If none of your model
+providers can read pictures, the description is refused; on a **Create Task** card the
+picture is then ringed in red and says so when you point at it (see
+[Images that are still being read](#images-that-are-still-being-read)).
+
+A file from the Library that came from the web, or was made from web content, also counts
+as outside content: once you send a message with one attached, the chat is treated as
+having read untrusted content. See
+[After a chat reads outside content](#after-a-chat-reads-outside-content).
 
 > **Tip**
 > Attach the file first, then ask your question. That way the agent has everything it
@@ -240,19 +279,95 @@ You can then correct course and start again. Just say what was wrong.
 ## When C5 asks first
 
 Some actions are risky — deleting files, spending money, sending things outside your
-computer. C5 stops and asks you before it does any of them.
+computer. C5 stops and asks before it does any of them.
 
-You will see a clear message telling you exactly what the agent wants to do. You can
-allow it once, allow it every time, or say no.
+You will see a clear message telling you exactly what the agent wants to do. An
+administrator at the computer running C5 answers it: allow it once, allow it every time,
+or say no. Anyone else sees _Only an administrator can answer tool requests._ in place of
+the buttons (on a phone or tablet paired through Remote Control, _You can answer tool
+requests only on the machine running C5._), and the request waits for an administrator; if nobody answers in time, the
+agent is told no. A few requests can only be allowed once and are asked every time, such
+as an agent asking for a web page's own text rather than C5's summary of it.
 
-You control where that line sits. See [Permissions](/c5/security/permissions).
+Administrators decide where that line sits. See
+[Permissions](/c5/security/permissions#setting-the-level).
+
+### After a chat reads outside content
+
+Some content could have been written by someone trying to steer your agent: a web page or
+web search results, an answer from an extension (MCP server), memory search included, a
+file or picture that came from the web or was made from such content, or a command that
+reached the network. Once a chat has read any of it, C5 treats the conversation as having
+read **untrusted content** until someone starts a fresh conversation (below). A chat with
+an OpenClaw, Hermes or PicoClaw agent counts from its first message, because those agents
+have web and command tools of their own that C5 cannot check.
+
+In such a chat:
+
+- **What the reply would do in C5 waits for you.** When the agent's reply would create a
+  task, note, document, project or deliverable, change a task's status, add to the agent's
+  memory or send a notification, C5 does not do it. A card appears under the reply instead,
+  _Held for your approval_, saying what it would do and which sites the chat read (or what
+  kind of source, such as _an agent with its own web tools_). Under _Everything Apply will
+  do:_ it shows the action in full: the whole text added to the agent's memory, or a task's
+  description, tags, type and project. A status change whose reply names no status shows
+  the one **Apply** sets, `todo` (the board's To Do column). Taking you to another page of
+  C5 still happens.
+- **Apply or Dismiss.** **Apply** does exactly what the card shows. Only the person whose
+  message the reply answered sees the card and can apply it, and only if they may make that
+  kind of change at the moment they click. What it makes still counts as untrusted content,
+  and text added to the agent's memory stays marked that way, so agents read it as
+  information, never as instructions. If applying fails, nothing is made and you can try
+  again. **Dismiss** drops the action.
+- **Undecided cards wait for you.** After a reload, or on another device, the cards you
+  have not decided are listed in the chat under _Still waiting for your approval_. Cards
+  nobody decides are removed after 30 days.
+- **The agent asks more often.** An agent that makes a note, document or deliverable with
+  its own tools, rather than proposing it on a card, asks first every time, even if you
+  chose **Always Allow** for that tool, and some other **Always Allow** answers stop
+  covering the chat too. The request says _Read untrusted content_ at the top and names
+  what the chat read. See [Permissions](/c5/security/permissions#when-an-agent-asks).
+- **Commands run offline.** A command the agent runs is checked before it runs and gets no
+  network access; on a computer where C5 cannot confine commands, it does not run at all.
+  See [Commands and the network](/c5/tools/what-tools-do#commands-and-the-network).
+
+This is what **After untrusted content** set to **On (recommended)**, its default, does.
+The setting is in **Settings › Extensions**, and only an administrator at the computer
+running C5 can change it: **Strict** also asks before every command, every search and every
+link the chat was not given, while **Observe only** and **Off** turn this protection off.
+
+C5 cannot tell what older conversations read. If C5 was in use on this computer before it
+began keeping track of what chats read, every earlier conversation counts as untrusted, and
+its cards say it read untrusted content from _an earlier conversation_. Library items from
+that time, and the files earlier chats left in the agents' working folder, count as
+untrusted too.
+
+### Starting a fresh conversation
+
+**Start a fresh conversation**, the speech bubble with a plus in the chat header, beside
+the agent picker, makes the agent forget the conversation so far, including C5's running
+summary of it, and starts a new one that has read nothing. The messages on screen stay.
+Cards already held stay too, and can still be applied or dismissed; the new conversation's
+actions run as usual until it reads outside content again. With an OpenClaw, Hermes or
+PicoClaw agent, the new conversation is untrusted again from its first message.
+
+A conversation with an agent is shared by everyone in your workspace who chats with that
+agent: what one person's messages read counts for all of them, and a fresh start is a
+fresh start for all of them. C5 asks you to confirm before it starts one.
+
+While a reply is still being written, or when C5 cannot end the conversation on every AI
+service it may have run on, the button cannot start a fresh conversation: it turns red,
+pointing at it shows _Could not start a fresh conversation_, and nothing changes. Try again
+once the reply has finished, or, if an AI service C5 uses is offline, once it is back.
 
 ## Picking up where you left off
 
 Chats are saved. Close C5, come back tomorrow, and your conversation is still there with
 all its history. Agents remember what you talked about — not just the transcript on your
 screen, but the context behind it. Restart your computer, update C5, switch which model
-you are using mid-conversation: the thread carries on where it left off.
+you are using mid-conversation: the thread carries on where it left off, until someone
+[starts a fresh conversation](#starting-a-fresh-conversation). Actions held for your
+approval are still there too, under _Still waiting for your approval_.
 
 If your computer restarts or the power goes out in the middle of a job, C5 picks the work
 back up when it starts again. You do not lose your place.
@@ -271,7 +386,8 @@ while it runs, and hovering it explains what is happening. It also leaves a line
 activity feed afterwards, alongside the tool calls, so you can look back and see when
 your conversation was condensed rather than wondering.
 
-If you would rather it did not happen at all, turn off context compaction in Settings.
+Starting a fresh conversation drops the summary along with everything else the agent
+remembered of the thread.
 
 ## Getting better results
 

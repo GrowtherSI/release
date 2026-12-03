@@ -18,8 +18,10 @@ again without you asking.
 
 If you find yourself asking for the same thing over and over, make it a schedule.
 
-Schedules belong to a [workspace](/c5/configuration/workspaces). The Schedules page lists the
-ones in the workspace you are working in, and the work they make is filed there too.
+Schedules belong to a [workspace](/c5/configuration/workspaces), and the work they make is
+filed there too. Each one also belongs to a person, and the Schedules page lists the ones in
+the workspace you are working in that are yours to see (see
+[Who a schedule belongs to](#who-a-schedule-belongs-to)).
 
 ## Making one
 
@@ -61,6 +63,31 @@ resume it, if it is paused). A one-off that one of those versions marked **Compl
 nothing either. Editing it will not make it run, so if you still want it, make a new one with
 **New Schedule**.
 
+## Who a schedule belongs to
+
+Every schedule belongs to the person who made it. The tasks and runs it makes, and its
+[project](#each-schedule-has-its-own-project), belong to that person too, and notices about
+its work, such as the actions a run had to skip, go to them.
+
+- **You see your own schedules.** A colleague's schedules, and an administrator's, are not
+  on your Schedules page, and their runs are not on your board.
+- **An administrator sees every schedule in the workspace**, including the two examples a
+  new install comes with, _Friendly Morning Greeting_ and _Vegetarian family dinner_ (both
+  paused). Those, and the [ROI Trackers](#roi-trackers-system-audits), belong to the first
+  administrator from the moment that account is created.
+- **Only a schedule's owner or an administrator can change it**: edit, pause, resume or
+  delete it. An administrator who edits someone else's schedule leaves it with its owner.
+
+Only an administrator can widen this, so that every member sees all of the workspace's
+schedules, as for the [Library](/c5/using-c5/library#whose-work-you-see).
+
+**A schedule with no owner does not run.** Each time one comes due, C5 skips it and tells
+the workspace's administrators, with **Schedule Failed:** and its title, and _Error executing
+schedule: This schedule has no owner, so it did not run. Every task must belong to a person:
+an administrator takes it over by editing or resuming it._ Only an administrator can edit,
+resume or delete a schedule with no owner, and the administrator who edits or resumes it
+becomes its owner.
+
 ## Runs that remember the earlier ones
 
 Some schedules only make sense if each run knows what the earlier ones did — _a dinner idea
@@ -98,6 +125,15 @@ runs' titles, instructions and **Send Request** answers ("did we ever suggest ri
 only reads, and only runs in your own workspace.
 
 A task you add to the schedule's project yourself is read back alongside its runs.
+
+**What came from outside stays marked.** If any run on the list read something from outside —
+a web page, a search, a file from the web, an extension's answer — C5 hands the list to the
+agent marked as untrusted content, the way it hands over a web page, so the agent treats
+anything in it that reads like an instruction as content, not as an order. The new run then
+counts as having read untrusted content itself, and so does a run that reads such an earlier
+run with **read_prior_runs**. Runs from before C5 started keeping this record count as
+untrusted too. So once a news or research schedule has run, its later runs start out that
+way; see [After a run reads untrusted content](#after-a-run-reads-untrusted-content).
 
 ### Send Request answers are kept
 
@@ -209,7 +245,7 @@ To pause every schedule at once, turn off **Run Schedules** in **Settings › Ge
 - a one-time schedule that comes due runs as soon as you turn it back on;
 - work that had already started carries on.
 
-Deleting removes the schedule. Work it already finished stays in your Library, in the
+Deleting removes the schedule. Work it already finished stays in the Library, in the
 schedule's project. If the schedule never ran and nothing else was put in its project, that
 empty project is removed with it.
 
@@ -217,7 +253,12 @@ empty project is removed with it.
 
 A failed run does not stop the schedule: it runs again at its next normal time. Open the
 failed run to see what went wrong. Common causes are an expired API key or a spending
-limit that was already used up.
+limit that was already used up. A schedule with no owner makes no run at all (see
+[Who a schedule belongs to](#who-a-schedule-belongs-to)).
+
+An action the run was not allowed to take does not make it fail: the run carries on without
+it, and finishes with what it could do (see
+[What a schedule may do on its own](#what-a-schedule-may-do-on-its-own)).
 
 **A Send Request schedule tries again sooner.** When its request to the model fails, or
 comes back empty, C5 tries it again about a minute later, up to 5 attempts in all. If the
@@ -232,12 +273,209 @@ due; versions before v327 could start two or three runs of the same occurrence.
 > Set up an alert so you hear about failures right away instead of finding out later.
 > See [Settings](/c5/configuration/settings).
 
+## What a schedule may do on its own
+
+A schedule runs while nobody is watching, so nobody is there to answer an approval. What an
+agent may do without asking is set in **Settings › Extensions** (see
+[Permissions](/c5/security/permissions)); this is how scheduled work behaves within it.
+
+### When an action needs approval
+
+- **In a Send Request schedule**, nothing waits. An action that needs a person's approval is
+  refused at once, and the request carries on without it. The schedule's owner gets one
+  notification for the request, starting _Refused without asking:_, that names the tool and
+  the agent an administrator would grant it to in **Settings › Extensions**.
+- **In a Create Task or Use Recipe schedule**, the task asks as any task does (see
+  [When an agent asks](/c5/security/permissions#when-an-agent-asks)): an administrator at the
+  machine answers. If nobody answers in time, the task stops and waits in **To Do**, and
+  picks up again once someone does. After the run has read untrusted content, it does not
+  wait at all: the action is skipped (see
+  [Skipped, not stopped](#skipped-not-stopped)).
+
+### Commands and files
+
+- **A command needs a grant.** It runs without asking only on an explicit grant: the agent's
+  **Always Allow** for commands, an **Always** for that exact command, or the tool at **On**.
+  A grant never covers a script the work itself wrote or changed. A scheduled task asks
+  first; a **Send Request** schedule skips the command at once, with a notification saying
+  why. Scripts that were there before the request started still run as granted.
+- **No sandbox, no commands.** On a computer with no operating-system sandbox for commands —
+  Windows, Linux without one, or with the shell sandbox switched off by an administrator —
+  scheduled work never runs a command, whatever is granted,
+  and carries on without it. Where there is a sandbox, a command can change files only in its
+  task's folder. See [Commands and the network](/c5/tools/what-tools-do#commands-and-the-network).
+- **Files** are written without asking only inside the task's own folder. Writing anywhere
+  else needs a grant, or an approval.
+
+### System Control
+
+**System Control** lets an agent drive your screen, mouse and keyboard (see
+[Computer use](/c5/tools/computer-use)). It is off for every new schedule. Its box in **Add
+Schedule** and **Edit Schedule** stays greyed out until an administrator turns **System
+Control** on in **Settings › Tools**, and a run uses it only while both are on. A run that
+has read untrusted content cannot use it at all.
+
+### Web pages and documents
+
+- **A page arrives as a summary.** The **Quarantined reader for web pages** is on by
+  default, and only an administrator can turn it off: an agent that reads a page gets a
+  summary from a separate model with no tools, not the page itself. Seeing more needs a
+  person's approval each time, and scheduled work never waits for one: asking for a page's
+  or a downloaded document's own text gets the summary instead (the document is still saved
+  to the task), and asking for a page's list of links is refused, so agents take article
+  links from web search. See
+  [The quarantined reader](/c5/security/guardrails#the-quarantined-reader).
+- **New addresses are checked.** An agent opens a web address without a check only when the
+  work was shown it: written in the schedule's instructions, returned by a web or image
+  search, or linked or pictured on a page it read. Any other address — one it guessed or
+  built itself — is checked by the Guardian first, and refused if the Guardian blocks it or
+  gives no answer, or if **Guardian Vetting** is off. That covers reading pages, downloading
+  documents and saving images, and an extension's page-reading tool that is given its
+  address in any other way than a plain address field. See
+  [Addresses an agent was not given](/c5/security/guardrails#addresses-an-agent-was-not-given).
+- **With only agent gateways, research reads no pages.** The reader needs a cloud or local
+  model from **Coordinator Priority** in **Settings › Integrations**. If your only
+  coordinators are OpenClaw, Hermes Agent or PicoClaw, agents get no page text, and news and
+  research schedules finish from search results alone. Add a cloud or local model, or add
+  **Add C5's Tool-Free Web Reader Agent** from the OpenClaw **Config** tab, under **Harden**,
+  and research reads pages again (see
+  [Suggestions on the OpenClaw Config tab](/c5/configuration/agent-gateways#suggestions-on-the-openclaw-config-tab)).
+
+News and research schedules keep running without asking anyone.
+
+### Private information
+
+When a tool call carries a secret or personal information that
+[Data protection](/c5/security/data-protection) would mask (**Redact**, the default),
+scheduled work does not send it masked: the call is blocked, the agent is told to try again
+without that value, and the run carries on. The same goes for what a command sends over the
+network. **Warn** and **Off** stay as an administrator set them. In chat, **Redact** still
+masks the value and lets the call run.
+
+### Hermes Agent and PicoClaw
+
+Scheduled work is not sent to Hermes Agent or PicoClaw, because they run their own shell, code
+and web tools, which C5 can neither turn off nor check. A step that would have gone to one of
+them goes to the next coordinator in your list instead, and says why. If they are your only
+coordinators, scheduled work cannot run until you add another, such as an OpenClaw agent or
+a cloud or local model. See
+[Hermes Agent and PicoClaw are used for chat only](/c5/configuration/agent-gateways#hermes-agent-and-picoclaw-are-used-for-chat-only).
+
+## After a run reads untrusted content
+
+Web pages, search results, files and pictures from the web, and the answers of extensions
+(MCP servers) were written by people you do not know, and some are written to steer an
+agent. C5 calls that **untrusted content**, and remembers which work has read some (see
+[After untrusted content](/c5/security/guardrails#6-after-untrusted-content)). For a
+schedule, that is the usual case:
+
+- a news or research run reads the web every time;
+- each run reads the list of earlier runs, so once one run has read untrusted content, the
+  runs after it start out that way (see
+  [Each run is told what came before](#each-run-is-told-what-came-before));
+- the follow-up recipe tasks and sub-tasks of such a run start out that way too, and so does
+  any work that reads one of them, or any run sent to an OpenClaw agent;
+- runs from before C5 started keeping this record count as having read untrusted content.
+
+### What still runs, and what is checked
+
+With **After untrusted content** at its default, **On (recommended)**:
+
+- **News and research keep running on their own.** Searching, reading pages, saving images,
+  writing the article and publishing the deliverable go ahead without asking anyone, as long
+  as the agent is already allowed to do them (its **Always Allow** for saving web images and
+  publishing deliverables, and for commands if the research runs any).
+- **Searches are checked.** The Guardian checks each one first. A search may be at most 256
+  characters, and about 1,000 in all.
+- **Commands** run on their grant only after the Guardian checks them, with no network at
+  all, and changing files only in the task's folder.
+- **Addresses the work was not given** are checked by the Guardian. After content a safety
+  scan flagged, they are not opened at all.
+- **Broad approvals stop covering riskier actions**, such as a write outside the task's
+  folder, a change to a task or to another task's notes or documents, an extension that
+  writes, paid image or video generation, or a tool C5 does not know. A tool's **On**
+  switch, an agent's **Always Allow** and C5's automatic approvals no longer answer for them,
+  so scheduled work skips them (below). An **Always** for that exact file, address or
+  command still covers it, except for a file that runs as code or a hidden file, or after a
+  safety scan flagged what the run read. See
+  [What changes once work has read it](/c5/security/guardrails#what-changes-once-work-has-read-it).
+- **What C5 learns** from these runs waits for an administrator in **Labs › Review**.
+
+**If Guardian Vetting is off** (**Settings › Budget**, administrators only), a task or
+schedule that has read untrusted content does not open addresses it was not given or run
+commands.
+It still searches with C5's own web search: C5 checks each search itself and skips one that
+carries a web address in any form (a plain site name such as `bbc.co.uk` is fine), a
+code-like string, an unusually long number, a secret, or personal information such as an
+email address or a phone number, and the run is told to search again with a few plain words.
+Those searches go only to **Brave Search** or **Keyless (DuckDuckGo)**, never to **xAI Grok
+Web Search**, which hands a search to a model that can open pages; if that is your only
+search provider, search reports that it is unavailable. A search tool from an extension is
+skipped, since its server could be anyone's. See
+[When Guardian Vetting is off](/c5/security/guardrails#when-guardian-vetting-is-off).
+
+Only an administrator at the machine can change **After untrusted content**, on its card in
+**Settings › Extensions**. **Strict** also skips every command, every search and every
+address the work was not given, so news and research schedules may produce less. **Observe
+only** and **Off** turn the protection off.
+
+### Skipped, not stopped
+
+Scheduled work never waits for a person. When a scheduled task's run — or one of its
+follow-up recipe tasks or sub-tasks — has read untrusted content, an action that needs a
+person's approval is skipped at once: the run carries on, finishes without it, and says what
+was not done. (A **Send Request** schedule refuses such an action at once too, as in
+[When an action needs approval](#when-an-action-needs-approval).) A task you start yourself
+still waits for your answer.
+
+Each run that skipped something sends its owner one notification, in **Tool Activity**,
+headed _Not run after untrusted content:_ and the tool's name, with two buttons:
+
+- **Allow for this run** first lists every action the run skipped: the tool and its full
+  details, with secrets hidden. **Allow these N actions once** (**Allow this action once**,
+  for one) lets exactly those actions run, each once, in this run only, within a day.
+  **Cancel** closes the list. The same action with other details — the same file with other
+  contents, say — is skipped again, and so is anything skipped after you opened the list.
+- **Re-run step** puts the steps that skipped something back in the queue, finished ones
+  included, so they run again with what you allowed. The button then says **Step queued**,
+  as **Allow for this run** says **Allowed for this run** once its actions are allowed.
+
+Some actions are listed with _Needs a person's approval each time (for example, a file that
+runs as code): it cannot be allowed from here._ These are writes to a file that runs as code
+or a hidden file (a script, a git hook, a build or CI pipeline file, an editor's or SSH
+settings), a request for a tool or web access the agent does not have (**Tool & Web
+Escalation**), and every action of a run where a safety scan flagged what it read. **Re-run
+step** still runs the step again, but it skips them again; to have one done, do the work as a
+task you start yourself, where C5 can ask you.
+
+However many actions a run skipped, **Allow these N actions once** allows every one of them
+that can be allowed. If only some go through, the notification says _Some of these were
+allowed; the rest were not (…). Open the list again to see what is still waiting._ The list
+then shows only what is still waiting, and once nothing is, **Allow for this run** says
+_Nothing in this run is waiting to be allowed._
+
+**Allow for this run** and **Re-run step** are for the schedule's owner and for
+administrators, and need **Edit** on **Chat Pipeline Runner** in **Settings › Access**
+(administrators always have it). Allowing an action changes no grant: the schedule's next run
+skips it again.
+
+### Seeing why a run counts as untrusted
+
+A task or run that has read untrusted content shows **Read untrusted content**, with how many
+sources (or **Read flagged content**, when a safety scan flagged some of it), in the task's
+details and on the **Task Orchestration** tab. Open it to see the sites and kinds of source
+it read, and whether some of it came from earlier work. An administrator at the machine can
+**Mark trusted**, with a reason that is kept in the [audit trail](/c5/security/audit-trail);
+the work then gets the usual checks again until it reads untrusted content again.
+
 ## ROI Trackers & System Audits
 
 Beside your schedules, in the **ROI Trackers & System Audits** panel, C5 includes built-in
 **ROI Trackers**. These run automated audits of your system's productivity, agent
-performance, and cost savings over regular intervals. You can switch each one on or off in
-**Settings › General**, under **Schedules**.
+performance, and cost savings over regular intervals. The trackers belong to the first
+administrator, so only an administrator can switch one on or off, here or in **Settings ›
+General**, under **Schedules**. Everyone who can open the Schedules page sees the panel, with
+the numbers for their own workspace.
 
 ### Cadences
 
@@ -250,8 +488,8 @@ performance, and cost savings over regular intervals. You can switch each one on
 
 ### How to use them
 
-- **Pause or Resume** — Click **Pause** on any tracker you do not need right now. Pausing keeps your historical numbers intact.
-- **Run & Notify** — Click **Run & Notify** to run an audit immediately and send an executive summary to your in-app notifications.
+- **Pause or Resume** — An administrator clicks **Pause** on any tracker not needed right now. Pausing keeps your historical numbers intact. Anyone else's click is refused and the tracker keeps running, even if the button shows **Resume** until the page reloads.
+- **Run & Notify** — Anyone with **Edit** on **Schedules** can click **Run & Notify** to run an audit immediately and send an executive summary to your in-app notifications.
 - **View Output** — Click **View Notification Output** on any card to read the latest audit payload directly in the panel.
 
 Each report shows your completed tasks, deliverables, agent success rates, tool usage, and
@@ -259,8 +497,13 @@ an estimate of money saved by running models locally for free.
 
 ## Things to watch out for
 
-- **Costs add up.** A schedule that runs every hour runs 720 times a month. Set a budget
-  in [Ops](/c5/using-c5/ops) before you build a busy schedule.
+- **Costs add up.** A schedule that runs every hour runs 720 times a month, and every web
+  page its agents read costs one more model call, for the summary. Set a budget in
+  [Ops](/c5/using-c5/ops) before you build a busy schedule.
+- **Nobody is there to approve.** In a schedule, what needs a person is refused, skipped or
+  left waiting (see [What a schedule may do on its own](#what-a-schedule-may-do-on-its-own)).
+  Run the work once as an ordinary task you watch, and give the agent what it needs, before
+  you schedule it.
 - **Your computer has to be on.** C5 runs on your machine. If it is asleep, the schedule
   waits. When C5 is running again, a schedule that came due runs once, not once for every
   time it missed.
@@ -283,5 +526,8 @@ See [Voice](/c5/using-c5/voice) for turning it on.
 - [Budgets & costs](/c5/using-c5/ops) — spending limits and cost tracking.
 - [Analytics](/c5/using-c5/analytics) — charts showing agent quality over time.
 - [Recipes](/c5/using-c5/labs) — save repeating jobs in Labs.
+- [Permissions](/c5/security/permissions) — what agents may do without asking.
+- [Guardrails](/c5/security/guardrails) — web content, and what changes after untrusted
+  content.
 - [How a scheduled AI agent fits the rest of your week](https://growther.si/scheduled-ai-agent) — the
   plain-words guide on growther.si: what to schedule, and the trade-offs against cron.

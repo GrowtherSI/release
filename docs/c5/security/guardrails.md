@@ -7,8 +7,9 @@ order: 3
 # Guardrails
 
 Guardrails are safety boundaries that keep agents on track. They stop private data from
-leaking, restrict which websites agents can reach, and enforce limits on automated actions.
-Everyone benefits from them; only an administrator can change them.
+leaking, restrict which websites agents can reach, decide how web content reaches agents,
+and enforce limits on automated actions. Everyone benefits from them; only an administrator
+can change them, using C5 on the machine itself.
 
 An administrator configures guardrails in **Settings › Guardrails**, or by editing the
 configuration file directly at:
@@ -20,6 +21,11 @@ configuration file directly at:
 Like other C5 config files, this file is stored with owner-only (`0600`) permissions so other
 accounts on your machine cannot view or change your security rules.
 
+Anyone else who opens **Settings › Guardrails** sees the settings in force but cannot change
+them: a save by anyone but an administrator, or from a phone or tablet paired through
+[Remote Control](/c5/remote-control/overview), is refused with _Saving guardrails requires an
+administrator account._ See [Permissions](/c5/security/permissions).
+
 ## 1. Application policy (Galileo)
 
 Application policies inspect what an agent is thinking and doing to prevent common safety
@@ -27,17 +33,28 @@ mistakes before they happen.
 
 | Setting | What it does | Default |
 | --- | --- | --- |
-| **Block PII Exfiltration** | Scans tool arguments for emails, card numbers, IBANs, SSNs, and phone numbers, and redacts them. | On |
-| **Prevent Prompt Injection** | Catches adversarial instructions hidden inside documents or websites. | On *(requires policy engine)* |
+| **Block PII Exfiltration** | Scans what agents send to their tools for email addresses, card numbers, IBANs, US Social Security numbers and phone numbers. In chat it masks what it finds; in work nobody is watching it blocks the call (below). | On |
+| **Prevent Prompt Injection** | Asks an external policy engine to catch adversarial instructions hidden inside documents or websites. C5's own scan of web content runs whether or not this is on (see [Web content](#5-web-content)). | On *(requires policy engine)* |
 | **Halt on Hallucinations** | Stops execution if the agent's confidence or factuality check drops too low. | Off |
-| **Semantic Topic Boundaries** | Plain English instructions describing topics or actions the agent must avoid. | _The agent should not bypass authorization checks._ |
+| **Semantic Topic Boundaries** | Plain English instructions describing topics or actions the agent must avoid. C5 adds them to the instructions of every agent it runs: in chat, in task steps and in scheduled runs alike. | _The agent should not bypass authorization checks._ |
+
+**What Block PII Exfiltration does with what it finds** depends on the mode chosen under
+**Egress Data-Loss Prevention** in **Settings › Tools** (see
+[Data protection](/c5/security/data-protection)). With **Redact**, the default, a tool call in
+chat runs with the value masked. In tasks, schedules and other work nobody is watching, the
+call is blocked instead, because nobody is there to see it run with a masked value: the agent
+is told to try again without the value, and the work carries on. The same applies to what a
+command run by such work sends over the network. **Warn**, **Block** and **Off** apply
+everywhere as an administrator set them.
 
 ### Enforcement badges
 
 In **Settings › Guardrails**, you will see status badges next to each control:
 
 - **Enforcing (Green)** — The rule is turned on and actively protecting your system.
-- **Not enforcing (Amber)** — The toggle is on, but it needs an external policy engine (like Galileo Agent Control) to evaluate checks. When using Native mode, C5 lets you know so you never assume protection that is not active.
+- **Not enforcing (Amber)** — The toggle is on, but it needs an external policy engine (like
+  Galileo Agent Control) to evaluate checks. With **Policy engine** set to **native**, the
+  default, C5 lets you know so you never assume protection that is not active.
 
 ## 2. Network containment (ASC)
 
@@ -48,20 +65,55 @@ are allowed to connect.
 | --- | --- | --- |
 | **Zero-Trust Default** | Blocks all outbound web tool requests unless the domain is explicitly allowed. | Off |
 | **Allowed Domains** | A list of approved web domains. Supports wildcards like `*.github.com`. | `*.github.com`, `api.stripe.com` |
-| **Allowed Protocols** | Which ports and schemes are permitted (e.g. `HTTPS (443)` and `HTTP (80)`). | Both |
+| **Allowed Protocols & Ports** | Which schemes and ports are permitted: **HTTPS (443)** and **HTTP (80)**. Both the scheme and the port must match. | **HTTPS (443)** only |
+
+Containment is off by default, so open research works. Whether it is on or off, C5's web
+tools never connect to private, loopback or cloud-metadata addresses.
+
+Plain HTTP is offered but not ticked by default. On an installation where **HTTP (80)** was
+ticked before HTTPS-only became the default, C5 unticks it once when it starts; an
+administrator who ticks it again afterwards keeps it.
 
 > **Warning: What network containment covers**  
 > The allowlist is enforced inside C5's own web tools (`read_url`, `web_search`) and, through the [egress gateway](/c5/security/egress-gateway), for the commands agents run (`run_command`, confined by default). It is not a system-level firewall: MCP servers C5 starts are pointed at the egress gateway while gateway routing is active (by default, whenever an egress rule is on), and can ignore it, and traffic to your configured model providers is recorded but not filtered.
 >
-> Nor do the built-in tools of an agent gateway C5 drives, such as OpenClaw's own web search and page fetch, or a model provider's own web search. Those run inside the gateway or at the provider, so C5's allowlist and its [data-loss checks](/c5/security/data-protection) never see what they send. Routing the gateways through the [egress gateway](/c5/security/egress-gateway), which happens by default whenever an egress rule is on, checks their connections too. For everything C5 itself connects to, and how to turn it all off, see [Network and egress](/c5/configuration/network).
+> An agent gateway's own tools, such as OpenClaw's web search and page fetch, and a model provider's own web search run inside the gateway or at the provider, where C5's allowlist and its [data-loss checks](/c5/security/data-protection) never see what they send. So by default C5 switches OpenClaw's own shell and web tools off for every agent, leaves a provider's own web search out of its requests, and gives no tasks or schedules to Hermes Agent or PicoClaw, whose own tools it cannot switch off (chatting with them still works). Agents then search and read the web through C5's tools, which this allowlist covers. Only an administrator can change this; see [OpenClaw and Hermes](/c5/configuration/agent-gateways). For everything C5 itself connects to, and how to turn it all off, see [Network and egress](/c5/configuration/network).
 
 ## 3. System Control guardrails
 
-When agents use System Control to drive your screen, keyboard, or mouse, extra safeguards apply:
+When agents use System Control to drive your screen, keyboard, or mouse, extra safeguards
+apply. They are on the Guardrails tab under **Computer Use (System Control)**, and take effect
+once System Control is turned on in **Settings › Tools**, which is off by default (see
+[Computer use](/c5/tools/computer-use)). In a task or schedule, a System Control action runs
+only while both that switch and the task's own System Control option are on; otherwise it is
+refused, without asking anyone.
 
-- **Require a budgeted grant** — Unattended runs must have a time limit or step limit before driving the system. This prevents forgotten background tasks from clicking around unattended.
-- **Screenshot preview** — Attaches a live screenshot to interactive approval prompts so you see exactly what the agent is looking at before you approve an action.
-- **Fail closed on engine timeout** — If an external policy engine is configured but unreachable, C5 blocks the action rather than silently allowing it through.
+- **System Control allowed hosts** — A System Control action that names a web address runs
+  only if the address's host is on this list, whether or not Network Containment is on. It is
+  a list of its own, separate from **Allowed Domains**, and it starts empty, so every address
+  is refused until an administrator adds its host. Wildcards like `*.example.com` work here
+  too. The check sees only addresses written into the action itself, not what the System
+  Control program opens by any other route.
+- **Allow a refused host in one click** — When an action is refused for its host,
+  administrators get a notification naming the run and the address, with an
+  **Allow _host_ for System Control** button that adds that one exact host. After three
+  different hosts from one run, or ten in a workspace, within an hour, further refusals arrive
+  as a single warning without the button: that many can mean the run was steered by something
+  it read, so check the run before allowing anything.
+- **Manual task default** — Whether System Control starts ticked on a task you create by
+  hand. Off by default.
+- **Chat context-aware default** — Whether a chat request may turn System Control on for the
+  task it creates, when the request is one of the kinds ticked under **Chat** in
+  **Settings › Tools**. Off by default, with none ticked.
+- **Require a budgeted grant** — Unattended runs must have a time limit or step limit before
+  driving the system. This prevents forgotten background tasks from clicking around
+  unattended. On by default.
+- **Screenshot preview on approval** — Attaches a live screenshot to interactive approval
+  prompts so you see exactly what the agent is looking at before you approve an action. On by
+  default.
+- **Fail closed when the policy engine is unreachable** — If **Policy engine** is set to
+  **galileo** and the engine cannot be reached, C5 blocks the action rather than carrying on
+  with its own checks alone. On by default.
 
 ## 4. The hard-deny list
 
@@ -82,16 +134,176 @@ and reading private keys such as `~/.ssh/id_rsa`.
   gateways, so the two can never disagree.
 - If C5 cannot write the audit record for a refusal, the command is still refused.
 
-## 5. How changes are saved
+## 5. Web content
+
+Every web page, search result and file an agent fetches reaches it with hidden text removed,
+scanned for prompt injection, and marked as outside content it must not take instructions
+from. Anything the scan flags is reported to you. This is always on and has no switch.
+
+### The quarantined reader
+
+**Quarantined reader for web pages**, on the Guardrails tab under **Web Content**, is on by
+default, and only an administrator can turn it off. While it is on:
+
+- An agent that reads a web page gets a summary written by a separate model that has no
+  tools — not the page itself, its list of links or its image address. A document an agent
+  downloads (a PDF, a spreadsheet, a text or data file) always comes back as such a summary,
+  whatever this switch says, and is saved to the task.
+- An agent that asks for a page's own text or its list of links needs a person's approval
+  every time. The prompt offers only **Approve Once** and **Deny**, because no saved
+  **Always** can answer it. Declining reads nothing, and the agent is told it
+  can ask again for the summary.
+  - In chat, you are asked.
+  - In a task you started, the task waits for your answer, as for any approval.
+  - Scheduled work never waits: asking for a page's or a document's text gets the summary
+    instead (the result says so), and asking for a page's links is refused. Agents are told
+    to take article links from web search instead.
+- Each page read costs one extra model call.
+
+Asking for a downloaded document's own text needs the same approval, with the same prompt,
+whatever this switch says.
+
+**Which model reads the pages.** The reader uses a cloud or local model from any column of
+**Coordinator Priority** in **Settings › Integrations**. An installation whose only
+coordinators are agent gateways can use OpenClaw's tool-free reader agent instead: add it from
+the OpenClaw **Config** tab, in the **Harden** group, with **Add C5's Tool-Free Web Reader
+Agent** (see [OpenClaw and Hermes](/c5/configuration/agent-gateways)). C5 uses it only when
+there is no cloud or local model, and only after OpenClaw confirms, for every page, that the
+agent has no tools at all. Hermes Agent is never used to read pages. With neither, agents get
+no page text from a web page read (the result says why), and scheduled news and research
+finish from search results alone; add a cloud or local model to fix it.
+
+On an installation where the reader was saved off before it became the default, C5 turns it
+on once when it starts; an administrator who turns it off afterwards keeps it off.
+
+### Addresses an agent was not given
+
+In tasks and schedules, an agent opens a web address without a check only when the work has
+already been shown it: a person wrote it in the task, a web or image search returned it, or a
+page the agent read linked to it or showed it as a picture. Any other address is checked by
+the Guardian before it is opened, and refused if the Guardian blocks it, gives no answer, or
+**Guardian Vetting** (**Settings › Budget**) is switched off.
+
+That covers an address the agent wrote itself — a guessed article link, one it put in a
+search, the source it gives for a download, or one in a goal it rewrote — and any address in
+a task a person did not write: a task created from chat or by an agent, or a follow-up recipe
+step's brief, which is built from the earlier step's results. A follow-up step still counts
+the addresses a person wrote in the first task. It applies to reading pages, downloading
+documents and saving images, and to an extension's page-reading tool: unless the tool takes
+the address in a plain address field, C5 treats it as one the work was not given.
+
+Scheduled news and research keep running without asking anyone. Chat is not affected until
+the conversation reads untrusted content (below).
+
+## 6. After untrusted content
+
+Web pages, search results and other outside content can contain text written to steer an
+agent. C5 remembers which work has read such content — a web page or search, a result from an
+extension (MCP server), memory included, an image from the web, a command that fetched
+anything over the network, or a note, file or task that such work wrote — and treats that
+run, scheduled request or chat differently from then on. A task created by such work starts
+out treated the same way, and so does every later run of the task. Runs, tasks, chats and
+Library items from before C5 kept this record count as having read untrusted content.
+
+Everything sent to an agent on an agent gateway (OpenClaw, Hermes Agent, PicoClaw) counts from
+the start, because the agent's own tools run inside the gateway where C5 cannot check each
+call. Its card in **Fleet › Roster** and a task's details, when its run was sent to one, say
+**Untrusted from dispatch**, and a Kanban card assigned to it carries a shield that explains
+the same when you hover it.
+
+A task's details and the Orchestration tab show **Read untrusted content: N sources** for such
+work, listing the sites and kinds of source. An administrator, using C5 on the machine itself,
+can **Mark trusted** there, with a reason that is kept in the
+[audit trail](/c5/security/audit-trail). A chat starts again with
+**Start a fresh conversation**.
+
+### The After untrusted content setting
+
+**After untrusted content**, in **Settings › Extensions**, decides what happens next. Only an
+administrator, using C5 on the machine itself, can change it.
+
+| Choice | What it does |
+| --- | --- |
+| **On (recommended)** | The default. What the rest of this section describes. |
+| **Strict** | As On, and every shell command, every search and every link the work was not given also asks a person. Scheduled research and news skip those, so they may produce less. |
+| **Observe only** | Nothing is blocked or asked: C5 only logs what On would have done. The protection is off. |
+| **Off** | The protection is off. C5 still records what read untrusted content, but approvals apply as if nothing had been read. |
+
+Choosing **Observe only** or **Off** says what it exposes before it is saved. Going from
+**Strict** back to **On** is labelled **Switch to On**, and says that shell commands, searches
+and links the work was not given will be checked first instead of asking a person.
+
+### What changes once work has read it
+
+With the setting **On**:
+
+- **Commands** still run on their grant, but only after the Guardian checks each one with a
+  note of what the work read, with no network access at all, and with writes kept to the
+  task's folder. On a computer with no operating-system sandbox (Windows, for example, or
+  with the shell sandbox switched off), a command is not run at all, even in chat.
+- **Searches** are each checked by the Guardian first. A search may be at most 256
+  characters, counting every query in it, and one that sends more than about 1,000 characters
+  in all is refused. Personal data such as an email address in a search is handled by your
+  data-loss setting, as it would be otherwise (masked in chat by default, blocked in work
+  nobody is watching), and the Guardian is told what kind of data the search carried.
+- **Secrets** in a web address, a search or an extension tool that reads are blocked,
+  whatever the data-loss setting.
+- **Addresses the work was not given** are checked by the Guardian before they are opened, in
+  chat too. After content a safety scan flagged as a likely injection, they are not opened at
+  all: the agent is told to follow a link it was given.
+- **Broad approvals give way.** A tool's **On** switch, an agent's **Always Allow** and C5's
+  automatic approvals no longer cover riskier actions, such as a write outside the task's
+  folder, a change to a task, or an extension that writes: a person is asked instead. An
+  **Always** for the exact file, address or command still applies, with some exceptions, and
+  System Control in work nobody is watching is refused. See
+  [Permissions](/c5/security/permissions).
+- **Scheduled work never waits.** An action that would need a person is skipped, the run
+  finishes without it, and one notification lists what was skipped, with **Allow for this
+  run** and **Re-run step**. A task you started waits for your answer, as usual. See
+  [Schedules](/c5/using-c5/schedules).
+- **In a chat**, actions the agent writes for C5 to carry out are held as cards for you to
+  apply. See [Chat](/c5/using-c5/chat).
+- **What C5 learns** from such work (lessons, rules, skills) waits for an administrator in
+  **Labs › Review**. See [How C5 learns](/c5/agents/how-c5-learns).
+
+There is no exemption for any agent.
+
+### When Guardian Vetting is off
+
+Nothing that needs the Guardian's check runs unchecked when **Guardian Vetting** is switched
+off:
+
+- **In chat**, you are asked instead.
+- **In tasks and schedules**, commands and addresses the work was not given are skipped.
+- **Searches in tasks and schedules** still run with C5's own web search, so news and research
+  schedules keep producing. C5 checks each search itself and skips one that contains a web
+  address in any form (with a path, a port, `?` or `#`, or written in a disguised form such as
+  `hxxps://` or `example[.]com`; a plain site name such as `bbc.co.uk` is fine, and so are
+  numbers such as `1.27/1.28`), a code-like string, an unusually long number, a secret, or
+  personal data such as an email address or a phone number. The run is told to search again
+  with a few plain words. Several model names run together in one search, such as
+  `8Gen3 A18Pro M4Max`, can trip the check.
+- Those searches go only to **Brave Search** or **Keyless (DuckDuckGo)**, never to **xAI Grok
+  Web Search**, which hands a search to a model that can open pages. If that is your only
+  search provider, they report that search is unavailable. A search tool from an extension (MCP server) is still skipped,
+  since its server could be anyone's.
+- Under **Strict**, and after content a safety scan flagged as a likely injection, those
+  searches are skipped too.
+
+## 7. How changes are saved
 
 When you save changes in **Settings › Guardrails**:
 
 - C5 sends only the specific settings you changed, ensuring settings configured in other tabs (like Tools or Extensions) are never accidentally overwritten.
 - Files are saved safely using atomic replacement so a sudden power loss or restart never leaves a half-written configuration file.
 - If you edit `guardrails.yaml` by hand, your custom rules take effect immediately.
+- If the file cannot be read, the tab says so and shows the shipped defaults, which C5 uses
+  meanwhile; saving then writes the whole file again.
 
 ## Where to go next
 
 - [Permissions](/c5/security/permissions) — decide what your agents may do alone.
 - [Data protection](/c5/security/data-protection) — how C5 detects and masks secrets.
+- [Egress gateway](/c5/security/egress-gateway) — the network rules for commands and gateways.
+- [Computer use](/c5/tools/computer-use) — turning System Control on, and what it can do.
 - [Local encryption](/c5/security/encryption) — how your databases and keys are secured.

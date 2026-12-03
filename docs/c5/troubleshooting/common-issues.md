@@ -251,6 +251,18 @@ administrator can turn off **Settings › Tools › Command network confinement*
 its commands then go around your network rules. On Linux, a command cannot reach services
 already running on this machine's `localhost`, only ones it starts itself.
 
+**Once a chat or run has read untrusted content, its commands get no network at all**, not
+even this machine's own services, whatever **Command network confinement** says (with
+**After untrusted content** at **On**, the default, or **Strict**). A command that reached the network counts as
+untrusted content too, and so does every command run with confinement off, because C5
+cannot tell what it reached. So a first download can work and every command after it in the
+same chat or run fails as if offline, and turning confinement off gives a direct connection
+to the first command at most. In chat, **Start a fresh conversation** to start clean; for a
+task, an administrator using C5 on the machine itself can **Mark trusted** in its details,
+with a reason. See
+[Once a command has reached the network](/c5/security/egress-gateway#once-a-command-has-reached-the-network)
+and [After untrusted content](#after-untrusted-content) below.
+
 ### "C5 could not route the … gateway's network" or "Egress gateway routing"
 
 Routing through the egress gateway is active (it is by default whenever an egress rule is on),
@@ -496,6 +508,23 @@ Open it and read the error. The usual causes:
 
 Fix the cause, then click **Retry**.
 
+### Regenerate says "Not regenerated"
+
+**Regenerate**, beside a file that is missing or whose signature does not check out, writes
+the file again from the finished steps of the task that made it. It writes the way the
+agent would, so it needs the approval the agent's own write would need, and it never asks
+you for one. When the file is not rewritten, the button turns red and C5 says why, in a
+message and in the button's tooltip, which starts _Not regenerated:_. Most often, writing
+the file needs an approval the agent does not have: give that agent the approval (see
+[Permissions](/c5/security/permissions)) and press **Regenerate** again.
+**Regenerate all missing files** says how many files it could not rewrite, for the same
+reason.
+
+_No completed step output contains a file named …_ means no finished step of the task still
+has that file in its answer, because an agent renamed it or the step was redone, so there is
+nothing to write it from. Only the task's owner or an administrator can regenerate its
+files. See [Files listed with an item](/c5/using-c5/library#files-listed-with-an-item).
+
 ### "Task created, but its pipeline hand-off failed …"
 
 You may see this after **Create Task**: _Task created, but its pipeline hand-off failed.
@@ -533,8 +562,10 @@ General › Tasks**, and it is off by default. See
 
 You followed a link to a task — for example the **Parent task** link on a sub-task's id
 badge — that you cannot open: _That task is not available. It may have been removed, or you
-may not have access to it._ The task was removed, or it is one you are not allowed to see. Nothing else changes; ask its owner or an administrator if you need
-it.
+may not have access to it._ The task was removed, or it is one you are not allowed to see:
+out of the box, a member sees only the tasks they own, and a task with no owner is seen
+only by administrators. Nothing else changes; ask its owner or an administrator if you need
+it. See [Whose work you see](/c5/configuration/workspaces#whose-work-you-see).
 
 ### Everything is queued and nothing starts
 
@@ -542,6 +573,16 @@ Open [Monitor](/c5/using-c5/monitor) → **Queueing**.
 
 If nothing is moving, check that you have a working model provider, that you have not hit
 a budget limit, and that no task is waiting on your approval.
+
+**Hermes Agent or PicoClaw is your only coordinator.** By default C5 sends them chat only,
+never task steps or scheduled work, because C5 cannot check their own tools. If one of them
+is the only coordinator under **Task Priority** (**Settings › Integrations › Coordinator
+Priority**), tasks cannot run until you add another, such as an OpenClaw agent or a cloud or
+local model. Their steps do not sit in the queue: each one fails, is tried again and again,
+and its error says _C5 did not send this task to Hermes Agent_ (or _to PicoClaw_). The
+administrators also get _C5 did not send work to Hermes Agent_ (or _to
+PicoClaw_). See
+[Hermes Agent and PicoClaw are used for chat only](/c5/configuration/agent-gateways#hermes-agent-and-picoclaw-are-used-for-chat-only).
 
 **System Jobs shows only Expired.** That is normal after an update: a background job still
 waiting 7 days after it was queued expires without running, and stays in the list. Expired
@@ -568,6 +609,14 @@ catches up when it wakes.
 
 If C5 was running and it still did not fire, open the schedule's history for the error.
 
+**A schedule with no owner never runs.** Every schedule, and every task it makes, belongs to
+a person. Each time one with no owner comes due, C5 skips it and tells the workspace's
+administrators, with **Schedule Failed:** and its title, and _Error executing schedule: This
+schedule has no owner, so it did not run._ An administrator takes it over by editing or
+resuming it. A schedule you cannot find at all may belong to someone else: out of the box, a
+member's Schedules page lists only their own. See
+[Who a schedule belongs to](/c5/using-c5/schedules#who-a-schedule-belongs-to).
+
 ### A "Use Recipe" schedule never did anything
 
 In v341 and earlier, a **Use Recipe** schedule did nothing when it was due: it created no
@@ -576,6 +625,91 @@ on the board, as **Create Task** does, and that task follows the recipe chosen i
 schedule. Your existing repeating **Use Recipe** schedules need no change: each starts
 working at its next run after you update. A one-off that already ran will not run again; see
 [What each action does](/c5/using-c5/schedules#what-each-action-does).
+
+## After untrusted content
+
+Web pages, search results, files and pictures from the web and the answers of extensions
+(MCP servers) can carry text written to steer an agent. Once a chat, task or schedule has
+read some, C5 checks or skips the riskier things it does next, and a task's details show
+**Read untrusted content: N sources**. For a news or research schedule that is the usual
+case. **After untrusted content**, in **Settings › Extensions**, sets how strict this is,
+and only an administrator using C5 on the machine itself can change it. The entries below
+describe its default, **On (recommended)**. See
+[After untrusted content](/c5/security/guardrails#6-after-untrusted-content).
+
+### "Not run after untrusted content"
+
+A scheduled run that had read untrusted content came to an action that needs a person's
+approval. Scheduled work never waits for one, so the run skipped it, finished without it and
+said what was not done. The run's owner gets one notification for the run, in **Tool
+Activity**, with two buttons:
+
+- **Allow for this run** first lists every action the run skipped, with its full details
+  and secrets hidden, then lets exactly those run, each once, in that run only, within a
+  day.
+- **Re-run step** puts those steps back in the queue so they run again with what you
+  allowed.
+
+The run's owner or an administrator can use them. A task you start yourself waits for your
+answer instead. If an action should run every time, give the agent an **Always** for that
+exact file, address or command (see [Permissions](/c5/security/permissions)): it still
+applies after untrusted content, except for a file that runs as code or a hidden file, or
+after a safety scan flagged what the run read. See
+[Skipped, not stopped](/c5/using-c5/schedules#skipped-not-stopped).
+
+### A task or schedule could not search
+
+After untrusted content, every search is checked before it is sent:
+
+- **The Guardian checks each search first**, and a search it blocks is not sent.
+- **A search may be at most 256 characters**, counting every query in it, and about 1,000
+  characters in all. A longer one is refused, and the agent searches again with fewer words.
+- **A secret** in a search, a web address or an extension call is blocked, whatever the
+  data-loss setting. Personal information such as an email address in a search follows
+  your data-loss setting, which by default blocks it in tasks and schedules and masks it in
+  chat.
+- **With Guardian Vetting off** (**Settings › Budget**, administrators only), tasks and
+  schedules still search with C5's own web search: C5 checks each search itself and skips
+  one that carries a web address in any form (a plain site name such as `bbc.co.uk` is fine),
+  a code-like string, an unusually long number, a secret, or personal information such as an
+  email address or a phone number. The run is told to search again with a few plain words,
+  so news and research usually carry on. Several model names run together in one search,
+  such as `8Gen3 A18Pro M4Max`, can trip this check. After content a safety scan flagged
+  as a likely injection, every search is skipped instead.
+- **Those searches go only to Brave Search or Keyless (DuckDuckGo)**, never to **xAI Grok
+  Web Search**, which hands a search to a model that can open pages. If xAI is your only
+  search provider, they report that search is unavailable: an administrator can turn on
+  another in **Settings › Extensions**, or turn **Guardian Vetting** back on.
+- **A search tool from an extension**, such as a SearXNG or Brave MCP server, is skipped
+  in tasks and schedules while Guardian Vetting is off, because its server could be
+  anyone's.
+- **Under Strict**, scheduled work skips every such search, so news and research schedules
+  may produce less.
+
+In chat, with Guardian Vetting off, you are asked before each such search instead. See
+[When Guardian Vetting is off](/c5/security/guardrails#when-guardian-vetting-is-off).
+
+### A task or schedule skipped a command or a web address
+
+After untrusted content:
+
+- **A command** still runs on its grant, but only after the Guardian checks it, and with no
+  network at all (see
+  [A command an agent runs cannot connect](#a-command-an-agent-runs-cannot-connect)). As
+  always, it changes files only in the task's folder, or in the task's Code Directory when
+  that is on.
+- **An address the work was not given** — one the agent guessed or built, rather than one a
+  search returned, a page linked to, or a person wrote in the task — is checked by the
+  Guardian before it is opened. After content a safety scan flagged as a likely injection,
+  it is not opened at all, and the agent is told to follow a link it was given.
+- **With Guardian Vetting off**, tasks and schedules skip both, and chat asks you instead.
+- **On a computer with no operating-system sandbox** (Windows, Linux without a working
+  bubblewrap, or the **Shell sandbox** setting switched off), tasks and schedules never run a
+  command, and after untrusted content chat does not run one either. See
+  [Without an operating-system sandbox](/c5/security/egress-gateway#without-an-operating-system-sandbox).
+
+**Tool Activity** shows what was refused, under the tool's name. See
+[What changes once work has read it](/c5/security/guardrails#what-changes-once-work-has-read-it).
 
 ## Performance
 
