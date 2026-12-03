@@ -11,12 +11,18 @@ A device that is itself paired remotely can look at this tab but cannot change i
 
 You need permission to change settings. An administrator has it; other accounts have it only
 if an administrator granted it under
-[Access & user permissions](/c5/configuration/settings#access-user-permissions-rbac). A few
-things on the tab are for an administrator at the machine only: loosening the restrictions
-below, the **Default sign-in lease**, and the **Advanced** options. Anyone else sees them
-greyed out, with the reason beside them, and can still save the rest of the tab.
+[Access & user permissions](/c5/configuration/settings#access-user-permissions-rbac). Several
+things on the tab are for an administrator at the machine only: turning Remote Control on and
+accepting its terms, loosening the restrictions below, the **Default sign-in lease** and
+**Idle sign-out for remote devices**, and the **Advanced** options. Anyone else finds those switches
+and fields greyed out, and an **Agree** from them in the terms dialog is refused. They can
+still turn Remote Control off and save the rest of the tab. Which accounts count as administrators is set out in
+[Who counts as an administrator](/c5/security/permissions#who-counts-as-an-administrator).
 
 ## Step 1 — Turn Remote Control on
+
+This step is for an administrator at the machine. For anyone else the switch is greyed out
+while Remote Control is off, with _Only an administrator can turn Remote Control on._
 
 Flip the switch labelled **Publish this machine's address**.
 
@@ -44,6 +50,10 @@ To accept:
    through the address Growther.si issues**.
 3. Press **Agree**.
 
+Only an administrator at the machine can agree. Anyone else who presses **Agree** is told
+_Forbidden: only an administrator can accept the Remote Control terms and turn it on._ and
+nothing is recorded.
+
 **Cancel** leaves the switch off. Only this dialog records an acceptance, under the account
 that ticked the box: saving settings any other way cannot record one. Once accepted, the
 dialog is not shown again unless C5 brings newer Terms than the ones accepted. The tab shows
@@ -65,16 +75,19 @@ stays up. What changes is on the tab:
 
 - the _accepted_ line adds _— v1.13 now needs accepting_;
 - a warning reads _Remote Control is on, but Terms v1.13 have not been accepted on this
-  machine._ with a **Review and accept** link that opens the dialog. The link works only on
-  the machine, for someone who may change settings: a paired device cannot accept.
+  machine._ with a **Review and accept** link that opens the dialog. Only an administrator
+  at the machine can accept there; anyone else who presses **Agree** is refused, as above,
+  and on a paired device the link is greyed out.
 
 What changed for Remote Control in the latest versions is summed up in
 [The words that bind](/c5/remote-control/privacy-and-cloudflare#the-words-that-bind).
 
 The next time you press **Save** on this tab — whichever field you changed — or turn Remote
-Control off and on, the acceptance dialog opens, and the save goes through only once you
-have agreed. **Cancel** leaves the install as it was. C5 also notes at each start, in its
-error log, that Remote Control is on without the current Terms accepted.
+Control off and on, the acceptance dialog opens, and the save goes through only once an
+administrator has agreed. Until then, a save by anyone else on this tab stops at the same
+dialog; turning Remote Control off never waits for the terms. **Cancel** leaves the install
+as it was. C5 also notes at each start, in its error log, that Remote Control is on without
+the current Terms accepted.
 
 An install that had Remote Control on before C5 recorded acceptances at all is treated the
 same way; its tab shows no _accepted_ line until someone agrees.
@@ -112,24 +125,42 @@ Nothing needs configuring on your router.
 
 ### The other switches
 
-| Switch                                           | What it does                                                                              |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| **Enable Remote Control for non-admin accounts** | Lets accounts that are not administrators pair devices. Off means only administrators can |
-| **Read-only for remote devices**                 | Every remote device, administrators included, can look but not change anything            |
-| **Read-only restriction for non-admin accounts** | Only non-administrator remote devices are read-only                                       |
+| Switch                                           | What it does                                                                              | Starts |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------- | ------ |
+| **Enable Remote Control for non-admin accounts** | Lets accounts that are not administrators pair devices. Off means only administrators can | Off    |
+| **Read-only for remote devices**                 | Every remote device, administrators included, can look but not change anything            | Off    |
+| **Read-only restriction for non-admin accounts** | Only non-administrator remote devices are read-only                                       | On     |
 
-Turning **Enable Remote Control for non-admin accounts** off does more than stop new
-pairings: a device a non-administrator already paired is refused from then on. It takes
-effect as soon as the tab is saved; nothing needs restarting. The same switch is kept in
-step with **Sidebar: Remote Control Button** on the **Access** tab, whoever turned it off, so
-a later save of the Access tab does not undo it. Until someone saves it, the switch is on,
-and non-admin accounts are not refused.
+Until an administrator changes them, then, Remote Control is for administrators. An account
+that is not an administrator cannot pair a device — the pairing code is refused with
+_Remote Control is disabled for non-admin accounts._ — and once an administrator lets those
+accounts in, their devices can look but not change anything until an administrator also
+turns **Read-only restriction for non-admin accounts** off.
+
+**Enable Remote Control for non-admin accounts** can be changed only while Remote Control is
+on; while it is off, the switch is greyed out with _Turn Remote Control on first._ Turning it
+off does more than stop new pairings: a device a non-administrator already paired is refused
+from then on. It takes effect as soon as the tab is saved; nothing needs restarting. The same
+switch is kept in step with **Sidebar: Remote Control Button** on the **Access** tab, whoever
+turned it off, so a later save of the Access tab does not undo it. When an administrator
+turns it off, **Read-only restriction for non-admin accounts** goes off with it, because
+refusing those accounts outright goes further. If you let them in again later, turn the
+read-only restriction back on unless their devices should be able to make changes.
+
+**Read-only restriction for non-admin accounts** is greyed out, and shown off, while
+non-admin accounts are kept out altogether, since there is nothing for it to restrict; what
+it is set to shows again once an administrator lets those accounts in. While **Read-only for
+remote devices** is on, it is greyed out with _Read-only is enabled for all account types._,
+and, once non-admin accounts are let in, shown on.
 
 ### Who can change these switches
 
-Anyone who may change settings, at the machine, can turn Remote Control on or off and save
-the tab, even on an install where no administrator has saved it yet. The three switches
-above work one way round:
+Only an administrator at the machine can turn Remote Control on, as in
+[Step 1](/c5/remote-control/setup#step-1-turn-remote-control-on). If a save from anyone else
+turns it on all the same — from a page opened before an update, say — nothing in that save
+is stored: _Forbidden: only an administrator can turn on Remote Control. Turning it off is
+allowed._ Anyone who may change settings, at the machine, can turn Remote Control off and
+save the tab. The three switches above work one way round:
 
 - **Tightening** — turning **Read-only for remote devices** or **Read-only restriction for
   non-admin accounts** on, or **Enable Remote Control for non-admin accounts** off — is open
@@ -141,23 +172,31 @@ above work one way round:
   stored: _Forbidden: only an administrator can lift these Remote Control restrictions:
   Read-only for remote devices. Turning one on is allowed._
 
-A paired device can change none of them. Every change to these three is recorded in the
-audit log.
+A paired device can change none of them, and cannot turn Remote Control on or off. Every
+change to these three, and every time Remote Control itself is turned on or off, is recorded
+in the audit log.
 
-Read-only is a preference for how you want to use your install from a phone, not a security
-boundary. The things a paired device can never do are listed in
-[Managing devices](/c5/remote-control/managing-devices) and are refused whatever these
-switches say.
+The read-only switches limit what a paired phone can change — one that is lost or stolen,
+say — and the install enforces them: if C5 cannot read them at the moment a paired device
+tries to change something, the change is refused rather than let through. Some things are
+refused to every paired device whatever these switches say; they are listed in
+[What a paired device can never do](/c5/remote-control/managing-devices#what-a-paired-device-can-never-do).
 
 ## Step 2 — Pair your phone
 
-Pairing needs Remote Control on and saved; the tab says so if it is not.
+Pairing needs Remote Control on and saved; the tab says so if it is not. The phone you pair
+signs in as the account signed in here, and an account that is not an administrator gets a
+code only while **Enable Remote Control for non-admin accounts** is on (see
+[The other switches](/c5/remote-control/setup#the-other-switches)).
 
 1. Set the **Default sign-in lease** — how long a newly paired device stays signed in each
-   time, from one hour to seven days. Twenty-four hours unless you change it. You can change
-   it per device afterwards. Only an administrator at the machine can change the default;
-   anyone else sees the slider read-only, with _Only an administrator can change the default
-   sign-in lease._
+   time, from one hour to seven days. Twenty-four hours unless an administrator changes it.
+   It can be changed per device afterwards. Only an administrator at the machine can change
+   the default; anyone else sees the slider read-only, with _Only an administrator can
+   change the default sign-in lease._ Under it, **Idle sign-out for remote devices** sets
+   how long a paired device may sit idle before it has to sign in again with its own key:
+   30 minutes unless an administrator changes it, from 5 minutes to 24 hours, and greyed out
+   for anyone else. See [Idle sign-out](/c5/remote-control/managing-devices#idle-sign-out).
 2. Press **Show pairing code**. C5 shows the code once this machine's roaming address — the
    issued address, `https://<label>.rc.growther.si` — is proven to reach it, so the phone you
    pair can use it from anywhere. Until then, the square where the code goes shows the
@@ -208,12 +247,16 @@ who scans it first is the device that gets paired.
 
 ## Pairing from the sidebar — for every account
 
-A phone signs in as the account that was signed in at the machine when its code was shown.
+A phone signs in as the account that was signed in at the machine when its code was shown,
+and it counts as an administrator's only while that account is one: make an administrator a
+teammate and their phone is treated as a teammate's from that moment (see
+[Devices of accounts that are not administrators](/c5/remote-control/managing-devices#devices-of-accounts-that-are-not-administrators)).
 **Settings › Remote Control** is for people who can change settings, so everyone else pairs
 from the sidebar: open the **⋮** menu at the bottom of the sidebar and choose
 **Remote Control**. The item is there for an administrator, and for anyone an administrator
-gave **Sidebar: Remote Control Button** on the **Access** tab; it is greyed out while Remote
-Control is off.
+gave **Sidebar: Remote Control Button** on the **Access** tab, which stays in step with
+**Enable Remote Control for non-admin accounts**; it is greyed out while Remote Control is
+off.
 
 The **Remote Control** window has three parts:
 
@@ -233,8 +276,9 @@ The **Remote Control** window has three parts:
   item used to open.
 
 An account that is not an administrator can pair only while **Enable Remote Control for
-non-admin accounts** is on; otherwise the window shows why the code was refused. A paired
-device cannot pair another: on a phone, the window says to open it on the machine instead.
+non-admin accounts** is on, which it is not until an administrator turns it on; otherwise
+the window says _Remote Control is disabled for non-admin accounts._ A paired device cannot
+pair another: on a phone, the window says to open it on the machine instead.
 
 ## Finding the machine later
 

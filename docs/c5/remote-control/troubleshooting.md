@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting Remote Control
-description: The address is not reachable, the pairing code does not appear, the tunnel program will not download, certificate warnings, two copies of an install fighting over one address, DNS rebinding, replies arriving late through the tunnel, rate limits, refused sign-ins, what to do when a lease expires, and what the no-longer-paired screen means.
+description: The address is not reachable, the pairing code does not appear, the tunnel program will not download, certificate warnings, two copies of an install fighting over one address, DNS rebinding, replies arriving late through the tunnel, rate limits, signing in again after a break, what to do when a lease expires, what the no-longer-paired screen means, changes refused from a phone, and refused sign-ins.
 order: 5
 ---
 
@@ -58,6 +58,16 @@ The square where the code goes says what it is waiting for:
 
 _This is taking longer than usual._ appears after ninety seconds of waiting; the reason, if
 there is one, is already under the square.
+
+If **Show pairing code** answers _Remote Control is disabled for non-admin accounts._
+instead, the account signed in at the machine does not count as an administrator: it is not
+one, or it is an administrator with no sign-in credential yet, and needs a passkey, a
+password or a PIN first (see
+[Who counts as an administrator](/c5/security/permissions#who-counts-as-an-administrator)).
+Every install starts with Remote Control for administrators only. An administrator at the
+machine can let other accounts pair by turning on **Enable Remote Control for non-admin
+accounts**; see
+[Devices of accounts that are not administrators](/c5/remote-control/managing-devices#devices-of-accounts-that-are-not-administrators).
 
 While the square waits, **Pair over this Wi-Fi instead** pairs against the machine's address
 on your own network. It works only while the phone is on the same network as the machine,
@@ -124,7 +134,8 @@ save Remote Control's settings to try again._ The error log has a line reading
 
 Ask your network team to let the download from `github.com` and
 `release-assets.githubusercontent.com` through unaltered, then press **Save** on the Remote
-Control tab (or turn Remote Control off and on) to try again.
+Control tab to try again. Turning Remote Control off and on tries again too, but it unpairs
+every device, and only an administrator can turn it back on.
 
 ## The phone warns that the certificate is not trusted
 
@@ -159,7 +170,8 @@ address. To settle it:
 1. Stop C5 on the copy you are retiring (`growther stop`), and do not start it again. If it
    starts on its own, also run `growther service uninstall` there.
 2. On the machine you keep, turn Remote Control off and on to take the address back.
-   Turning it off unpairs every device, so pair your devices again afterwards.
+   Turning it back on needs an administrator at that machine. Turning it off unpairs every
+   device, so pair your devices again afterwards.
 
 Do not turn Remote Control off on the copy you are retiring while the other one is in use,
 and do not run `growther uninstall` there, which turns it off too. The two share one
@@ -204,16 +216,50 @@ machine.
 
 Nothing on the machine changes this. If it matters, use a direct path.
 
-## "Too many attempts" while pairing through the tunnel
+## "Too many requests" while pairing through the tunnel
 
-Through the tunnel, every caller reaches the machine from the same address, so the machine
-cannot tell one stranger's connection attempts from yours until a device is paired. Paired
-devices each get their own allowance; **unpaired** attempts — a pairing that has not
-finished, a refused sign-in — share one. If the address is being probed, you can hit that
-limit while pairing.
+Through the tunnel, every caller reaches the machine from the same address, so until a
+device is paired the machine cannot tell one stranger's requests from yours. Paired devices
+each get their own allowance; **unpaired** callers share one. If the address is being
+probed, pairing can stop with _Too many requests, please try again later._
 
-Wait a few minutes, or pair against a network address chip while you are on the same
-Wi-Fi. Once paired, the device is no longer affected.
+Your pairing and sign-in attempts are counted on their own, so a stranger's failed attempts
+never use them up. _Too many attempts. Please wait and try again._ means this phone itself
+tried too many times in the last ten minutes.
+
+Either way, wait a few minutes, or pair against a network address chip while you are on the
+same Wi-Fi. Once paired, the device is no longer affected.
+
+## The phone signs in again after a break
+
+A paired device that makes no request to the machine for **30 minutes** is signed out,
+whatever its lease says. An administrator at the machine can set anything from 5 minutes to
+24 hours with **Idle sign-out for remote devices** on the Remote Control tab; see
+[Idle sign-out](/c5/remote-control/managing-devices#idle-sign-out). Idle means nothing
+reached the machine from the phone: a C5 page open in the foreground keeps checking in, so it
+is never idle, while a locked phone or a closed page sends nothing.
+
+Usually you will not notice. The next time you use C5 on the phone, it signs itself in again
+with the key it made when it was paired, and carries on — there is no code to scan and
+nothing to type. After C5 restarts, every paired device signs itself in again this way, once.
+Only the phone that holds that key can do this: a copy of its sign-in taken into another
+browser is refused once the phone has sat idle, and gets no live updates either.
+
+If the phone does not carry on — its pages stop loading, or it shows one of the screens
+below — reload the page once: the phone tries again as it opens. If it still cannot get in,
+the screen says why:
+
+- _This Device's Lease Has Ended_ — the lease ran out as well, and signing in again works
+  only within the lease. See [The lease expired](#the-lease-expired).
+- _Device No Longer Paired_ — the pairing is gone. See
+  [The phone says _Device No Longer Paired_](#the-phone-says-device-no-longer-paired).
+- _Pair this device first_ at a
+  [remote-facing name](#sign-in-at-a-remote-facing-name-is-refused), or the ordinary sign-in
+  screen at an address on your own network — the phone no longer holds its key: a cleared
+  browser, a reinstalled app. Pair it again.
+
+Anything else that keeps a paired phone out is in the list at the end of
+[The lease expired](#the-lease-expired).
 
 ## The lease expired
 
@@ -231,9 +277,13 @@ and nothing to type. Use the same pencil to set a different length at the same t
 If extending is not offered, or the phone still cannot get in, one of these is true:
 
 - the device was **revoked** at the machine. Pair it again;
-- Remote Control was **turned off** at the machine, which revokes every device. Turn it on
-  and pair again;
-- the phone's stored key is gone — a cleared browser, a reinstalled app. Pair again.
+- Remote Control was **turned off** at the machine, which revokes every device. An
+  administrator at the machine turns it on again, and then you pair again;
+- the phone's stored key is gone — a cleared browser, a reinstalled app. Pair again;
+- the device's account is not an administrator, or no longer is, and **Enable Remote
+  Control for non-admin accounts** is off — as it is until an administrator at the machine
+  turns it on. See
+  [Devices of accounts that are not administrators](/c5/remote-control/managing-devices#devices-of-accounts-that-are-not-administrators).
 
 ## The phone says _Device No Longer Paired_
 
@@ -253,6 +303,27 @@ If the phone shows _Server disconnected — retrying…_ instead, that is a diff
 machine is unreachable, not the pairing gone. See
 [The address is not reachable](#the-address-is-not-reachable).
 
+## Changes from the phone are refused
+
+When a paired device may look but not change anything, the machine refuses every change
+from it with _This install is set to read-only for remote devices. Change it in Settings ›
+Remote Control on the machine itself._ One of two switches on that tab is the reason:
+
+- **Read-only restriction for non-admin accounts**, when the device's account is not an
+  administrator. It starts on: once an administrator lets those accounts use Remote Control,
+  their devices can only look until an administrator turns this off too.
+- **Read-only for remote devices**, which covers every device, administrators' included. It
+  is off unless someone has turned it on.
+
+Only an administrator at the machine can turn either one off. A device counts as an
+administrator's only while its account does, so an administrator made a teammate has a phone
+that is treated as a teammate's from that moment — refused, or read-only, as the switches
+say. See
+[Devices of accounts that are not administrators](/c5/remote-control/managing-devices#devices-of-accounts-that-are-not-administrators).
+
+Some changes are refused to every paired device whatever these switches say; see
+[What a paired device can never do](/c5/remote-control/managing-devices#what-a-paired-device-can-never-do).
+
 ## Sign-in at a remote-facing name is refused
 
 While Remote Control is on, every name that faces the outside accepts only a paired device:
@@ -267,7 +338,7 @@ addresses (`https://192.168…`, for example).
 
 ## Where to go next
 
-- [Managing devices](/c5/remote-control/managing-devices) — revoke, leases, Disconnect
-  everything.
+- [Managing devices](/c5/remote-control/managing-devices) — revoke, leases, idle sign-out,
+  Disconnect everything.
 - [Common issues](/c5/troubleshooting/common-issues) — for problems with C5 itself.
 - [Getting help](/c5/troubleshooting/getting-help)

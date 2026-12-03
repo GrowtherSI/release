@@ -1,17 +1,18 @@
 ---
 title: What Remote Control is
-description: Reach your own C5 from a phone, tablet, or another computer. The three ways in, and who can see what on each.
+description: Reach your own C5 from a phone, tablet, or another computer. The three ways in, who can use them, and who can see what on each.
 order: 1
 ---
 
 # What Remote Control is
 
 Remote Control lets you use your own C5 from a phone, a tablet, or another computer. It is
-**off until you turn it on**, and it is turned on, changed, and turned off only in C5 on the
-machine itself — never from a device that reaches it remotely.
+**off until an administrator turns it on**, and it is turned on, changed, and turned off only
+in C5 on the machine itself — never from a device that reaches it remotely.
 
-This page says what it is and what each party in the path can see. The other pages in this
-section cover [turning it on and pairing a phone](/c5/remote-control/setup),
+This page says what it is, who can use it, and what each party in the path can see. The
+other pages in this section cover
+[turning it on and pairing a phone](/c5/remote-control/setup),
 [managing paired devices](/c5/remote-control/managing-devices),
 [privacy and Cloudflare's role](/c5/remote-control/privacy-and-cloudflare), and
 [troubleshooting](/c5/remote-control/troubleshooting).
@@ -69,6 +70,44 @@ installs on your account with the addresses each one published, and hands you of
 own machine with a link. After that hand-off the portal is out of the path. It is a
 directory, not a relay.
 
+## Who can use it
+
+- **Turning it on is for an administrator.** Only an administrator, at the machine, can
+  turn Remote Control on and accept the terms that come with it. Anyone else who may change
+  settings finds the switch greyed out while it is off, with _Only an administrator can turn
+  Remote Control on._ Anyone who may change settings can turn it off.
+- **Other accounts are kept out until an administrator lets them in.** An account that is
+  not an administrator cannot pair a device, and a device it already paired is refused,
+  until an administrator turns on **Enable Remote Control for non-admin accounts**. Even
+  then, its devices can look but not change anything until an administrator also turns off
+  **Read-only restriction for non-admin accounts**. Both switches start that way. Anyone who
+  may change settings can tighten them again; only an administrator at the machine can
+  loosen them. See [The other switches](/c5/remote-control/setup#the-other-switches).
+- **An administrator's devices can make changes.** **Read-only for remote devices** makes
+  every device look-only, administrators' included; it is off unless someone turns it on.
+  Whatever these switches say, some things are refused to every paired device — see
+  [What a paired device can never do](/c5/remote-control/managing-devices#what-a-paired-device-can-never-do).
+- **A device follows its account's role.** Whether a device counts as an administrator's is
+  read from its account each time it signs in, and changing the account's role ends the
+  device's current sign-in. An administrator changed to a member has a phone that is
+  treated as a member's from that moment.
+
+## When a device sits idle
+
+Each sign-in from a paired device lasts for its lease — 24 hours unless an administrator at
+the machine changes it — but it also ends when the device sits idle. After **30 minutes**
+with no request from the device reaching the machine, that sign-in stops working. The device signs in again by itself, with
+the key it made when it was paired, so a phone you pick up again carries on as before. A
+sign-in copied off an idle phone cannot do that: it is refused, and it receives no live
+updates either. After C5 restarts, every paired device signs in again this way once.
+
+An administrator at the machine can set this from 5 minutes to 24 hours with **Idle
+sign-out for remote devices** on **Settings › Remote Control**, directly under the **Default
+sign-in lease**. A page left open in the foreground keeps checking in, so it never counts as idle:
+lock the phone or close the tab. Only paired devices are signed out this way; a sign-in at
+the machine itself, at its plain network address, or over your own SSH connection is not. See
+[Idle sign-out](/c5/remote-control/managing-devices#idle-sign-out).
+
 ## What it does not do
 
 - It does not make your install public. While Remote Control is on, every name that faces
@@ -87,6 +126,8 @@ directory, not a relay.
 ## Where to go next
 
 - [Turning it on and pairing a phone](/c5/remote-control/setup)
+- [Managing devices](/c5/remote-control/managing-devices) — revoking, leases, and what a
+  paired device can never do.
 - [Privacy and Cloudflare](/c5/remote-control/privacy-and-cloudflare) — read this before
   you use an issued address for anything sensitive.
 - The Terms section you accept: [Section 15, Remote Control](https://growther.si/t=remote-control).
