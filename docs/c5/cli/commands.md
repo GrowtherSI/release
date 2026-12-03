@@ -465,12 +465,37 @@ administrator from the device instead:
 growther user bootstrap-admin --name "IT Admin"
 ```
 
+Run it on the machine that hosts C5, as the account that runs C5. It asks before it creates
+anything; `--yes` skips the question and `--json` prints a machine report.
+
+The new account starts with no sign-in credential. The person opens C5 on that machine, and
+profile setup asks them to choose a **Passkey**, a **Password** or a **Pin**. Until they
+have, the account can be opened only from that machine (and from the network as well, if
+credential-less sign-in from the network is allowed), and it cannot act as an
+administrator: every administrator needs a passkey, a password or a PIN (see
+[Who counts as an administrator](/c5/security/permissions#who-counts-as-an-administrator)).
+The first administrator made this way, like the first account made in the app, owns the
+example schedules and ROI trackers a new installation comes with (see
+[Who a schedule belongs to](/c5/using-c5/schedules#who-a-schedule-belongs-to)).
+
 Add `--external-id <issuer>|<subject>` to tie the account to the person's identity in your
-organisation's single sign-on, so their first single sign-on lands on this account. Run it on
-the machine that hosts C5, as the account that runs C5; the person then opens C5 there and
-chooses a passkey, password or PIN.
-It asks before it creates anything; `--yes` skips the question and `--json` prints a
-machine report.
+organisation's single sign-on. The account then signs in only through your identity
+provider: it has no local sign-in, the person does not choose a passkey, password or PIN,
+and it can act as an administrator as soon as they have signed in that way, provided your
+provider gives them the administrator role or group (without it, that first sign-in makes
+them a teammate). They can sign in
+once single sign-on is set up for this C5 (see
+[Sign in with your organisation](/c5/security/identity)).
+If C5 requires single sign-on (**Require single sign-on**), use `--external-id`: local
+sign-in is off, so an account made without it cannot reach profile setup.
+
+If C5 already has accounts, the command refuses and says how many there are. `--force` adds
+the administrator anyway. That is the way back in when no administrator can sign in, for
+example after your directory disabled the last one (see
+[Keeping accounts in step](/c5/security/identity#keeping-accounts-in-step)). Use `--force`
+only when no administrator can sign in. While one can, C5 will not open an account added this
+way without a credential, from this machine or anywhere else. The command says which applies
+before it asks.
 
 ### `growther webauthn`
 
@@ -1046,8 +1071,30 @@ options:
 - `--json` — print one JSON object instead of sentences.
 
 `reset-auth` is the way back in when somebody has lost the device holding their passkey, or
-forgotten their password or PIN. It works on this machine only and asks first (`--yes`
-skips the question). The person then picks a new way to sign in when they next open C5.
+forgotten their password or PIN. Run it on the machine that hosts C5, as the account that
+runs C5; it works there only. Name the person by their display name or their account id; if
+two accounts share the name, it lists them with their ids and changes nothing, so run it
+again with the id. It shows the account it found and asks first (`--yes` skips the
+question).
+
+It clears the account's credential and any lockout, and sends the account back to profile
+setup. The person then opens C5 on that machine and chooses a new **Passkey**, **Password**
+or **Pin**. Until they do, the account can be opened only from that machine (and from the
+network as well, if credential-less sign-in from the network is allowed), and an
+administrator's account cannot act as an administrator. If C5 requires single sign-on
+(**Require single sign-on**), local sign-in is off, so a reset account is not opened this
+way. A person whose account is tied to your identity provider signs in through it as before.
+
+An administrator's account is different while another administrator can still sign in: C5
+will not open it without a credential, from this machine or anywhere else, so reset an
+administrator only when no other administrator can sign in. The command says which applies
+before it asks. Resetting the only administrator, or the only one who can still sign in, works as
+described above.
+
+Phones and tablets paired to the account through Remote Control are revoked too. C5 reads
+that list only when it starts, so if it is running, restart it to cut them off at once. A
+browser tab that was already signed in as the person keeps its session until it expires
+(12 hours at most), or is locked or signed out.
 
 ### `growther connect`
 
@@ -1080,8 +1127,9 @@ growther remote devices    # each paired device: its label, when it was added, w
 ```
 
 Neither can turn Remote Control on or off or revoke a device. Those need the running server
-to take effect immediately, so they live only in **Settings › Remote Control** on the machine
-— see [Managing devices](/c5/remote-control/managing-devices).
+to take effect immediately, so they live only in **Settings › Remote Control** on the machine,
+where only an administrator can turn Remote Control on — see
+[Managing devices](/c5/remote-control/managing-devices).
 
 ### `growther uninstall`
 

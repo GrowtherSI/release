@@ -36,23 +36,32 @@ Enterprise › Identity and sign-in**:
 1. Choose **Entra ID** and enter your tenant id. C5 builds the issuer URL for you.
 2. Enter the application (client) id.
 3. Name the **app role or group** whose members are C5 administrators.
-4. Choose whether an unknown but authenticated person gets an account automatically.
+4. Choose whether an unknown but authenticated person gets an account automatically
+   (**Create users on first sign-in**, off until you turn it on).
 5. Press **Test connection**, then Save.
 
-People now see **Sign in with Microsoft** on the sign-in card.
+People now see **Sign in with Microsoft** on the sign-in card. Only an administrator can
+change these settings.
 
 To require it, turn on **Require single sign-on**. Local passwords, PINs and passkeys stop
-working, except on the machine itself: the break-glass path stays open on this computer so
-a misconfiguration can never lock you out of your own deployment.
+working, and a new installation has no local first-run setup: its first administrator
+arrives through your provider. If your provider then stops letting your administrators in,
+see [Getting an administrator account back](#getting-an-administrator-account-back).
 
 ## Multi-factor
 
-C5 treats a sign-in as multi-factor when the token says so, either through an `amr` claim
-or a Conditional Access authentication-context claim. If your tenant enforces MFA for
-everyone through Conditional Access and you would rather not request the claim, turn on
-**Trust tenant MFA** and C5 will accept the tenant's guarantee.
+C5 records whether each sign-in through your provider was multi-factor. For OpenID Connect
+it reads the token: an `amr` claim, or a Conditional Access authentication-context claim. If
+your tenant enforces MFA for everyone through Conditional Access and you would rather not
+request the claim, turn on **Trust tenant MFA** and C5 records every sign-in from your
+provider as multi-factor. A SAML sign-in counts as multi-factor only with that switch on.
+The **Identity and sign-in** card shows which of the two C5 is using.
 
-Administrative actions require multi-factor either way.
+What C5 records does not decide what anyone may do. Administrative actions do not require
+multi-factor: an administrator needs a sign-in method of their own, and any one is enough
+(see [Every administrator needs a sign-in method](#every-administrator-needs-a-sign-in-method)).
+If your organisation wants administrators to use multi-factor, require it in your provider's
+own policy.
 
 ## Sign in with SAML
 
@@ -149,17 +158,91 @@ Both create accounts, set the administrator flag from group membership, and disa
 who leave. Disabling ends their open sessions immediately rather than at the next expiry,
 and frees their seat.
 
+Through SCIM, C5 shows your provider one group: its administrators, under the name of the
+administrator role or group you configured (_C5 Administrators_ if you set none). The group
+lists only administrators who can sign in. When your provider replaces the group's members,
+every other account marked administrator loses the role, disabled accounts and accounts
+with no sign-in method included, so none of them gets it back later by being re-enabled or
+by setting a PIN.
+
 > **This is the one path that can lock you out.** Directory sync is authoritative: if your
-> last enabled administrator leaves the admin group, or is removed from the directory, C5
-> disables them like anyone else. The "you cannot lock yourself out" protection elsewhere on
-> this page guards the in-app controls, not the directory. Keep a break-glass administrator
-> outside the synced group, and check **Settings › Access** after any change to your group
-> mapping. If it has already happened, recover from the device with
-> `growther user bootstrap-admin --name "<name>" --force`.
+> last administrator leaves the admin group, or is removed from the directory, C5 takes the
+> role away or disables them like anyone else. The protection that stops you removing the
+> last administrator from inside C5 guards the in-app controls, not the directory. When the
+> directory disables the last administrator who can sign in, C5 records it in the audit
+> trail; an account still marked administrator but with no sign-in method does not count,
+> because it can administer nothing. Keep a break-glass administrator outside the synced
+> group, and check **Settings › Access** after any change to your group mapping. If it has
+> already happened, run `growther user bootstrap-admin --name "<name>" --force` on the
+> machine that hosts C5 (with `--external-id` if single sign-on is required); see
+> [Getting an administrator account back](#getting-an-administrator-account-back).
 
 Using both against one tenant is refused: the two channels describe the same person with
 different identifiers, and C5 stops rather than silently creating two accounts and burning
 two seats.
+
+## Every administrator needs a sign-in method
+
+An account marked administrator acts as one only while it can sign in: with a passkey, a
+password or a PIN of its own (any one; a passkey is not required), or through your provider
+or directory. One without is refused every administrative action and told _This
+administrator account has no sign-in credential. Open your profile and set a PIN, a password
+or a passkey, then try again._ A disabled account is never an administrator, and neither is
+a phone or tablet paired through Remote Control, whoever it is signed in as.
+
+**None** is never offered to an administrator. Under **Authentication** in account setup,
+an administrator account is offered **Passkey**, **Password** and **Pin**, and that includes
+the first account on a new installation, which is always the administrator. Closing the form
+before one is set up says _Please select and configure an authentication method (Passkey,
+Password, or PIN) before closing._ If the first account's passkey setup is abandoned, the
+installation has no working administrator until the passkey is enrolled, on the machine
+running C5.
+
+### One method per account
+
+Each account has one sign-in method, and choosing a new one replaces the old: setting a PIN
+removes the account's password or passkey, and so on. Signing in through your provider or
+directory never replaces a passkey, password or PIN the person chose. The provider sign-in
+still works, and the account keeps its own method.
+
+### Who can set a PIN, password or passkey
+
+The person themselves, once signed in, or an administrator. Setting a first PIN or password,
+or enrolling a first passkey, without signing in works only on the machine running C5, only
+for an account with no sign-in method of any kind, and, for an administrator account, only
+while the installation has no working administrator at all, which is first-run setup. So
+somebody at the computer who has not signed in cannot put a PIN or password on an account
+that signs in through your provider or directory. An administrator account that another
+administrator creates gets its PIN or password from that administrator.
+
+An account that signs in with a passkey can switch to a PIN or a password only on the
+computer that runs C5, the same as replacing the passkey itself. From another device C5
+refuses with _This account signs in with a passkey. Replace it on the computer that runs
+C5._ That holds for an administrator resetting someone else's passkey account too.
+
+### Getting an administrator account back
+
+Two commands, both run on the machine that hosts C5: `growther reset-auth <user>` clears an
+account's sign-in method, and `growther user bootstrap-admin --name "<name>" --force` adds
+another administrator. Either leaves an administrator account with no sign-in method, which
+cannot act as an administrator until it has one. What happens next depends on whether
+another administrator can still sign in, and both commands say which applies before they
+ask:
+
+- **No other administrator can sign in** (you reset the only one, or the directory disabled
+  the last): the account can be opened on the machine running C5 without a credential,
+  unless single sign-on is required, and profile setup asks the person to choose a passkey,
+  password or PIN.
+- **Another administrator can sign in:** C5 will not open the account without a credential,
+  from the machine or anywhere else. That administrator sets its new passkey, password or
+  PIN, and the person then signs in with it.
+
+With `--external-id <issuer>|<subject>`, `bootstrap-admin` ties the new administrator to the
+person's identity at your provider instead. They sign in only through your provider, with
+no local sign-in and nothing to choose, and can act as an administrator as soon as they have
+signed in that way, provided your provider gives them the administrator role or group. Use
+it when single sign-on is required, because a local sign-in without a credential is refused
+then.
 
 ## Signing in without a browser
 

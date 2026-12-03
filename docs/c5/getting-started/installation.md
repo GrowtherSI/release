@@ -92,6 +92,25 @@ than the numbers: passkeys are tied to `localhost`.
 > Want a different port? Set the `PORT` value before you start:
 > `PORT=5000 growther`
 
+### Set up the first account
+
+The first time the app opens, C5 asks you to set up your profile: your name, an icon, and
+how you sign in. This first account is C5's administrator, and every administrator needs a
+way to sign in, so under **Authentication** you choose **Passkey**, **Password** or **Pin**
+— any one of them. **None** is not offered for this account, and **Save** stays greyed out
+until the method you chose is set up.
+
+If you choose a passkey, finish creating it: until it is set up, C5 has no working
+administrator, and you can only finish it on the computer running C5. See
+[Every administrator needs a sign-in method](/c5/security/identity#every-administrator-needs-a-sign-in-method).
+
+The [Quickstart](/c5/getting-started/quickstart) walks you through this and the rest of
+the first-time setup. On a computer where your organisation manages C5, opening it first
+does not make you the administrator. Your IT team creates the first administrator on that
+computer, and that person then chooses their sign-in method here, or the first administrator
+arrives through your organisation's own sign-in. See
+[The first administrator](/c5/configuration/deploying#the-first-administrator).
+
 ## Start C5 without using the terminal
 
 You do not have to type anything to start C5. Installing it also adds an icon named
@@ -109,7 +128,9 @@ of the program on your computer, and updates reach both. The icon is only a poin
 
 A window opens with C5's log in it, which is the same information the command shows. C5 is
 running for as long as that window is open, so **closing the window stops C5**. If you
-would rather it kept running in the background, use "Keep growther running" in Settings.
+would rather it kept running in the background, turn on **Keep Growther running** in
+**Settings → System**, on the computer running C5. Only an administrator can change it, or
+someone an administrator has given the Restart, Quit and Start C5 controls (see below).
 
 > **No icon?**
 > It is created the first time C5 runs, so start it once from the terminal with `growther`
@@ -119,6 +140,10 @@ would rather it kept running in the background, use "Keep growther running" in S
 ### Start directly from your browser
 
 If C5 was stopped while your browser tab is still open, you do not even need to find the icon or open a terminal. The page displays a green **Start C5** button in the sidebar menu and in **Settings → System**. Clicking it triggers your operating system's built-in `growther://start` link, launching C5 and reconnecting the page automatically.
+
+An administrator always sees this button in the sidebar menu. Anyone else sees it there,
+along with **Restart** and **Quit**, only if an administrator has turned on
+**Sidebar: Restart, Quit, Start C5** in **Settings → Access**.
 
 ## Supported platforms
 

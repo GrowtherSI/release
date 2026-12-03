@@ -172,20 +172,65 @@ growther doctor --json
 ```
 
 The report's *Managed install* section carries three things: whether a policy is **expected**,
-the **path** of the marker that says so, and how many administrators exist. It does not record
-who set the marker, and it is not where you find out whether a policy actually arrived — for
-that, read the *Egress posture*, *Network posture* and *Served origin* checks, or run
-`growther policy show`, which reports the source, signature and every locked key.
+the **path** of the marker that says so, and how many enabled accounts are marked
+administrator. While a policy is expected and there are none, the check warns and says how
+to make the first one (see [The first administrator](#the-first-administrator)). The count
+includes an administrator account whose owner has not yet chosen a sign-in method, which
+cannot administer anything yet, so a count of one does not by itself prove that somebody can
+sign in as an administrator.
+
+The section does not record who set the marker, and it is not where you find out whether a
+policy actually arrived — for that, read the *Egress posture*, *Network posture* and *Served
+origin* checks, or run `growther policy show`, which reports the source, signature and every
+locked key.
 
 `growther doctor --json` also writes `doctor-status.json` into the C5 folder, which is what an
 Intune detection script or a Jamf extension attribute should read.
 
-On a managed install the anonymous first-user setup is off, so create the first administrator
-from the device or let the first sign-in through your identity provider create one:
+## The first administrator
+
+With `POLICYEXPECTED` set, nobody becomes the administrator by being the first to open C5:
+the anonymous first-user setup is off. The first administrator is made on the machine, or
+arrives through your identity provider. Whichever way it arrives, it owns the example
+schedules and ROI trackers C5 comes with (see
+[Who a schedule belongs to](/c5/using-c5/schedules#who-a-schedule-belongs-to)). Until it
+exists they have no owner, and the ROI trackers skip every run that comes due.
+
+**On the machine.** Run this on the machine that hosts C5, as the account C5 runs under,
+which on a user-context deployment is the person's own account:
 
 ```bash
 growther user bootstrap-admin --name "IT Admin"
 ```
+
+It asks before it creates anything. From a deployment script, add `--yes`: with nobody at
+the keyboard it refuses rather than create an administrator unasked.
+
+The new account starts with no sign-in method. The person opens C5 on that machine, and
+profile setup asks them to choose a **Passkey**, a **Password** or a **Pin** — any one will
+do, and **None** is not offered. Until they have chosen, the account can be opened only from
+that machine and cannot act as an administrator, because every administrator needs a
+passkey, a password or a PIN (see
+[Who counts as an administrator](/c5/security/permissions#who-counts-as-an-administrator)).
+
+**On the machine, tied to your identity provider.** Add `--external-id <issuer>|<subject>`
+and the account signs in only through your organisation's single sign-on: it has no local
+sign-in, and the person chooses no passkey, password or PIN. They can sign in once single
+sign-on is set up for this C5, which, with no administrator yet, means through your policy.
+It can act as an administrator as soon as they have signed in that way, provided your
+provider gives them the administrator role or group. Use this form when your policy turns on
+**Require single sign-on**: local sign-in is off then, so an account made without it never
+reaches profile setup.
+
+**Through your identity provider alone.** With **Create users on first sign-in** turned on
+(it is off by default; your policy can turn it on), a person in your administrator role or
+group who signs in through your provider becomes an administrator, and the first to do so is
+the first administrator. With it off, a sign-in from somebody C5 has no account for is
+refused.
+
+The command refuses if C5 already has accounts. To add an administrator beside existing
+ones, for example because none of them can sign in any more, see
+[Getting an administrator account back](/c5/security/identity#getting-an-administrator-account-back).
 
 ## What the packages are signed with
 

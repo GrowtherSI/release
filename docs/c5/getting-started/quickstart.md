@@ -31,8 +31,16 @@ pick **Remind me next visit** or **Dismiss**.
 
 1. Click **Setup Profile**, or click anywhere on the welcome screen.
 2. Enter your name and choose an icon.
-3. Choose how you sign in: a passkey, a password, a PIN, or none.
-4. Save your profile.
+3. Under **Authentication**, choose how you sign in — **Passkey**, **Password** or **Pin** —
+   and set it up. For a passkey, your browser asks to create one; for a password or a PIN,
+   C5 opens a small window to type it in.
+4. Click **Save**. It stays greyed out until the sign-in method you chose is set up.
+
+This first account is C5's administrator, and every administrator needs a sign-in method of
+their own. For this account that is a passkey, a password or a PIN — any one of them — so
+**None** is not offered here. If you try to close the **Profile** window before one is set
+up, C5 asks you to choose one and set it up first. See
+[Who counts as an administrator](/c5/security/permissions#who-counts-as-an-administrator).
 
 Next, the **Growther.si C5 Onboarding** window walks you through the rest, one step at a
 time: **Introduction**, **LLM Integration** (pick one or more AI providers, on your own

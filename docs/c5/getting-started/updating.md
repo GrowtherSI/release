@@ -187,6 +187,76 @@ versions after v322 read it too: C5 started from that shell dials that gateway, 
 OpenClaw card's **Host** and **Port** lock. See
 [Local model servers and gateways](/c5/cli/environment#local-model-servers-and-gateways).
 
+### Updating to the release with stricter defaults
+
+This release makes C5's defaults stricter, and they apply to an install that is updated as
+well as to a new one. On the first start:
+
+**Every task, schedule and run gets an owner.** One that an earlier version left without an
+owner is given one where C5 can tell whose it is — from the task it came from, its project,
+whoever created it or the run that made it — and otherwise goes to the first administrator.
+The notes, documents, deliverables, files and project an older task produced then belong to
+whoever owns that task, so they appear in that person's Library. Nothing that already had an
+owner changes hands. A Library item C5 cannot trace to anyone stays unowned, and only an
+administrator can see or change it. On an install with no administrator yet, what would go
+to the first administrator waits, and a schedule left without an owner does not run; the
+first administrator takes it over when that account is created, together with what those
+tasks produced. See [Who owns the work](/c5/security/permissions#who-owns-the-work).
+
+**Teammates see their own work.** Out of the box, a teammate who is not an administrator
+sees only their own tasks, runs, schedules and Library items, with the comments and notes on
+them, while an administrator sees the whole workspace. Work that went to the first
+administrator above is therefore the administrators' to see. See
+[Whose work you see](/c5/using-c5/library#whose-work-you-see).
+
+**Two ways of creating tasks wait for an administrator.** A `/c5 task` from an outside chat
+participant creates a task only once an administrator links that participant to a C5
+account under **Chat interceptor account links**, and Hermes Agent or PicoClaw create tasks
+through C5's tools (**Serve C5's tools to Hermes and PicoClaw (MCP)**) only once an
+administrator picks someone under **Who owns the tasks it creates**, on the **Egress gateway**
+card. Both are in **Settings › Tools**; until then, those requests are refused.
+
+**Every administrator needs a sign-in method.** An administrator account with no passkey,
+password or PIN of its own, and no sign-in through your organisation's provider, is refused
+every administrative action until it has one. See
+[Every administrator needs a sign-in method](/c5/security/identity#every-administrator-needs-a-sign-in-method),
+and [Getting an administrator account back](/c5/security/identity#getting-an-administrator-account-back)
+for how such an account gets one.
+
+**Earlier work counts as untrusted.** C5 cannot tell what earlier work read, so every run,
+task, chat and Library item from before the update counts as having read untrusted content,
+and so do the files earlier chats left in the agents' working folder and the Code Directories
+of tasks that already existed. Work that reads any of them is treated the same way. See
+[After work reads untrusted content](/c5/security/permissions#after-work-reads-untrusted-content).
+A chat from before the update stays that way until someone presses **Start a fresh
+conversation** in its header, and an administrator can **Mark trusted** an earlier task or
+run.
+
+**What C5 learned waits for an administrator.** The review rules, Learning Database entries
+and skills that agents wrote or C5 distilled before the update are kept out of other work
+until an administrator approves them in **Labs › Review**, and the role prompt versions C5
+had written for itself are switched off until then. Separately, a skill that was switched on
+without ever passing its security scan, or with findings nobody reviewed, is switched off and
+scanned again; one you added comes back on if it passes. The skills that come with C5 stay
+on. See
+[Held until an administrator approves](/c5/agents/how-c5-learns#held-until-an-administrator-approves)
+and [Skill safety](/c5/security/skill-safety#what-is-checked).
+
+**Some switches move to the strict side**, including where they had been saved the other
+way:
+
+- **Enable Remote Control for non-admin accounts** is off and **Read-only restriction for
+  non-admin accounts** on, so a phone or tablet paired by someone who is not an
+  administrator is refused until an administrator at the machine lets those accounts in
+  again. See [The other switches](/c5/remote-control/setup#the-other-switches).
+- OpenClaw's own shell, web and other network tools are turned off for every agent. See
+  [Native network tools](/c5/configuration/agent-gateways#native-network-tools).
+- A teammate's **Max Settable Autonomy** above 3 comes down to 3, and cannot go higher; an
+  administrator's can. See [Setting the level](/c5/security/permissions#setting-the-level).
+
+Extensions (MCP servers) you already had stay as they were; one added from now on starts
+paused until an administrator turns it on. See [Adding one](/c5/tools/mcp-servers#adding-one).
+
 ### Updating to the release with Terms v1.13
 
 **The Terms of Service are now version 1.13**, effective October 28, 2026. No section is
@@ -197,7 +267,7 @@ changes with it.
 
 If Remote Control is on, it keeps running and nobody is signed out. The **Settings › Remote
 Control** tab says that version 1.13 has not been accepted on this machine, and the next save
-on that tab asks someone at the machine to accept it. See
+on that tab waits until an administrator at the machine accepts it. See
 [If the Terms changed after you accepted them](/c5/remote-control/setup#if-the-terms-changed-after-you-accepted-them).
 
 **The classifier has its own tab, Settings › Classifier**, right after **Learning**, which
@@ -239,7 +309,8 @@ already did. See
 
 If Remote Control is on, it keeps running and nobody is signed out. The **Settings › Remote
 Control** tab says that version 1.10 has not been accepted on this machine, even where
-version 1.9 was, and the next save on that tab asks someone at the machine to accept it. See
+version 1.9 was, and the next save on that tab waits until an administrator at the machine
+accepts it. See
 [If the Terms changed after you accepted them](/c5/remote-control/setup#if-the-terms-changed-after-you-accepted-them).
 
 **The Classifier card is laid out around the chosen model.** With a model from your
@@ -520,8 +591,9 @@ way. To turn it off, or delete its model, go to **Settings › Classifier** — 
 **The Terms of Service became version 1.8.** Section 14, Models C5 downloads and runs on
 your machine, is new, so Remote Control moves to Section 15. If Remote Control is on, it
 keeps running and nobody is signed out. The **Settings › Remote Control** tab says that the
-new version has not been accepted on this machine, and the next save on that tab asks you
-to accept it. See [Turning it on and pairing a phone](/c5/remote-control/setup).
+new version has not been accepted on this machine, and the next save on that tab waits until
+an administrator at the machine accepts it. See
+[Turning it on and pairing a phone](/c5/remote-control/setup).
 
 ### Updating from a version that already had the local classifier
 

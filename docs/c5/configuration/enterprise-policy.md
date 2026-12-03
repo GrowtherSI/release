@@ -46,7 +46,8 @@ under **Settings › Enterprise › Policy** on any C5. In short:
   cap, the voice spending limit (`globalVoiceCapUsd`), allowed domains.
 - **Retention and audit**: audit and event retention, legal hold, the audit shipping
   endpoint.
-- **Identity**: the sign-in provider, admin role, whether single sign-on is required.
+- **Identity**: the sign-in provider, the administrator role or group, whether a person
+  gets an account the first time they sign in, and whether single sign-on is required.
 
 Secrets are never part of a policy. API keys and tokens live in the keystore; a policy
 refers to them, it never carries them.
@@ -171,8 +172,11 @@ stands in for the signature, and a signature is verified when present.
    type is reported and skipped. A locked key with a bad value falls to its safest
    default and raises a critical audit event. One typo never unlocks a fleet.
 4. Locked keys shadow whatever the user had set. Lifting the policy restores the
-   user's value. A teammate's save that changes a locked setting is refused, nothing in it
-   is stored, and the message names the setting as the policy templates do, for example
+   user's value. A save that changes a locked setting is refused from anyone C5 does not
+   count as an [administrator](/c5/security/permissions#who-counts-as-an-administrator) — a
+   teammate, an administrator account that has no sign-in method yet, or a phone or tablet
+   paired through Remote Control. Nothing in it is stored, and the message names the
+   setting as the policy templates do, for example
    _Forbidden: Share improvements with the Mothership is managed by your organisation's
    policy._ An administrator's save goes through without the locked settings, and on
    **Settings › Budget** and **Settings › Remote Control** a message names the ones left out
@@ -416,9 +420,10 @@ built-in model is on. Builds that ship Terms of Service earlier than v1.10 ignor
 the built-in model answers in the chosen model's place there.
 
 Without a policy, anyone who may change settings in C5 can turn **Use as fallback** off,
-from a paired device too; turning it back on is for an administrator at the machine. Locked,
-the switch is greyed out, with *Your organisation's policy sets this. The policy is set by
-…* under it.
+from a paired device too unless Remote Control keeps that device read-only (see
+[The other switches](/c5/remote-control/setup#the-other-switches)); turning it back on is
+for an administrator at the machine. Locked, the switch is greyed out, with *Your
+organisation's policy sets this. The policy is set by …* under it.
 
 In the generated templates it is the **Classifier built-in model as fallback** policy in
 `Growther-C5.admx`: **Enabled** writes `1` (on) and **Disabled** writes `0` (off). It has a
@@ -479,13 +484,37 @@ To push C5 itself, use the Windows or macOS installer package — see
 Add `--policy-expected` to the install script, or run `growther policy expect` after
 installing. C5 then treats the absence of a policy as a fault rather than a choice, and
 disables the anonymous first-user setup so nobody can claim the administrator seat before
-your policy arrives. Create the first administrator from the device:
+your policy arrives. The first administrator comes from the device or through your identity
+provider instead and, like every administrator, needs a sign-in method of its own: a
+passkey, a password or a PIN (any one), or sign-in through your identity provider (see
+[Who counts as an administrator](/c5/security/permissions#who-counts-as-an-administrator)).
+
+**From the device.** On the machine that hosts C5, as the account that runs it:
 
 ```bash
 growther user bootstrap-admin --name "IT Admin"
 ```
 
-or let the first sign-in through your identity provider create it.
+The account starts with no sign-in method. The person opens C5 on that machine, and profile
+setup asks them to choose a **Passkey**, a **Password** or a **Pin**. Until they have, the
+account cannot act as an administrator, and it can be opened only on that machine (and from
+the network as well, if credential-less sign-in from the network is allowed).
 
-`growther doctor --json` reports *Managed install* with the marker and the admin count,
-which is what an Intune detection script or a Jamf extension attribute should read.
+**Through your identity provider.** Add `--external-id <issuer>|<subject>` to the same
+command to tie the account to the person's identity at your provider. It then has no local
+sign-in and nothing to choose: the person signs in through your provider, and can act as an
+administrator as soon as they have, provided your provider gives them the administrator role
+or group (without it, that first sign-in makes them a teammate). If your policy turns on
+**Require single sign-on**, use this form: local sign-in is off, so an account made without
+`--external-id` never reaches profile setup. With **Create users on first sign-in** turned
+on, you can skip the command altogether: a person your provider places in the administrator
+role or group gets an administrator account the first time they sign in.
+
+See [`growther user`](/c5/cli/commands#growther-user) for the rest of the command, including
+adding an administrator to a machine that already has accounts.
+
+`growther doctor --json` reports *Managed install* with the marker and the number of
+administrator accounts, which is what an Intune detection script or a Jamf extension
+attribute should read. It warns while there are none. An account made with
+`bootstrap-admin` counts as soon as the command has run, before the person has chosen a
+sign-in method.

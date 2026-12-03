@@ -257,9 +257,10 @@ The model takes about 812 MB. To get that space back:
 
 **Who can.** An administrator, on the machine running C5 rather than from a paired device (a
 phone or tablet paired through [Remote Control](../remote-control/overview.md)). The account
-needs MFA: a passkey, or a directory sign-in your identity provider marks as multi-factor. (An
-account on an install set up without any sign-in does not need MFA.) An administrator without
-MFA who chooses **Turn off and delete the model** still gets the classifier turned off; the
+needs a sign-in method of its own: a passkey, password or PIN, or a sign-in through your
+organisation's provider (see
+[Every administrator needs a sign-in method](/c5/security/identity#every-administrator-needs-a-sign-in-method)).
+An administrator without one who chooses **Turn off and delete the model** still gets the classifier turned off; the
 message says the model was not deleted, and why.
 
 **What it removes.** The model, any unfinished download (`.partial`), C5's record that it
@@ -539,7 +540,7 @@ gave a task, fixes that.
   Windows you can raise it again once the first timing has cleared the slow mark.
 
 An administrator can raise Task categories on a gate that has not passed, after a warning. That
-needs an administrator account with MFA (see [Who can](#delete-the-model)), on the machine
+needs an administrator account with a sign-in method (see [Who can](#delete-the-model)), on the machine
 running C5 rather than from a paired device. It is recorded in the audit log, and the setting
 shows **Unvalidated** until it is raised again on a passing gate. Like any mode, the raise
 is made when you select **Save**; if C5 refuses it then, the kind goes back to its saved
@@ -568,7 +569,7 @@ classifier's questions — the built-in model, or a
 to ask, administrators see a **Teach the classifier** tab in the **HITL: Human-in-the-Loop
 Signoffs** window, which opens from the HITL (clipboard) button in the sidebar (see
 [Human review (HITL)](../using-c5/hitl.md)). It is never shown on a paired device, and the
-account needs a second factor, unless the install was set up without any sign-in. What
+account needs a sign-in method of its own. What
 counts is the administrator role, not where the browser runs: on an install bound beyond
 this machine (`GROWTHER_BIND_HOST`), an administrator signed in from another computer sees
 it too. It shows a task's categories to confirm, or a step's output to rate, with the task
@@ -834,7 +835,7 @@ C5 still asks you before it sends questions to each model that is not on this ma
 
 - **Who can change it.** An administrator at the machine. A paired device, or an account that
   is not an administrator, sees it with the reason it cannot be changed. An administrator
-  without a second factor is refused when they save, and told how to add one; **Models allowed from**,
+  without a sign-in method is refused when they save, and told how to add one; **Models allowed from**,
   **Choose a model…** and **Test again** then stay unavailable until the page is opened
   again, because each refused attempt is a critical entry in the audit log.
 - **In the list.** A model the setting does not reach says what to change, for example
@@ -1026,8 +1027,8 @@ meanwhile. The header's badge is then the built-in model's own, and the **Primar
 **Use as fallback** are not shown.
 
 **Who can.** Turning it off is open to anyone who may change settings, from a paired device
-too. Turning it on is for an administrator at the machine running C5, with a second factor,
-as for choosing a model; anyone else sees why beside the switch, for example _Only an
+too. Turning it on is for an administrator at the machine running C5, with a sign-in method
+of their own, as for choosing a model; anyone else sees why beside the switch, for example _Only an
 administrator can turn on the classifier's model._
 
 **Turning it on checks it again.** Flip the switch on and select **Save**, and C5 first judges it as it would
@@ -1086,7 +1087,7 @@ The last step of choosing a model shows the same line, before anything is tested
 
 **Who can change it.** Turning it off is open to anyone who may change settings, from a
 paired device too. Turning it back on is for an administrator at the machine running C5,
-with a second factor; anyone else sees why under the switch, for example _Only an
+with a sign-in method of their own; anyone else sees why under the switch, for example _Only an
 administrator can use the built-in model as a fallback._ or _You can use the built-in model
 as a fallback only on the machine running C5._ A change takes effect when you select
 **Save** at the top of the tab, and each one is recorded in the audit log.
