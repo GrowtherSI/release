@@ -64,8 +64,11 @@ A task is only finished after **two** checks agree:
 2. **The completion audit.** C5 then checks the facts for itself: the files the work
    says it made really exist, and every requirement you wrote is covered.
 
-A task moves to **Done** only when both pass. The audit runs for trusted agents too:
-trust skips the click asking for your approval, not the checks.
+On its own, C5 moves a task to **Done** only when both pass; a person can still accept the
+work as it stands (see [What approving does](/c5/using-c5/hitl#what-approving-does)). The
+audit runs even when nobody is asked to approve the result, for example where an administrator has let a step that people approved
+many times in a row stop asking (see [Human review](/c5/using-c5/hitl#tasks)): skipping the
+approval never skips the checks.
 
 If your requirements contradict each other (say, "no more than 500 words" and "at least
 2,000 words" for the same piece), C5 adds a comment to the task saying so, so you can fix
@@ -94,18 +97,62 @@ built to expect this.
 
 - A step that fails is retried.
 - If it keeps failing, what happens next depends on the run's autonomy level:
-  - **Levels 1 to 3** (you asked to stay in the loop): the task stops in **Blocked** and
-    a sign-off asks you what to do. C5 never hands it to an unsupervised team behind
-    your back.
-  - **Levels 4 and 5**: the run already works on its own, so a recovery team takes over
-    and you still get the sign-off to review.
+  - **Levels 1 to 3** (a person stays in the loop): the task stops in **Blocked** and a
+    sign-off asks you what to do. C5 never hands it to an unsupervised team behind your
+    back, and never raises its level on its own. If C5 itself stopped the step after a
+    system failure, there is no sign-off: the card says so, and moving it to **To Do** runs
+    it again.
+  - **Levels 4 and 5**: the run already works on its own, so a recovery team can take over,
+    and you still get the sign-off to review, unless C5 itself stopped the step after a
+    system failure. See [The recovery team](#the-recovery-team)
+    for when C5 hands a run to it.
+- Only an [administrator](/c5/security/permissions#who-counts-as-an-administrator) can run
+  a task at level 4 or 5. Everyone else's tasks run at level 3 at most, whatever level was
+  saved on the task, and asking for more is refused with a message saying so (see
+  [Setting the level](/c5/security/permissions#setting-the-level)).
 - A task that is waiting on you, or on an agent that is still working, is never marked
   as dead and failed while it waits.
 - Nothing half-finished is passed off as done.
-- A very long input (a big pasted document, for example) no longer stops a step. C5 gives
+- A very long input (a big pasted document, for example) does not stop a step. C5 gives
   that step more room, up to what the model can actually read. If it still does not fit,
   C5 keeps the beginning and end of your input and marks clearly where it cut.
 - If the whole system stops — even a power cut — work resumes from where it was.
+
+### The recovery team
+
+The recovery team is OpenClaw's own multi-agent mode: it takes the whole job and works on
+it its own way. It works outside C5's permissions, where C5 cannot check each thing it
+does, so C5 hands a run to it only when nothing stands in the way:
+
+- **No tool was refused, or held waiting for an answer, during the run**, at any step and
+  not only the one that failed: a **Deny** or **Always Deny**, a tool set to **Disabled**, an
+  approval nobody answered in time (even if someone answered it later), the guardian or a
+  data-loss check. Otherwise the team could get done another way what C5 refused, so the
+  run is never handed over: its task waits in **Blocked** with the sign-off, as at levels
+  1 to 3.
+- **The run has read nothing untrusted**: no web page, search results or other outside
+  content. Every run with a step sent to an OpenClaw agent counts as having read some (see
+  [Agent gateways](/c5/configuration/agent-gateways#work-sent-to-a-gateway-counts-as-untrusted)),
+  so in practice the team only takes over a run whose steps ran on cloud or local models.
+  An administrator who has checked what a run read can press **Mark trusted** on it (see
+  [Permissions](/c5/security/permissions#seeing-it-and-marking-work-trusted)).
+- **The OpenClaw agent the team runs as has only a few safe tools of its own**: its own
+  files in its workspace, reading its own memory notes, handing work to helpers that run as
+  the same agent, and checking its own status. Any other tool rules it out: OpenClaw's
+  shell, web and other network tools, tools added by plugins, and the tools that control
+  the gateway, search its memory, list or write skills, or list its conversations. C5 turns
+  off OpenClaw's shell, web and network tools itself, but not the others, so if OpenClaw's
+  main agent has any of them, the team is not used until they are removed from it. If an
+  administrator has turned off **Deny providers' native network tools**, the team is not
+  used at all (see
+  [Agent gateways](/c5/configuration/agent-gateways#turning-it-off)).
+
+When the hand-off is refused for one of these last two reasons, or OpenClaw cannot be
+reached, C5 delivers the work already done, with a note of what is missing, for you to
+review; with nothing done, the task waits in **Blocked**.
+
+Once a run is handed over, the team's work counts as part of that run: as work nobody is
+watching, and as having read untrusted content, like any work sent to OpenClaw.
 
 ## How big a team a task gets
 
@@ -125,10 +172,15 @@ You are never locked out. At any point you can:
 - Stop everything
 - Change direction and start again
 
-Nothing is hidden. If you want to know why C5 did something, the record is there.
+Nothing about your work is hidden from you. If you want to know why C5 did something, the
+record is there. Out of the box, a teammate who is not an administrator sees only the tasks
+and runs they own, and an administrator sees everyone's in the workspace; only an
+administrator can widen this (see
+[Who owns the work](/c5/security/permissions#who-owns-the-work)).
 
 ## Where to go next
 
+- [Human review (HITL)](/c5/using-c5/hitl) — where tasks wait for your sign-off.
 - [How C5 learns](/c5/agents/how-c5-learns) — how it gets better at your work over time.
 - [Your agent fleet](/c5/agents/fleet) — running more agents at once.
 - [Context](/c5/agents/context) — giving your agents standing instructions.

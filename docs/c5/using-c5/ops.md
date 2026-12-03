@@ -48,9 +48,17 @@ chose, wherever in the world the machine is. Every day's spending counts, the cl
 questions to a model your provider bills included, and **Ops › Token Budget** shows the same
 days: today's use, the last 7 and 30 days, and the month. So do the spending figures on the
 provider cards in **Settings › Integrations** and the token costs in the
-[ROI reports](/c5/using-c5/schedules#roi-trackers-system-audits). A swarm agent's spending
-is filed under the local day too; what earlier versions filed for it under the UTC day stays
-there, so around midnight a day can hold a little of its neighbour's.
+[ROI reports](/c5/using-c5/schedules#roi-trackers-system-audits).
+
+Work a run hands to OpenClaw's swarm, the
+[recovery team](/c5/agents/how-it-works#the-recovery-team), counts as part of that run, and
+what its agents use is filed under the local day too; what earlier versions filed for them
+under the UTC day stays there, so around midnight a day can hold a little of its neighbour's.
+The swarm's work also counts as work nobody is watching, and as having read
+[untrusted content](/c5/security/permissions#after-work-reads-untrusted-content). C5 never
+hands the swarm a run that has already read untrusted content, unless an administrator has
+marked the run trusted. Every run with a step sent to an OpenClaw agent counts as having read
+some, so in practice the swarm takes over only a run whose steps ran on cloud or local models.
 
 > **Note**
 > Up to v329 the cap counted the wrong days in two ways. The installed app filed each day's
@@ -87,8 +95,8 @@ above **System Automation Budget**, shows what speech has cost. Choose **7 days*
   was yours.
 - **Spend per day**, split into speech-to-text and read-aloud.
 - **Where it went**: by provider, by where it came from (dictation, read-aloud, attachments,
-  voice notes, agents), and, for administrators, by person. Spend recorded before this
-  tracking existed shows as **Before tracking**.
+  voice notes, agents), and, for an administrator at the machine running C5, by person.
+  Spend recorded before this tracking existed shows as **Before tracking**.
 
 Two things never count against it:
 
@@ -127,11 +135,22 @@ The **Token Budget** tab breaks spending down several ways:
 
 ## Whose numbers you see
 
-Ops shows **your own workspace**: the spending and history of the work done there.
+Ops shows **your own workspace**: the spending and history of the work done there. Where it
+lists tasks, as **Cost Per Task** does, a teammate who is not an administrator sees only their
+own out of the box, and an administrator sees everyone's in the workspace (see
+[Who owns the work](/c5/security/permissions#who-owns-the-work)).
+
 Administrators have an **All workspaces** switch in the page header (the stacked layers icon on
-a narrower window). Turn it on to see every workspace on this install combined. It is off until
-you turn it on, and C5 remembers the choice in this browser. The same switch is on
-[Labs](/c5/using-c5/labs#whose-results-you-see) and [Analytics](/c5/using-c5/analytics).
+a narrower window). Turn it on to see every workspace on this install combined; the header then
+shows **All workspaces · others read-only**. Another workspace's items are there to look at, not
+to change: its entries in the **Learning Database**, on the **Memory** tab, have no delete
+button, and a node you pick in the memory graph offers no actions while the switch is on. Your
+own entries keep their delete button, and a new entry still goes to your own workspace. It
+works only at the machine running C5: from a paired phone or tablet, Ops shows your own
+workspace, even if the switch is on there and the header says **All workspaces · others read-only**. It is off until you turn it on, and C5 remembers the choice in this browser. The
+same switch is on [Labs](/c5/using-c5/labs#whose-results-you-see) and
+[Analytics](/c5/using-c5/analytics); see also
+[Every workspace at once](/c5/configuration/workspaces#every-workspace-at-once).
 
 ## Other things in Ops
 
@@ -163,8 +182,8 @@ badge is independent — you will see whichever ones you have earned, in any ord
 | Milestone | Unlocks at | Sidebar badge | What it means |
 | --- | --- | --- | --- |
 | **Recipes In Use** | 25 recipe uses | **Gold star** | Recipes have planned 25 tasks. Each one now carries a measured verdict on whether using it beat planning from scratch. |
-| **Retrospective Loop** | 50 completed tasks | **Violet star** | Analyzes failed tasks to suggest new review rules and compare rule similarity. You review them in [Human review (HITL)](/c5/using-c5/hitl#rules); one nobody reviews for 30 days expires. |
-| **Reward Model Promotion** | 100 completed tasks | **Blue star** | Uses historical data to automatically promote experimental prompt variants when they beat the baseline. |
+| **Retrospective Loop** | 50 completed tasks | **Violet star** | Analyzes failed tasks to suggest new review rules and compare rule similarity. None is used until an administrator approves it in [Human review (HITL)](/c5/using-c5/hitl#rules); one nobody reviews for 30 days expires. |
+| **Reward Model Promotion** | 100 completed tasks | **Blue star** | Lets a role whose learned reward model has matched the rubric closely over its last 50 scored steps use that model for its quality scores. A role that drifts goes back to the rubric automatically. Off until you turn it on in **Settings › Budget**. |
 
 Note that the three count different things. The Retrospective Loop and Reward Model
 milestones count **completed tasks**, so they arrive in that order as you work. Recipes
@@ -184,8 +203,8 @@ For **Recipes In Use**, the count you are watching is in **Analytics › Recipes
 **Blueprint Invocations** — the total number of times a recipe has been applied to a task.
 
 Clicking a star tells you what it unlocked. The Retrospective Loop and Reward Model stars
-take you to **Settings › Budget**, where you can turn either feature off to manage token
-usage. The Retrospective Loop's switch there needs **Edit** on **Sidebar: HITL Button &
+take you to **Settings › Budget**, where you can turn either feature on or off to manage
+token usage. The Retrospective Loop's switch there needs **Edit** on **Sidebar: HITL Button &
 Modal** in **Settings › Access**. The Recipes In Use star takes you to **Labs › Recipes** instead, because it does
 not switch anything on — it marks the point where there is finally something to look at.
 
@@ -215,9 +234,11 @@ A few habits help:
 - **Know what runs in the background.** C5 improves itself in the gaps between real work —
   autopsies of delegated work, skill crystallisation, sparring matches, alert triage — and
   that work uses tokens too, on the models in the **System Priority** column of **Settings ›
-  Integrations › Coordinator Priority**. It waits while chats, tasks or schedules hold the
-  models, and the prompt optimizer waits as well. At a global cost cap set to block,
-  background jobs stay queued, and expire after 7 days.
+  Integrations › Coordinator Priority** (by default not on Hermes Agent or PicoClaw; see
+  [Agent gateways](/c5/configuration/agent-gateways#hermes-agent-and-picoclaw-are-used-for-chat-only)).
+  It waits while chats, tasks or schedules hold the models, and the prompt optimizer waits
+  as well. At a global cost cap set to block, background jobs stay queued, and expire after
+  7 days.
 
 ## Where to go next
 
