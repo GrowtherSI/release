@@ -87,8 +87,8 @@ folders, and read nothing that holds your secrets.
   newest version.
 - Reading and listing files elsewhere, apart from the secrets and sign-ins listed below.
 - While **Network Containment** and **offline** are both off: services on this machine's own
-  `localhost` (a test server, a local database such as Postgres or Redis) and local sockets
-  (ssh-agent, gpg-agent). On Linux, only services the command starts itself are reachable on
+  `localhost` (a test server, a local database such as Postgres or Redis) and local sockets,
+  such as a database's. Your GnuPG and SSH agents are never among them (below). On Linux, only services the command starts itself are reachable on
   `localhost`; services already running on the machine are not.
 
 **What is blocked:**
@@ -111,6 +111,15 @@ folders, and read nothing that holds your secrets.
   setting up or editing hooks from an agent's command do not work there; you can still do
   them yourself. On Linux, a command is refused when the folder holds too many projects to
   check them all.
+- Using your gpg-agent or ssh-agent, in every network setting, confinement off included. A
+  command could already not read your key files, but it could still ask the running agent to
+  sign or decrypt with them. Now the agents' sockets are blocked on macOS and Linux: the
+  default GnuPG folder, a moved `GNUPGHOME`, GnuPG's folder under the Linux runtime folder
+  (an agent started after the command included), the agent `SSH_AUTH_SOCK` names, and common
+  agents such as GNOME Keyring and 1Password. So is any socket inside a credential folder,
+  such as an ssh connection-sharing socket in `~/.ssh`. `SSH_AUTH_SOCK` is no longer passed to
+  commands. Git over HTTPS is unaffected. The same holds for extensions (MCP servers) running
+  in the sandbox.
 - Reading C5's own settings and secrets — its configuration file with your provider keys, the
   device key, its databases — from any folder. On Linux, a command started inside C5's
   settings or secrets folder is refused.
@@ -132,16 +141,27 @@ folders, and read nothing that holds your secrets.
   `XDG_DATA_HOME`, `COMPOSER_HOME`, `GH_CONFIG_DIR` or `POETRY_CONFIG_DIR` set when C5
   starts, the token files at the moved location are hidden too — Cargo's, GitHub CLI's and
   Google Cloud's folders, Composer's `auth.json`, hub's settings, Poetry's `auth.toml`,
-  RubyGems' key and the Linux keyrings. So are the files these variables move: AWS
-  (`AWS_SHARED_CREDENTIALS_FILE`, `AWS_CONFIG_FILE`), Kubernetes (every file in
-  `KUBECONFIG`), Docker (`config.json` in `DOCKER_CONFIG`), GnuPG (the whole `GNUPGHOME`
-  folder), Google Cloud (the whole `CLOUDSDK_CONFIG` folder), `.netrc` (`NETRC`), PostgreSQL
-  (`PGPASSFILE`), npm (`NPM_CONFIG_USERCONFIG`) and a Vault token file named by
-  `VAULT_TOKEN=ref:file:…`. A moved folder that is your home folder, above it, or holds the
-  command's working folder is not hidden whole, so the task can still read its own files;
-  the keys and tokens inside it still are (GnuPG's private keys, GitHub CLI's `hosts.yml`,
-  Google Cloud's credential files, the Linux keyrings), even for a command run from inside
-  that folder. A token kept somewhere no variable names is not hidden.
+  RubyGems' key and the Linux keyrings. So are the files and folders these variables move:
+  AWS (`AWS_SHARED_CREDENTIALS_FILE`, `AWS_CONFIG_FILE`, and the token files in
+  `AWS_WEB_IDENTITY_TOKEN_FILE` and `AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE`), Azure (the
+  whole `AZURE_CONFIG_DIR` folder, and the files in `AZURE_FEDERATED_TOKEN_FILE` and
+  `AZURE_CLIENT_CERTIFICATE_PATH`: a workload-identity token, a service principal's
+  certificate and key), Google Cloud (the whole `CLOUDSDK_CONFIG` folder, and the files in
+  `GOOGLE_APPLICATION_CREDENTIALS`, `CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE` and
+  `CLOUDSDK_AUTH_ACCESS_TOKEN_FILE`), Kubernetes (every file in `KUBECONFIG`), Docker
+  (`config.json` in `DOCKER_CONFIG`), GnuPG (the whole `GNUPGHOME` folder), `.netrc`
+  (`NETRC`), PostgreSQL (`PGPASSFILE`), npm (`NPM_CONFIG_USERCONFIG`, in any mix of upper and
+  lower case, as npm accepts) and a Vault token file named by `VAULT_TOKEN=ref:file:…`. A
+  value written with a leading `~/` (for example `NPM_CONFIG_USERCONFIG="~/ci/npmrc"` in
+  quotes) is read as your home folder, as npm, the AWS CLI and gpg read it; any other
+  relative value is ignored. A moved folder that is your home folder, above it (the root
+  folder `/` included), or holds the command's working folder is not hidden whole, so the
+  task can still read its own files; the keys and tokens inside it still are (GnuPG's
+  private keys, GitHub CLI's `hosts.yml`, Google Cloud's credential files, the Azure CLI's
+  token cache and service-principal files, and every `.keyring` and `.keystore` file in the
+  Linux keyrings folder, whatever its name), even for a command run from inside that folder.
+  On Linux, such a keyring file is hidden if it exists when the command starts. A token kept
+  somewhere no variable names is not hidden.
 - Reading the agent gateways' sign-ins — OpenClaw's paired-device key and token and its stored
   provider keys, Hermes Agent's and Codex's sign-ins, Claude Code's and Gemini CLI's stored
   credentials — and the files that hold the gateways' and the egress gateway's own keys and
@@ -214,9 +234,9 @@ switch in Settings (see [The settings](#the-settings)).
 runs can reach any host on any port directly, unaudited, outside your allowlist, the offline
 setting and the data-loss checks. Only the command text itself is still checked. The rest of
 the sandbox stays: commands still write only in their own folders, still cannot read your
-secrets, and still cannot reach container engines or the agent gateways (OpenClaw, Hermes
-Agent with its gateways and dashboard, PicoClaw), which run commands outside the sandbox for
-whoever reaches them.
+secrets, and still cannot reach your gpg-agent or ssh-agent, container engines or the agent
+gateways (OpenClaw, Hermes Agent with its gateways and dashboard, PicoClaw), which run
+commands outside the sandbox for whoever reaches them.
 
 Two Linux cases are refused outright with confinement off, since the sandbox there cannot
 close single ports or that kind of bus: a command, or an extension in the **Sandboxed**

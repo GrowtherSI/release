@@ -93,6 +93,10 @@ block on the board asks for no sign-off here. Dragging a sub-task into that bloc
 any sign-off it was waiting on, and approving or rejecting one is refused while it is
 there. Drag it out of the block first; that is also how you approve the sub-task itself.
 
+Moving a task whose work passed review and is waiting for your sign-off to **Blocked**, or
+archiving it, finishes its run and withdraws the sign-off question: it leaves this list and
+the badge count, since nothing is left to approve.
+
 If a task has [post-completion recipes](/c5/using-c5/productivity#running-recipes-after-a-task-finishes)
 lined up on it, those recipes start automatically once the task reaches **Done**, with the
 deliverables you just signed off.

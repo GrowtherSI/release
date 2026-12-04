@@ -98,6 +98,14 @@ The success rates and outcomes in Analytics, and the result shown for each run i
   overage, a tool permission — keeps waiting for your answer, even if C5 was finishing it at
   that moment. It is not closed, its card does not move on, and nothing is learned from it
   until you answer.
+- **A run that had already failed stays failed.** Moving its card to **Blocked**, archiving
+  it, deleting it, pausing its task with [`/c5 pause`](/c5/using-c5/chat#commands), or C5's
+  own background tidying of archived and deleted tasks never relabels a failed run as
+  cancelled, so it still counts as a failure wherever failed runs are counted. A run that is
+  still working is cancelled by the move, as before.
+- **A task that stopped too early and is sent back to the queue** starts again on a fresh
+  run. Its previous run, which had failed, stays failed, and is not restarted beside the new
+  one: the same task is never worked twice at once.
 
 Before this, a run whose work the Team Lead rejected was counted as a success when it was
 closed from the board. Runs closed before the change keep the outcome recorded for them then.

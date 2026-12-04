@@ -170,7 +170,9 @@ the whole workspace for an administrator.
 
 > **Pause is a stop, not a hold**
 > `/c5 pause` cancels the task's run rather than freezing it. The task goes back to To Do
-> and starts from the beginning when you pick it up again.
+> and starts from the beginning when you pick it up again. If the run had already finished
+> (failed, completed or cancelled), the task still goes back to To Do, the run keeps the
+> outcome it ended with, and the reply does not say it was cancelled.
 
 With `/c5 task` and `/c5 orch` you can add:
 

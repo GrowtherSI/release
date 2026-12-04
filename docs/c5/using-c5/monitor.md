@@ -48,6 +48,8 @@ Open **Queueing**. It shows the jobs waiting and how fast they are moving, in th
   job is suspended when its step stopped to wait for someone to answer a Tool Authorization;
   approving it queues a fresh job, so this one does not run again. A job is cancelled when
   the run or step behind it ended without it, for example a cancelled run; it will not run.
+  The outcome of the run itself, and why a failed run stays failed when its card is moved,
+  is in [How a run's outcome is counted](/c5/using-c5/analytics#how-a-runs-outcome-is-counted).
 - **LLM Leases** — the model slots C5 hands out to the work that runs: **Active** while
   held, **Completed** once used, **Failed** when one expired unused.
 - **System Jobs** — C5's background requests to a model, such as improving a task's
