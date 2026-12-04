@@ -97,6 +97,12 @@ Moving a task whose work passed review and is waiting for your sign-off to **Blo
 archiving it, finishes its run and withdraws the sign-off question: it leaves this list and
 the badge count, since nothing is left to approve.
 
+The same happens to work stopped part-way. When moving a card to **Blocked**, archiving it,
+deleting it or pausing it with [`/c5 pause`](/c5/using-c5/chat#commands) stops work that was
+still in progress, any sign-off question that work was waiting on is withdrawn: it leaves
+this list and the badge count instead of waiting on work that has stopped. A question on
+work that had already failed stays, and answering it starts the work again.
+
 If a task has [post-completion recipes](/c5/using-c5/productivity#running-recipes-after-a-task-finishes)
 lined up on it, those recipes start automatically once the task reaches **Done**, with the
 deliverables you just signed off.

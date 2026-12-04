@@ -519,6 +519,17 @@ A run you cancel keeps that outcome even if C5 was finishing it at the same mome
 run waiting for your answer keeps waiting. See
 [How a run's outcome is counted](/c5/using-c5/analytics#how-a-runs-outcome-is-counted).
 
+**A card you stop stays stopped.** Moving a card to **Blocked**, archiving it, deleting it,
+or pausing it with [`/c5 pause`](/c5/using-c5/chat#commands) stops its work for good, also
+when its run had already failed: C5's automatic recovery does not restart that run or move
+the card back to **In progress**. An automated-review card you moved to **Blocked** is not
+sent back to **To do** either, so it is not started again on new work, and its open
+question is not answered for you. To start the work again, move the card back to **To do**
+or **In progress**, restore it from the archive, press **Retry**, or answer one of its
+sign-off questions. From then on, automatic recovery looks after it again. Stopping work
+part-way also withdraws any sign-off question it was waiting on (see
+[Human review](/c5/using-c5/hitl#tasks)).
+
 ## When an agent asks for approval
 
 Some actions need a person's say-so when no approval already covers them, such as running a

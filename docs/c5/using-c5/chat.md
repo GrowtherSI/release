@@ -172,7 +172,11 @@ the whole workspace for an administrator.
 > `/c5 pause` cancels the task's run rather than freezing it. The task goes back to To Do
 > and starts from the beginning when you pick it up again. If the run had already finished
 > (failed, completed or cancelled), the task still goes back to To Do, the run keeps the
-> outcome it ended with, and the reply does not say it was cancelled.
+> outcome it ended with, and the reply does not say it was cancelled. Either way the pause
+> holds: C5's automatic recovery does not restart the run, even one that had failed, until
+> you start the task again yourself (see
+> [Changing what happens next](/c5/using-c5/productivity#changing-what-happens-next)). Any
+> sign-off question the stopped work was waiting on is withdrawn.
 
 With `/c5 task` and `/c5 orch` you can add:
 

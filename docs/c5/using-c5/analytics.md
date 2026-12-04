@@ -103,6 +103,11 @@ The success rates and outcomes in Analytics, and the result shown for each run i
   own background tidying of archived and deleted tasks never relabels a failed run as
   cancelled, so it still counts as a failure wherever failed runs are counted. A run that is
   still working is cancelled by the move, as before.
+- **Background clean-ups keep the outcome too.** C5 stops leftover runs on its own — for a
+  task already marked done, for a run whose task is gone, for a task whose work is being
+  stopped as it starts a step, and for a duplicate run made when a task is created. A run
+  that failed or finished at that same moment is not relabelled as cancelled: it keeps the
+  outcome it ended with, so it still counts wherever failed and completed runs are counted.
 - **A task that stopped too early and is sent back to the queue** starts again on a fresh
   run. Its previous run, which had failed, stays failed, and is not restarted beside the new
   one: the same task is never worked twice at once.
