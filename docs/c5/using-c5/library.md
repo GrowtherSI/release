@@ -193,7 +193,9 @@ Inside a workspace, each item has an owner, and out of the box:
   it.
 - **The notes and history that go with an item follow it.** A project's **Activity**, and
   a file's **Activity Log** with the notes people have added to it, are seen only by the
-  people who can see the item itself.
+  people who can see the item itself. Entries of a kind C5 does not recognise, left over
+  from older versions, are shown to nobody, and entries about an agent or about C5 itself
+  are shown to administrators only.
 
 Only an administrator can widen this, so that every member of a workspace sees all of the
 workspace's Library. There is no switch for it in **Settings**.
@@ -204,14 +206,16 @@ workspace's Library. There is no switch for it in **Settings**.
 - **What an agent makes while working on a task** belongs to the task's owner, even though
   an agent did the work. A schedule's runs, and its project, belong to whoever owns the
   schedule.
-- **What an agent makes in your chat** is yours.
+- **What an agent makes in your chat** is yours, projects and deliverables included.
 - **Work an older version of C5 left without an owner** is given one where C5 can tell
   whose it is: the notes, documents, deliverables, files and project a task produced go to
   whoever owns that task now, so they appear in that person's Library. When the first
   administrator is created and takes over tasks that had no owner, what those tasks
   produced goes with them.
 - **Anything C5 cannot give an owner** — for example something an outside agent filed
-  without working on a task — stays unowned, and so is an administrator's.
+  without working on a task — stays unowned, and so is an administrator's. It does not
+  become someone's later just because it is linked to their task or project, whether C5
+  restarts, an administrator is added or someone signs in through your company account.
 
 ### Who can change an item
 
@@ -223,6 +227,12 @@ links, lock and list of files are shown but cannot be changed. A missing or brok
 **Regenerate** button still works for the task's owner or an administrator (see
 [Files listed with an item](#files-listed-with-an-item)); **Regenerate all missing files**
 is not offered.
+
+**Links go only to work you may change.** A note, document or deliverable can be linked
+only to a task, project or note you may change: your own, or any for an administrator. A
+colleague's task or project is refused as if it did not exist, from the Library or when you
+ask in chat (there the item is made without the link). Saving an item again keeps a link it
+already has.
 
 ### Every workspace at once
 
@@ -236,8 +246,11 @@ While it is on, the header shows **All workspaces · read-only**, and the whole 
 read-only: nothing can be added, edited, archived or deleted. An item's pane offers no
 changes to its title, description, tags, task and project links, lock or list of files,
 and a file's **Activity Log** takes no new notes. A missing or broken file in your own
-workspace can still be regenerated with its **Regenerate** button. Turn **All workspaces** off to make changes in
-your own workspace.
+workspace can still be regenerated with its **Regenerate** button. A task opened from the
+Library while it is on — a project's linked task, or an attachment's task — opens read-only
+too, labelled **Read-only**: it cannot be edited, deleted, archived, locked, tagged or given
+notes, and its approvals, reviews and retries are not offered there. Turn **All workspaces**
+off to make changes in your own workspace.
 
 ## Items made from outside content
 

@@ -27,6 +27,11 @@ Security numbers and internationally formatted phone numbers. C5 looks for these
 while **Scan PII** is on in the card described below. Credentials are looked for whenever C5
 checks at all.
 
+A web address that names a high-resolution picture, such as `photo@2x.jpg` or
+`logo@3x.png`, is not an email address, so unattended work can read and fetch it, and chat
+does not mask it into a broken link. A real email address is still caught, even with a file
+ending added after it: `jane.doe@example.com.jpg` is still `jane.doe@example.com`.
+
 Card numbers, SSNs and IBANs are **checked, not guessed at**. C5 runs the real
 validation rules — the checksum on a card, the mod-97 check on an IBAN, the
 number ranges the SSA has never issued — so an order number or a record ID does
@@ -78,7 +83,10 @@ or describe it in words, such as _the council's press office_ instead of its ema
 It is also told that nothing else needs to change and that the setting cannot be changed from
 there, so it does not spend its turns asking. A news schedule whose article quotes an email
 address, for example, can write the article without the address, and the run carries on.
-The refused call is listed in **Tool Activity**, denied by DLP.
+The refused call is listed in **Tool Activity**, denied by DLP. Whenever C5 blocks a call
+for a secret or personal information, in **Block** mode too, the agent is told the same: try
+again without the value, and the policy cannot be changed from there. It is never told to
+ask for the policy to be lowered.
 
 ### After work reads untrusted content
 

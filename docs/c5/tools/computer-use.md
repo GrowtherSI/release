@@ -43,7 +43,9 @@ Computer use is **off** until an administrator turns it on. Even then, tasks, th
    out with the reason under its heading (see
    [Settings only an administrator can change](/c5/security/permissions#settings-only-an-administrator-can-change)).
    The panel under the switch shows how System Control stands; its safeguards are set on the
-   **Guardrails** tab, under **Computer Use (System Control)**.
+   **Guardrails** tab, under **Computer Use (System Control)**. The switch, and the System
+   Control options on tasks, schedules and the chat's task card, always show it the way C5
+   enforces it, even for a setting saved long ago in an unusual form.
 3. In **Settings › Extensions**, under **Master Tool Authorizations**, leave the **System
    Control** tools at **Off**, so an action asks you unless you gave that agent an **Always
    Allow** for it, or set them to **Prompt** so they ask every time, even where you once
@@ -78,7 +80,9 @@ a task's own option says.
   kinds of request an administrator has chosen: **Chat context-aware default** turned on,
   and the kind ticked under **Chat** in **Settings › Tools**. Out of the box that is off, with
   none ticked. Writing "no computer use" in your request keeps it off. A task an agent creates
-  for you from a chat gets System Control by the same rule.
+  for you from a chat gets System Control by the same rule — except one held for your
+  approval after the chat read outside content: a task you apply from such a card never gets
+  System Control from the chat default, so switch it on on the task if you want it.
 - **A schedule** has a **System Control** box in **Add Schedule** and **Edit Schedule**. It
   is off for every new schedule, and greyed out while System Control is off (see
   [Schedules](/c5/using-c5/schedules#system-control)).
@@ -104,8 +108,12 @@ change them, the **Chat** choices, or the master switch.
   list starts empty, so every address is refused until an administrator adds its host. When
   one is refused, administrators get a notification with an **Allow _host_ for System
   Control** button. If one run has several refused hosts in a short time, a single warning
-  comes instead, without the button: check the run before allowing anything. C5 sees only addresses written into the action itself, not where a click
-  or typed text takes a program, so treat this as a backstop, not a fence. See
+  comes instead, without the button: check the run before allowing anything. An address
+  counts however it is written: with or without `http://` or `https://` (`example.com/page`
+  typed into a browser's address bar), with another prefix, or as an IP address. Text that
+  looks like an address, such as a file name (`report.pdf`), is checked as one too: add the
+  host, or type it another way. C5 sees only addresses written into the action itself, not
+  where a click takes a program, so treat this as a backstop, not a fence. See
   [Guardrails](/c5/security/guardrails#3-system-control-guardrails).
 - **When nobody can answer.** In a task run, an action that needs your approval waits for
   it. A **Send Request** schedule cannot wait, so an action is refused unless it is already

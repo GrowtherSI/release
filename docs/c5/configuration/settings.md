@@ -189,7 +189,8 @@ administrator-only cards named below are hidden. Two things on it are worth sett
 - **Authorize-Use Timeout**, in the **Tool Use** panel: how long, in seconds, a request for
   your approval waits (120 by default). When it passes, the task's run pauses and the task
   waits in **To do** until someone answers; an answer given later still counts, even after
-  C5 restarts. A request in chat that nobody answers is refused. Scheduled requests, and
+  C5 restarts. A request in chat that nobody answers is not run, and the agent is told it
+  timed out rather than that you refused it. Scheduled requests, and
   Hermes Agent and PicoClaw using C5's tools, never wait: an action that needs approval is
   refused at once, with a notification saying what to grant.
 - **Who owns tasks that arrive from outside.** Every task belongs to a person, and
@@ -201,6 +202,11 @@ administrator-only cards named below are hidden. Two things on it are worth sett
   **Egress gateway** card. It reads **Nobody (refuse task requests)** until someone is
   chosen. The owner saves as soon as you choose it, and a participant's link as soon as you
   press **Link** (or **Remove**), without **Save**.
+
+Every switch on the tab — the root terminal, the workspace boundary, diff-only edits, the
+System Control defaults, tool escalation — shows what C5 actually enforces, including a
+setting saved long ago in another form (such as "TRUE" or "yes"), and saving another tool
+setting never writes a different value back.
 
 The commands agents run are kept inside the operating system's sandbox, so they can write
 only in their task's folders and a temporary folder of their own. That has no switch in
@@ -244,6 +250,25 @@ files earlier work left in the working folder and in tasks' code folders) counts
 read untrusted content. An administrator can
 mark a task or a run trusted, with a reason, from **Read untrusted content** on it; a chat
 starts clean with **Start a fresh conversation**. See [Permissions](/c5/security/permissions).
+
+Below the choices, administrators also see three parts that other people do not:
+
+- **How C5 decides** — a table of what happens to each kind of action once work has read
+  untrusted content, in **On** and in **Strict**, with a person present or with nobody
+  watching (for example _A person is asked_).
+- **What On would have done** — while the mode is **Observe only**, the last 30 days of
+  actions **On** would have asked about, refused or checked, by task, tool and rule, with a
+  **Switch to On** button.
+- **Recent escalations** — the latest actions the protection refused, held for a person, or
+  held in a chat for a click, each with a link to its task and the rule in plain words; an
+  action that needed a person in scheduled work, where nobody could answer, is one
+  **Refused** entry. The addresses, search words and other details of a call are never
+  shown. When the record is too long to search in full, it says older escalations may be
+  missing rather than that there are none.
+
+**Master Tool Authorizations**, on the same tab, sums this up in one line: after work reads
+untrusted content, **On** and **Always** no longer cover changes outside the task, extension
+writes or task changes, and shell commands run only offline after a Guardian check.
 
 ### Guardrails
 
