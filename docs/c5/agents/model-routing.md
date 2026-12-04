@@ -120,6 +120,13 @@ why, and the administrators' notification explains it. Some work needs a cloud o
 Only an administrator can let Hermes Agent and PicoClaw take other work again; see
 [Hermes Agent and PicoClaw are used for chat only](/c5/configuration/agent-gateways#hermes-agent-and-picoclaw-are-used-for-chat-only).
 
+**Tasks and schedules with data attachments stay on C5-tool-capable coordinators.** When a
+task or scheduled run carries non-image data attachments (PDFs, CSVs, Excel spreadsheets,
+documents, logs, databases, or archives), C5 prefers coordinators that execute C5's native
+attachment tools (`read_attachment`, `read_file`, `query_csv`) — both on initial selection
+and during failover retries — passing over `hermes-agent` and `picoclaw` whenever another
+enabled coordinator can run those tools.
+
 The order matters for one more thing: how many task steps may run at once. **Cloud
 Concurrent Agents** in **Settings › General** only adds running agents while a paid
 provider is first under **Task Priority**; see

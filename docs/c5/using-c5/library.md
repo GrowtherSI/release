@@ -134,6 +134,14 @@ the ones its agents made. Its header counts them, **Attachments (N)**.
   binary file, such as a video, a ZIP or a Word file, shows **No preview available** and
   _This is a binary file C5 cannot show as text. Download it to open it in the app it
   belongs to._, with a **Download** button. **Download** there saves the file.
+- **AI Analysis.** Every attachment — images as well as PDFs, Office documents,
+  spreadsheets, text, code, logs, databases, and archives — can carry an **AI Analysis**
+  summary stored alongside it. Open any attachment in the viewer modal to read its
+  **AI Analysis** (also searched by **Search attachments...**). Anyone with **Edit**
+  permission on Attachments can click the sparkle icon to generate or re-run the AI
+  analysis, or the broom icon to clear it. When uploading files through **Add
+  Attachments**, leaving the **Analyse** toggle on runs AI analysis on both images and
+  documents automatically.
 - **Download several.** Tick them and press **Download Selected (N)**: C5 saves them one
   after another, each under its own name. Your ticks stay while you search, so you can
   gather files from several searches. Ticking and downloading need only **View** on

@@ -76,15 +76,39 @@ to begin with. You can turn it off with **Intent Wizard** in **Settings › Budg
 The task window has the same wizard; see
 [The Intent Wizard in the task window](/c5/using-c5/productivity#the-intent-wizard-in-the-task-window).
 
-### Images that are still being read
+### Attachments that are still being read
 
-When you attach an image, C5 writes a short description of it, so your agents know what it
-shows. Until every image on a card has its description, **Auto Create** and **User
-Defined** show moving dots and wait. Point at one and it says _Waiting for the image
-analysis to finish_. You do not have to wait to keep chatting: you can send more messages,
-and queue more tasks, meanwhile. If an image cannot be described, it is ringed in red and
-says so when you point at it, and the buttons stop waiting for it. A picture that came from
-the web is described only by a model with no tools of its own; see
+When you attach a file — whether a photo, a PDF, a spreadsheet, a Word or PowerPoint
+document, a text or log file, a code or config file, a database, or an archive — C5 writes
+a short **AI Analysis** briefing of it. For raster images, a vision model describes what
+the picture shows; for documents, spreadsheets, logs, code, databases, SVG graphics, and
+archives, a separate tool-free quarantined analyst extracts the structure and content and
+writes a concise summary (treating file contents strictly as data, never as instructions).
+
+While files are being analyzed in the composer, on a **Create Task** card, in the task
+window, or in the **Schedules** modal:
+
+- **Queued files** appear shaded and dimmed (**Pending Analysis...** on hover).
+- **The file currently running** shows moving dots (**Analyzing attachment with AI...** on
+  hover).
+- **Finished files** appear clear and unshaded — point at any tile to read its **AI
+  Analysis**.
+- **A file that could not be analyzed** is ringed in red and says so when you point at it,
+  offering **Retry** on **Create Task** cards and in the task window.
+
+Until every attached file on a **Create Task** card has its description, **Auto Create**
+and **User Defined** show moving dots and wait. Point at one and it says _Waiting for the
+image analysis to finish_ (for images) or _Waiting for the attachment analysis to finish_
+(when documents or data files are included). You do not have to wait to keep chatting: you
+can send more messages, and queue more tasks, meanwhile.
+
+As each description lands, C5 folds it into the `# Attachments` section
+(`<attachment id="..." name="...">...</attachment>`) of the Intent Wizard, **Enhanced Task
+Context**, and final task description, so the Intent Wizard and Planner start with full
+awareness of every attached file. Downstream specialists still read the raw files directly
+with tools when doing exact quotes, clauses, or calculations.
+
+A picture that came from the web is described only by a model with no tools of its own; see
 [Sharing files](#sharing-files).
 
 ### If the wizard is interrupted
@@ -234,8 +258,16 @@ You can attach files to a message. Drag them onto the chat box or click the pape
 add a file that is already in your [Library](/c5/using-c5/library), point at the paperclip
 and click **Add existing**.
 
-C5 can read most common file types — documents, spreadsheets, PDFs, images, code, and
-plain text. Once a file is attached, you can ask questions about it or ask for changes.
+C5 can read and analyze a wide range of file types:
+
+- **Images:** PNG, JPEG, WEBP, GIF, SVG
+- **Documents & Data:** PDF, DOCX/DOC, XLSX/XLS, PPTX/PPT, HTML, CSV/TSV, TXT, Markdown, JSON, XML, RTF
+- **Logs & Code:** LOG, IPYNB (Jupyter notebooks), YAML/YML, TOML, INI, ENV
+- **Databases:** SQLite (`.sqlite`, `.sqlite3`, `.db`), Parquet, BSON, SQL
+- **Archives:** ZIP, JAR, WAR, TAR, GZ/TGZ, RAR
+
+Once a file is attached, you can ask questions about it, run exact calculations on tabular
+data, or ask for deliverables grounded in its contents.
 
 > **Note**
 > In versions before this update, the installed app could quietly skip PDF, Word, Excel,
@@ -246,8 +278,9 @@ Images go only to a model that can see them. If the model doing the work cannot 
 images, C5 switches to one that can on the same service when you have one set up;
 otherwise the image is held back rather than sent to a model that would ignore it.
 
-On a **Create Task** card, C5 describes each attached image before the task is created;
-see [Images that are still being read](#images-that-are-still-being-read).
+On a **Create Task** card, C5 generates an **AI Analysis** briefing for each attached
+image and document before the task is created; see
+[Attachments that are still being read](#attachments-that-are-still-being-read).
 
 A picture that came from the web — one an agent downloaded, or one made from web content —
 is described only by a model with no tools of its own: one of your
@@ -255,7 +288,7 @@ is described only by a model with no tools of its own: one of your
 PicoClaw agent, even when that is the agent you are chatting with. If none of your model
 providers can read pictures, the description is refused; on a **Create Task** card the
 picture is then ringed in red and says so when you point at it (see
-[Images that are still being read](#images-that-are-still-being-read)).
+[Attachments that are still being read](#attachments-that-are-still-being-read)).
 
 A file from the Library that came from the web, or was made from web content, also counts
 as outside content: once you send a message with one attached, the chat is treated as

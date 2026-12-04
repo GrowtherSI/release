@@ -90,6 +90,29 @@ Beyond asking you, C5 has guards that work on their own:
   write Markdown that C5 turns into the deliverable. So an agent that cannot make a file
   says so, rather than leaving a file that only looks like one.
 
+## Reading and querying your attachments
+
+When you attach files to a chat task, Kanban task, or schedule, C5 generates a concise **AI
+Analysis** briefing for the Intent Wizard and Planner — and also exposes the full attached
+files to specialists through dedicated read-only tools so they never have to guess from a
+summary or a truncated preview:
+
+- **`query_csv`** — inspects schema, filters, sorts, and computes exact aggregations
+  (`sum`, `avg`, `min`, `max`, `count`, `p50`/`p75`/`p90`/`p95`, `group_by`, and
+  `date_bucket`) across **every row** of attached CSV, TSV, and Excel (`.xlsx`/`.xls`,
+  including multi-sheet workbooks) files. Specialists use it instead of manually summing
+  rows in prose.
+- **`read_attachment` and `read_file`** — read, paginate, and search the full contents of
+  attached PDFs (by page range `start_page`/`end_page` or `search_query`), Word
+  (`.docx`), PowerPoint (`.pptx`), HTML, RTF, plain text/Markdown/JSON/XML, SVG, logs
+  (`.log`), notebooks (`.ipynb`), config files (`.yaml`, `.toml`, `.ini`), SQLite/Parquet/BSON
+  databases, and ZIP/JAR/WAR/TAR/GZ/RAR archives. Attached `.env` files are readable by
+  attachment ID through `read_attachment`, while `.env` files on your computer's disk stay
+  blocked by C5's secret-file guard.
+- **Review spot-checks.** Before a task passes review, C5's review and gate agents can
+  spot-check key totals, quotes, and citations directly against the source attachments
+  using these read-only tools.
+
 ## Writing files
 
 In a task run, the task's autonomy lets `write_file` and C5's other file-editing tools

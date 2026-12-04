@@ -155,6 +155,22 @@ A schedule made in v355 or earlier gets its project the next time you save it or
 The runs it already made are filed under the project then, apart from any that were
 deleted.
 
+## Attaching files to a schedule
+
+You can attach images, PDFs, spreadsheets, documents, logs, code, databases, or archives in
+**Add Schedule** or **Edit Schedule** (by dropping files, picking them, or choosing **Add
+existing** from your Library):
+
+- While C5 generates an **AI Analysis** briefing for each file, queued tiles appear shaded
+  and dimmed (**Pending Analysis...**) and the active tile shows moving dots (**Analyzing
+  attachment with AI...**). Once ready, hover any tile to read its summary.
+- Each time a **Create Task** or **Use Recipe** schedule fires, C5 links the schedule's
+  attachments directly onto the created task so specialists can inspect and query the full
+  files using C5's attachment tools (`read_attachment`, `read_file`, and `query_csv`).
+- Scheduled runs carrying non-image data attachments automatically route and fail over
+  across C5-tool-capable coordinators so agents keep access to those tools even if a
+  primary coordinator is unavailable.
+
 ## Running recipes after each task
 
 A **Create Task** or **Use Recipe** schedule can line up follow-up recipes, just like a task

@@ -115,9 +115,13 @@ Wizard** is on in **Settings › Budget** (it is to begin with).
    turn), and the description cannot be edited.
 4. Read the new description over, change it if you want, and click **Create Task**.
 
-While the description is being rewritten, or an attached image is still being described,
-**Create Task** shows moving dots and waits. Point at it for the reason: _Waiting for the
-intent enhancement to finish_, or _Waiting for the image analysis to finish_.
+While the description is being rewritten, or any attached image or document is still being
+analyzed, **Create Task** shows moving dots and waits. Point at it for the reason: _Waiting
+for the intent enhancement to finish_, _Waiting for the image analysis to finish_, or
+_Waiting for the attachment analysis to finish_. Attached files show a shaded tile while
+queued, moving dots while analyzing, and their **AI Analysis** tooltip once ready — and
+each summary is folded into the `# Attachments` section of the task description so the
+Intent Wizard and Planner can use it right away.
 
 **Abort**, beside **Enhancing Intent**, stops the rewrite for good. Your description goes
 back to what it was before you clicked **Next**, and C5 does not try that rewrite again: an
