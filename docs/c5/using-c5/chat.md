@@ -154,7 +154,7 @@ same list into the conversation.
 
 | Command                              | What it does                                                |
 | ------------------------------------ | ----------------------------------------------------------- |
-| `/c5 tasks`                          | List the active tasks in your workspace.                    |
+| `/c5 tasks`                          | List the active tasks you can see.                          |
 | `/c5 view [num]`                     | Show one task in detail, including what it has cost so far. |
 | `/c5 status`                         | Show how your agents and queue are doing.                   |
 | `/c5 subscribe [num]`                | Get that task's progress in the chat as it happens.         |
@@ -163,6 +163,10 @@ same list into the conversation.
 | `/c5 task [description]`             | Create a task yourself, with no agent planning it.          |
 | `/c5 orch [description]`             | Create a task and let the agents plan and run it.           |
 | `/c5 help`                           | List the commands.                                          |
+
+`/c5 tasks`, `/c5 view`, `/c5 subscribe` and `/c5 status` show you the tasks the board
+shows you: your own, unless an administrator has let teammates see each other's work, and
+the whole workspace for an administrator.
 
 > **Pause is a stop, not a hold**
 > `/c5 pause` cancels the task's run rather than freezing it. The task goes back to To Do
@@ -184,7 +188,10 @@ created:
 > /c5 -tools -think What changed in this file last week?
 
 Every task belongs to a person. One created from your chat — with a card, a command, or by
-the agent's reply to your message — is yours.
+the agent's reply to your message — is yours. It goes under a project only if the project is
+yours (an administrator: any project); naming a colleague's project, or one with no owner,
+creates the task without a project. A project or deliverable the agent makes for you in a
+chat is yours too, so you find it in your Library.
 
 C5 can also be set up to take `/c5` commands from people who message your OpenClaw agents
 from outside C5, for example on a chat channel connected to OpenClaw. They have no C5
@@ -285,12 +292,22 @@ You will see a clear message telling you exactly what the agent wants to do. An
 administrator at the computer running C5 answers it: allow it once, allow it every time,
 or say no. Anyone else sees _Only an administrator can answer tool requests._ in place of
 the buttons (on a phone or tablet paired through Remote Control, _You can answer tool
-requests only on the machine running C5._), and the request waits for an administrator; if nobody answers in time, the
-agent is told no. A few requests can only be allowed once and are asked every time, such
+requests only on the machine running C5._), and the request waits for an administrator. If
+nobody answers in time, the action is not run and the prompt closes saying so: the agent is
+told the request timed out, not that you refused it, and **Tool Activity** shows
+**Timed out · no answer**. If your answer does not go through, the prompt stays so you can
+try again, and an **Always** you chose is not remembered. A few requests can only be allowed once and are asked every time, such
 as an agent asking for a web page's own text rather than C5's summary of it.
 
 Administrators decide where that line sits. See
 [Permissions](/c5/security/permissions#setting-the-level).
+
+A chat does only what you could do yourself. When the agent creates a project, note,
+document or deliverable — on a card or with its own tools — or adds to its memory, it needs
+the same permission you would need on that page. If an administrator has not let you edit
+that part of C5, nothing is made and the chat says you lack permission for it; the reply's
+other actions still happen. The agent's memory files are shared by every workspace, so
+adding to them from chat works only for people in the Default workspace.
 
 ### After a chat reads outside content
 
@@ -307,10 +324,13 @@ In such a chat:
 - **What the reply would do in C5 waits for you.** When the agent's reply would create a
   task, note, document, project or deliverable, change a task's status, add to the agent's
   memory or send a notification, C5 does not do it. A card appears under the reply instead,
-  _Held for your approval_, saying what it would do and which sites the chat read (or what
-  kind of source, such as _an agent with its own web tools_). Under _Everything Apply will
+  _Held for your approval_, saying what it would do and which sites the chat actually read
+  (or what kind of source, such as _an agent with its own web tools_). Under _Everything Apply will
   do:_ it shows the action in full: the whole text added to the agent's memory, or a task's
-  description, tags, type and project. A status change whose reply names no status shows
+  description, tags, type and project — the type is coding when none is named, and the tags
+  include any C5 adds itself, such as automated-review when the text asks for automatic
+  review. A task applied from a card never has System Control switched on by your chat
+  default; switch it on on the task if you want it. A status change whose reply names no status shows
   the one **Apply** sets, `todo` (the board's To Do column). Taking you to another page of
   C5 still happens.
 - **Apply or Dismiss.** **Apply** does exactly what the card shows. Only the person whose

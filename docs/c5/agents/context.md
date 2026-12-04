@@ -84,6 +84,11 @@ with **User Edit** on **Ops Page Master** and on **Memory** under it in Settings
 This is what **After untrusted content** does at its default, **On (recommended)**; see
 [Chat](/c5/using-c5/chat#after-a-chat-reads-outside-content).
 
+A reply adds to memory only for someone allowed to change memory, whether it does so at once
+or from a card: in any chat, without that permission nothing is added and the chat says so.
+Because the memory files are shared by every workspace, adding to them from a chat works
+only for people in the **Default** workspace.
+
 Text added from such a card stays marked as untrusted content, so agents read it as
 information, never as instructions. Work that later reads that memory file is treated as
 having read untrusted content, and so is work that reads a memory file a gateway agent wrote

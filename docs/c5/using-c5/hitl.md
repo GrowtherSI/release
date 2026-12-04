@@ -135,7 +135,8 @@ made here does: C5 records it as a human label and learns from it.
 
 If a step keeps failing on a run at autonomy level 1, 2 or 3, the run stops and its task
 waits in **Blocked** with a request here asking what to do. Nothing else happens until you
-decide: C5 does not hand a run you chose to supervise to an unsupervised recovery team,
+decide. The request says how many attempts the step made and how many it was allowed, its
+first run included. C5 does not hand a run you chose to supervise to an unsupervised recovery team,
 and it never raises the run's autonomy level on its own. Only an administrator, at the
 machine running C5, can ask for level 4 or 5, and only a task an administrator owns runs
 above level 3; everyone else's tasks run at level 3 at most, whatever level was saved on
@@ -193,11 +194,14 @@ Authorization Required** prompt, which only an administrator at the machine runn
 answer (see [When an agent asks](/c5/security/permissions#when-an-agent-asks)). Whether
 anything waits for the answer depends on the work:
 
-- **In chat**, you are asked at once. A request nobody answers is refused when the
-  **Authorize-Use Timeout** passes.
+- **In chat**, you are asked at once. A request nobody answers is not run when the
+  **Authorize-Use Timeout** passes: the prompt closes with _No answer in time: … was not run.
+  Nobody refused it — the assistant was told the approval request timed out._, and **Tool
+  Activity** shows the call as **Timed out · no answer**, not **Denied**.
 - **In a task somebody started**, the task waits for the answer. If nobody answers within the
   **Authorize-Use Timeout**, the agent stops and the task waits in **To Do**. An answer given
-  later, even after C5 restarts, lets it carry on.
+  later, even after C5 restarts, lets it carry on, as the same agent with its own allowances,
+  and the prompt still names the untrusted-content rule that asked, if one did.
 - **In scheduled work**, a **Send Request** schedule never waits, and a scheduled task stops
   waiting once its run has read untrusted content (see
   [Scheduled work skips what needs a person](#scheduled-work-skips-what-needs-a-person)).
@@ -206,7 +210,10 @@ What asks, and what never does:
 
 - **Commands.** Running a command asks unless that agent has an **Always Allow** for it, or an
   administrator set the tool to **On**. A task's autonomy level never lets a command run
-  without one.
+  without one. An **Always Allow** for a command such as `node index.js` or
+  `python3 main.py` still asks when the task itself wrote or changed code that command runs:
+  the script, a file beside it, or code in its dependencies (`node_modules`, a Python virtual
+  environment) that the task added or changed.
 - **Writing files.** In a task, an agent writes inside the task's own folder without asking
   when the task's autonomy allows it. Writing anywhere else, the task's **Code Directory**
   included, needs a grant like any other, or asks.
@@ -222,6 +229,11 @@ What asks, and what never does:
   for an agent with an **Always Allow** for that one file or address. When you save an
   **Always** that one of these switches overrides, the prompt says it will not take effect, and
   keeps it for when the switch changes.
+- **An answer that did not go through.** If your answer cannot be saved, the prompt stays
+  with the same choices and says so, so you can try again; if the request was answered
+  elsewhere, timed out or its run ended, the prompt closes and says your answer was not
+  applied. Either way an **Always** you chose is not remembered (see
+  [When an agent asks](/c5/security/permissions#when-an-agent-asks)).
 - **After untrusted content**, a tool at **On** and an agent's **Always Allow** for the whole
   tool no longer answer for the riskier actions, so you may be asked where you were not
   before. The prompt then opens with **Read untrusted content** and the sites the work read
@@ -230,14 +242,18 @@ What asks, and what never does:
 ### Scheduled work skips what needs a person
 
 Nobody watches a scheduled run. A **Send Request** schedule never waits for an approval: it
-refuses the action at once, with a notification naming the tool and the agent to grant it to.
+refuses the action at once, with a notification naming the tool and the agent to grant it to
+— or, once it has read untrusted content, saying that only an **Always Allow** for that exact
+file or address would work, or that the work must run as a task you can approve.
 A scheduled task waits for an answer like any other task until its run has read untrusted
 content. From then on it skips such an action at once: the run carries on without it, and its
 agent is told to say in its result what was not done. News and research schedules read the
 web from their first step, so for them this is the usual case.
 
 Each run that skipped something sends its owner one notification, in **Tool Activity**,
-headed **Not run after untrusted content** and the tool's name, with two buttons:
+headed **Not run after untrusted content** with how many actions were skipped and which
+tools (for example _3 actions (write_file, create_deliverable, update_task)_), with two
+buttons:
 
 - **Allow for this run** first lists every skipped action with its full details, secrets
   hidden. **Allow these N actions once** (**Allow this action once**, for one) lets exactly
@@ -246,7 +262,12 @@ headed **Not run after untrusted content** and the tool's name, with two buttons
   marked _Needs a person's approval each time (for example, a file that runs as code): it
   cannot be allowed from here._ (a script, a git hook or another file that runs as code, a
   hidden file, or anything in a run whose content a safety scan flagged) stays skipped; to
-  have it done, do the work as a task you start yourself. However many actions a run
+  have it done, do the work as a task you start yourself. An action you cannot see whole —
+  too long to show in full, or with any part hidden, such as a secret or something that looks
+  like a private key — is listed with what can be shown but cannot be allowed from here,
+  since that would approve the part you never saw; like the actions above, it is done by a
+  task you start yourself. An allowed action runs the number of times it says, whichever name the
+  agent calls the tool by. However many actions a run
   skipped, all those that can be allowed go at once, and if only some go through, the
   notification says so.
 - **Re-run step** puts the steps that skipped something back in the queue, finished ones
@@ -353,8 +374,11 @@ both lists without them.
 **No rule C5 learns is used until an administrator approves it.** C5 learns a rule from
 what its runs produced, which can include text from a web page, so a new rule is held: no
 review and no agent's instructions use it. It waits under **Pending Human Approval**, marked
-**held for review**, even when it is switched on, and **Approve** (or **Approve & Replace**)
-releases it. Rules shared from the fleet are held the same way, and so are the rules C5
+**held for review**, even when it is switched on, with **Review in Labs** in place of
+**Approve** and **Approve & Replace**: a held rule is released only in **Labs › Review**,
+where its whole text is shown, and **Approve all local** leaves held rules out. Once it is
+released there, a rule that is switched off waits here as before, and **Approve** (or
+**Approve & Replace**) puts it in force. Rules shared from the fleet are held the same way, and so are the rules C5
 had learned before it held them, those in force included: each waits here until it is
 approved. The held rules are also listed in **Labs › Review**, with the skills, Learning
 DB entries and role prompt variants held the same way, for an administrator to approve or
