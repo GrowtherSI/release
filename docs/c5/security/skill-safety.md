@@ -93,12 +93,18 @@ contents are never used before they have been scanned.
 Editing a skill that is off leaves it off, and switching it on later scans the new text
 first. If a skill is changed at the very
 moment someone switches it on or approves it, the switch-on is refused and the skill stays
-off; switching it on again scans the new text first.
+off; switching it on again scans the new text first. A skill edited while the scan of its
+earlier text is still running is scanned again in its new form. A skill you switch off while
+C5 is rewriting it — the nightly skill improvement, or an agent updating a skill it uses —
+stays off: the rewritten text is still scanned, but passing does not switch it back on.
 
 For the skills included with C5, C5 also keeps a fingerprint of their files, and each time
 it starts it checks whether one has been altered on disk since it was installed. Such a
-skill shows an **Integrity Warning**, and agents do not use it until someone has reviewed
-it and chosen **Re-Approve Integrity**.
+skill shows an **Integrity Warning**, and agents do not use it until an administrator has
+reviewed it and chosen **Re-Approve Integrity**; anyone else is told that only an
+administrator can. Re-approving does not put the skill straight back into use: its whole
+folder, scripts included, is scanned first, and it comes back on only if the scan passes.
+Editing the skill's tags does not clear the warning.
 
 ## Skills learned from untrusted content
 
@@ -193,11 +199,13 @@ matter can require your approval, whatever a skill says.
 - Be wary of any skill that wants to fetch instructions or install software while running.
 - Keep skills you are not using switched off. An agent only reads the ones that are on.
 - If a new skill switches itself on and you do not want it used, switch it off: it stays
-  off until someone switches it on again. Archiving it before its scan finishes keeps it
+  off until someone switches it on again, even if C5 rewrites it at the same moment. Archiving it before its scan finishes keeps it
   off as well, and restoring it later does not switch it on.
 - If a skill was switched off automatically, or a new one was kept off with findings, that
   is the scanner telling you something. Read the findings before it is switched back on.
-  Only an administrator can do that.
+  Only an administrator can do that; for anyone else its switch is greyed out and says so.
+- If a skill shows an **Integrity Warning**, its files were changed on disk outside C5.
+  Only an administrator can re-approve it, and it is scanned again first.
 - If you are an administrator, look at **Review** in Labs from time to time. Skills learned
   from untrusted content wait there, and none of them is used until an administrator
   approves it.

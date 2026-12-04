@@ -51,8 +51,10 @@ checks its agents' work against, with each rule's agent role, severity, stage,
   administrator released a rule in [Labs › Review](/c5/using-c5/labs#review) that was not
   switched on.
 
-**Approve** puts a held or pending rule in force (releasing the hold), as **Approve** does
-in [Human review › Rules](/c5/using-c5/hitl#rules).
+**Approve** puts a pending rule in force, as **Approve** does in
+[Human review › Rules](/c5/using-c5/hitl#rules). A held rule shows **Review in Labs**
+instead: it is released only in [Labs › Review](/c5/using-c5/labs#review), where its whole
+text is shown.
 **Deactivate** switches an active rule off, and **Archive** removes a rule. These buttons,
 and **Fine-Distill Rules & Defects**, work only for an administrator using C5 on the machine
 itself: anyone else who presses one is told it could not be done, and nothing changes.

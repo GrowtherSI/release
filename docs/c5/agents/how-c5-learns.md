@@ -119,6 +119,8 @@ While something waits:
   **Held for administrator approval**. Editing it or scanning it again does not release
   it.
 - A **role prompt version** stays off and cannot be switched on in Labs › Variants.
+- An agent role keeps the feedback already approved for it while a new rule learned from a
+  failed run waits, and keeps it if that rule is rejected.
 - A **Learning Database entry** is kept out of every other task's work.
 
 Administrators decide in [Labs › Review](/c5/using-c5/labs#review). The tab is shown
@@ -129,8 +131,10 @@ what it was learned from and, for a skill, its safety scan. **Approve** releases
 optional reason, kept in the [audit trail](/c5/security/audit-trail). Releasing
 something does not always switch it on. A review rule C5 proposed starts switched off,
 so after **Approve** here it still waits under **Pending Human Approval** in
-[Human review › Rules](/c5/using-c5/hitl#rules). **Approve** (or **Approve & Replace**)
-there releases a held rule and puts it in force in one step. A skill whose scan found
+[Human review › Rules](/c5/using-c5/hitl#rules), where **Approve** (or **Approve & Replace**)
+puts it in force. A held rule can be released only here: elsewhere it shows **Review in
+Labs**. The text shown here is the whole of what is released, a rule's description included;
+if it changed after the page loaded, the approval is refused and you are asked to reload. A skill whose scan found
 something stays off until an administrator also approves it with **Approve & Enable** in
 Labs › Skills, which releases a held skill too.
 

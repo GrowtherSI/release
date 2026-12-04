@@ -103,8 +103,9 @@ what is checked and what is not.
 
 A skill with a serious finding is switched off automatically, and a new skill with minor
 findings stays off. Only an administrator, at the machine running C5, can switch one of
-these on: switching it on opens a confirm, and its **Approve & Enable** works for an administrator alone (anyone else
-is told _Only an administrator can approve this skill_). An administrator's approval is
+these on: switching it on opens a confirm with **Approve & Enable**. For anyone else the
+switch is greyed out and says _Only an administrator can switch on a skill that did not pass
+its security scan or is held for review_. An administrator's approval is
 recorded in the skill's **Security Audit Log**. Switching such a skill off keeps the scan's
 verdict, so it cannot later be switched back on by someone who is not an administrator.
 
@@ -187,10 +188,15 @@ holding these.
 device paired through [Remote Control](/c5/remote-control/overview), where it says it can be
 used only on the machine running C5. Under **Held for review**, each item is marked
 **Rule**, **Skill**, **Learning entry** or **Role prompt variant**, with its text, where it
-came from, when it was learned and, for a skill, its safety scan.
+came from, when it was learned and, for a skill, its safety scan. The text is shown whole,
+in a box that says how many characters it holds and scrolls when it is long; a rule shows
+its description as well as its prompt, since the description is what C5 adds to an agent's
+guidance once the rule is approved.
 
-- **Approve** lets other tasks use it. Approve only once you have read it and it says
-  nothing you would not want an agent to follow.
+- **Approve** lets other tasks use it — exactly the text you were shown. If the item
+  changed after the page loaded, the approval is refused and the page asks you to reload
+  and read it again. Approve only once you have read it and it says nothing you would not
+  want an agent to follow.
 - **Reject** keeps it out of every prompt for good. A rejected rule is switched off, and a
   rejected skill or role prompt version stays off.
 
@@ -203,8 +209,14 @@ Approving a skill whose scan passed switches it on; one still being scanned, or 
 since its scan, switches on when its new scan passes. A skill the scan did not pass keeps
 its findings, and still needs an administrator's approval under
 [Skills](#skills-that-wait-for-an-administrator). For role prompt versions, see
-[Comparing options](#comparing-options). Held rules can also be approved from the **Rules**
-tab of [Human review](/c5/using-c5/hitl#rules), and held skills from the Skills tab.
+[Comparing options](#comparing-options). A held rule is approved only here: the **Rules**
+tab of [Human review](/c5/using-c5/hitl#rules) and the rulebook in
+[Analytics](/c5/using-c5/analytics) show **Review in Labs** for it instead. Once it is
+released, a rule that is switched off is switched on from the **Rules** tab as before. Held
+skills can also be approved from the Skills tab.
+
+While a new rule learned from a failed run waits here, the agent role keeps the feedback
+already approved for it, and keeps it if the new rule is rejected.
 
 ## Whose results you see
 
@@ -216,7 +228,8 @@ Admins have one extra switch. **All workspaces** sits in the page header (the st
 layers icon on a narrower window). Turn it on to see every workspace on this install
 combined; the header then shows **All workspaces · others read-only**. Another workspace's
 items are there to look at, not to change: what you change applies only to your own
-workspace's items and to what the whole install shares, such as skills. Turn it off to go
+workspace's items and to what the whole install shares, such as skills. A task of another
+workspace opened from **Recipes** opens read-only, labelled **Read-only**. Turn it off to go
 back to your own. It is off until you turn it on, and C5 remembers your choice in this
 browser. The same switch is on Ops and Analytics.
 
