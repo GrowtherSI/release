@@ -535,12 +535,19 @@ step that was still working when you stopped the card: it stops too, and nothing
 afterwards moves the card or asks you anything.
 
 To start the work again, move the card to **To do** or **In progress** (a paused card is
-already in To do, so drag it to **In progress**), press **Retry** on a step that failed, or
-answer one of its sign-off questions. Its run picks up where it stopped: finished steps stay
-finished, the stopped step runs again, and the steps after it follow in order. A paused card
-whose work had already finished, or that C5 had not started yet, starts fresh work straight
-away when you drag it to **In progress**. From then on, automatic recovery looks after it
-again.
+already in To do, so drag it to **In progress**), press **Resume from this step** on the step
+the stop cancelled, press **Retry** on a step that failed, or answer one of its sign-off
+questions. **Resume from this step** is in the step's details on the run graph and in the
+card's details. Its run picks up where it stopped: finished steps stay finished, the stopped
+step runs again, and the steps after it follow in order. A step that was waiting on a
+sign-off when you stopped the card runs again too, so the card finishes its work. A paused
+card whose work had already finished, or that C5 had not started yet, starts fresh work
+straight away when you drag it to **In progress**. From then on, automatic recovery looks
+after it again.
+
+A card paused before C5 had started any work on it says **Paused** on the board: _Paused.
+Nothing starts until you drag it to In Progress._ Switching its AI off and on again does not
+start it.
 Stopping work part-way also withdraws any sign-off question it was waiting on (see
 [Human review](/c5/using-c5/hitl#tasks)).
 

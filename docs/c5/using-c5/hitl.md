@@ -100,7 +100,8 @@ the badge count, since nothing is left to approve.
 The same happens to work stopped part-way. When moving a card to **Blocked**, archiving it,
 deleting it or pausing it with [`/c5 pause`](/c5/using-c5/chat#commands) stops work that was
 still in progress, any sign-off question that work was waiting on is withdrawn: it leaves
-this list and the badge count instead of waiting on work that has stopped. A question on
+this list and the badge count instead of waiting on work that has stopped. When you start
+the card again, the step whose question was withdrawn runs again. A question on
 work that had already failed stays, and answering it starts the work again. A step that was
 still working when you stopped the card asks you nothing afterwards: if it then fails, no
 "retries exhausted" sign-off appears here and it is not retried on its own, and if it

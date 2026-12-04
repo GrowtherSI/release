@@ -203,11 +203,16 @@ the whole workspace for an administrator.
 > failed. Any sign-off question the stopped work was waiting on is withdrawn.
 >
 > To resume a paused task, drag its card to **In Progress** (it is already in To Do, so
-> dragging it there does nothing). If one of its steps had failed, pressing **Retry** on that
-> step resumes it too. Its run picks up where it stopped: steps that had finished stay
-> finished, the step that was stopped runs again, and the steps after it follow in order. If
-> its work had already been delivered, or C5 had not started it yet, it starts straight away
-> on a fresh run. See
+> dragging it there does nothing). You can also press **Resume from this step** on the step
+> the pause stopped, in that step's details on the run graph or in the card's details, or
+> **Retry** on a step that had failed. Its run picks up where it stopped: steps that had
+> finished stay finished, the step that was stopped runs again, and the steps after it follow
+> in order. A step that was waiting on a sign-off when you paused runs again too. If its work
+> had already been delivered, or C5 had not started it yet, it starts straight away on a
+> fresh run.
+>
+> A task paused before C5 had started it says **Paused** on its card, with how to resume it.
+> Switching its AI off and on again does not resume it: only your own resume does. See
 > [Changing what happens next](/c5/using-c5/productivity#changing-what-happens-next).
 
 With `/c5 task` and `/c5 orch` you can add:
