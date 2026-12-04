@@ -413,8 +413,14 @@ the deliverable go ahead as long as the agent could already do them without aski
 **Allow for this run**. It approves this exact call — the same details, word for word — now
 and up to 10 more times in the same run, within a day. The same action with any other
 details (other file contents, another address) is asked again, and so is anything in another
-run. Since an **Always Allow** for the whole tool no longer applies once a run has read
-untrusted content, this is the answer that sticks for the run. It is not offered in chat
+run. Once a run has read untrusted content, an **Always Allow** for the whole tool gives way
+for the riskier actions listed under [What changes](#what-changes), so for those this is the
+answer that sticks for the run. It does not stop applying to everything: with **After
+untrusted content** at **On**, the default, a shell command keeps its **Always Allow** — it
+runs with no network, writing only in the task's folder, once Guardian has checked it — and
+so do a search and a link the work was not given, checked first. In **Strict** those three
+ask a person instead. Reads, writes in the task's own folder and a link the work was given
+keep it in both. It is not offered in chat
 (**Start a fresh conversation** is the way out there), for work a safety scan flagged, for
 writing a file that runs as code or any hidden file or folder, for a page's own text or
 links, for an escalation, or for a request left waiting when C5 restarted.
@@ -429,11 +435,17 @@ per run lists what was skipped, with two buttons:
   re-run. An action skipped after you opened the list is not included, and the same action
   with other details is skipped again. An action the prompt would never offer **Allow for
   this run** for is listed with _Needs a person's approval each time (for example, a file
-  that runs as code): it cannot be allowed from here._ So is an action you cannot see whole:
-  one too long to show in full (a long command, a file with long content), or one with any
-  part hidden (a secret, or everything that looks like a private key). It is listed with the
-  part you can see, but allowing it would approve what you could not see. To have such an
-  action done, do the work as a task you start yourself, where C5 can ask you.
+  that runs as code, or an action too long to show in full or with part of it hidden): it
+  cannot be allowed from here._ So is an action you cannot see whole: one too long to show
+  in full (a long command, a file with long content), or one with any part hidden (a secret,
+  or everything that looks like a private key). It is listed with the part you can see, but
+  allowing it would approve what you could not see. To have such an action done, do the work
+  as a task you start yourself, where C5 can ask you. An action that would not run even if
+  it were allowed is listed the same way and cannot be allowed either. Creating a task (`create_task`) while **Create Sub-Tasks** is off (**Settings ›
+  General › Tasks**, off by default) is one: a task's run cannot create tasks with that
+  switch off, so allowing it and re-running the step could not make it work. The
+  notification names the action and says why. Turn **Create Sub-Tasks** on first if the work
+  should create tasks; with it on, the action can be allowed as usual.
 
 The notification says how many actions were skipped and which tools, for example _3 actions
 (write_file, create_deliverable, update_task)_. Both buttons are offered only for a scheduled
@@ -515,7 +527,9 @@ Below the choices, an administrator also sees:
 - **Recent escalations** — the latest actions the protection refused or held for a person,
   each with a link to its task and the rule in plain words, never the addresses, search
   words or other details of the call. When the record is too long to search in full, it
-  says older escalations may be missing.
+  says older escalations may be missing. Each list shows the workspace you are working in,
+  plus the actions that belong to no workspace: those C5's tools ran for Hermes Agent or
+  PicoClaw.
 
 Teammates see none of these.
 

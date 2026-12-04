@@ -255,7 +255,9 @@ of actions **On** would have asked about, refused or checked, with a **Switch to
 and **Recent escalations**, the latest actions the protection refused or held for a person,
 each linked to its task with the rule in plain words — never the addresses, search words or
 other details of the call. When the record is too long to search in full, it says older
-escalations may be missing. Other people see none of this.
+escalations may be missing. Both lists show the workspace you are working in, plus the
+actions that belong to no workspace — those C5's tools ran for Hermes Agent or PicoClaw.
+Other people see none of this.
 
 ### What changes once work has read it
 

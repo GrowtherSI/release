@@ -184,6 +184,9 @@ it. A learned rule or skill whose source C5 cannot trace is held the same way, a
 new version of a role prompt C5 writes for itself, and anything C5 learned before it began
 holding these.
 
+Every task that passes its quality gates is learned from, so what such work taught C5
+appears here as that work finishes.
+
 **Review** is where an administrator decides. It is for administrators only, and not on a
 device paired through [Remote Control](/c5/remote-control/overview), where it says it can be
 used only on the machine running C5. Under **Held for review**, each item is marked

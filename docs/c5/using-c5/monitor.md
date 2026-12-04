@@ -22,7 +22,12 @@ where you look.
 | **Tools**    | How reliable and fast each tool is, and whether any is paused after failures. |
 | **Queueing** | How much work is waiting, and whether it is moving.             |
 
-Blocked actions and anything unusual are on the **Security** page, not here.
+On the **Tools** tab, **Guardrail decisions** lists the calls C5's protections stopped,
+changed or escalated. You see those of the workspace you are working in; administrators also
+see the ones that belong to no workspace, such as calls C5's tools ran for Hermes Agent or
+PicoClaw.
+
+The full record of blocked actions and anything unusual is on the **Security** page.
 
 ## Reading the health view
 

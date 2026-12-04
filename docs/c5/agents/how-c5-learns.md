@@ -93,6 +93,11 @@ lesson, a skill or a review rule, the same instruction could reach every later t
 nothing C5 learns from such work reaches any other task until an administrator has read
 it and approved it.
 
+Every task that passes its quality gates feeds this learning, however its run is closed —
+by C5 itself, or when someone moves its card on the board first. So what C5 learns from a
+finished task is recorded, and anything learned from work that read untrusted content shows
+up in **Labs › Review** for an administrator as that work finishes.
+
 What waits for an administrator:
 
 - **Anything learned from work that read untrusted content**: a lesson for the

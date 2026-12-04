@@ -192,7 +192,12 @@ macOS and Linux:
   paused for it.
 - **It cannot read secrets**: C5's settings file with your provider keys, its databases and
   device key, the agent gateways' sign-ins, and common stores of credentials such as your
-  SSH keys, cloud and GitHub command-line sign-ins, keychains and browser profiles.
+  SSH keys, cloud and GitHub command-line sign-ins, keychains and browser profiles, and the
+  token files of package registries and similar tools (Cargo, RubyGems, Composer, Maven,
+  Terraform, Vault, PostgreSQL, hub, Poetry) — also where C5's environment has moved those
+  tools' folders. Their general settings stay readable, so builds keep their mirrors. See
+  [Egress gateway](/c5/security/egress-gateway#run_command-is-confined-by-default) for the
+  full list.
 - **It says where it may write.** A command that fails because it tried to write somewhere
   it may not (on a Mac, the shared `/tmp`, for example) is told so, with the folders it may
   write in, so the agent tries again in the right place.

@@ -121,7 +121,11 @@ task only once its **AI Enabled** and **Orchestration** switches are on; otherwi
 in **To do** for people to work on. Drag a sub-task back into the block to stop it.
 
 With it off, agents are never offered a way to create sub-tasks while they work on a task.
-Turning it off does not touch sub-tasks that already exist: they stay where they are.
+Turning it off does not touch sub-tasks that already exist: they stay where they are. A
+scheduled run that read untrusted content and tried to create a task while it is off cannot
+have that action allowed with **Allow for this run**: allowing it could not make it work. Turn **Create
+Sub-Tasks** on first if that work should create tasks (see
+[Allow for this run](/c5/security/permissions#allow-for-this-run)).
 
 Tasks you create yourself, including from [Chat](/c5/using-c5/chat), are never sub-tasks.
 
@@ -264,7 +268,9 @@ Below the choices, administrators also see three parts that other people do not:
   action that needed a person in scheduled work, where nobody could answer, is one
   **Refused** entry. The addresses, search words and other details of a call are never
   shown. When the record is too long to search in full, it says older escalations may be
-  missing rather than that there are none.
+  missing rather than that there are none. Both lists show the workspace you are working
+  in, plus the actions that belong to no workspace — those C5's tools ran for Hermes Agent
+  or PicoClaw.
 
 **Master Tool Authorizations**, on the same tab, sums this up in one line: after work reads
 untrusted content, **On** and **Always** no longer cover changes outside the task, extension

@@ -25,6 +25,15 @@ outside the machine can connect to it, and every program that uses it has its ow
 credential, so each connection in the audit trail says which program and which agent made
 it.
 
+To move it to another port, set the `C5_EGRESS_GATEWAY_PORT` environment variable before C5
+starts; C5's tools for Hermes Agent and PicoClaw ([below](#c5s-tools-for-hermes-agent-and-picoclaw))
+listen on port `4303`, moved with `C5_MCP_HOST_PORT`. Choose a port of 1024 or above: C5
+never opens a lower one. With a lower port the gateway stays off, and **Settings › Tools ›
+Egress gateway** says **Not running** followed by the reason (the port is below 1024, so C5
+does not open it); for C5's tools it says **C5 tools over MCP: off** followed by the same
+reason. **Not running** with any other reason means the gateway could not start, and the
+reason says why.
+
 This page is for administrators. Every setting on it can be changed only by an
 administrator, using C5 on the machine itself.
 
@@ -109,6 +118,22 @@ folders, and read nothing that holds your secrets.
   `~/.config/gcloud`, `~/.config/gh`, the macOS keychains and cookies, the Linux keyrings,
   browser profiles (Chrome, Chromium, Brave, Edge, Arc, Vivaldi, Opera, Firefox, Safari),
   `.netrc`, `.git-credentials`, `.npmrc`, `.pypirc` and Docker's `config.json`.
+- Reading the token files of package registries and similar tools: Cargo's
+  (`~/.cargo/credentials.toml`, and the older `~/.cargo/credentials`), RubyGems'
+  (`~/.gem/credentials`, and `~/.local/share/gem/credentials`, where RubyGems 3.2 and later
+  keeps it), Composer's `auth.json`, Maven's master password (`~/.m2/settings-security.xml`),
+  Terraform's (`~/.terraform.d/credentials.tfrc.json`), Vault's (`~/.vault-token`),
+  PostgreSQL's (`~/.pgpass`), hub's (`~/.config/hub`) and Poetry's `auth.toml`
+  (`~/.config/pypoetry/auth.toml` on Linux, `~/Library/Application Support/pypoetry/auth.toml`
+  on a Mac). The tools' general settings beside them, such as `~/.cargo/config.toml`,
+  `~/.m2/settings.xml` and Poetry's `config.toml`, stay readable, so builds keep their
+  mirrors.
+- The same stores where C5's environment moves them: with `CARGO_HOME`, `XDG_CONFIG_HOME`,
+  `XDG_DATA_HOME`, `COMPOSER_HOME`, `GH_CONFIG_DIR` or `POETRY_CONFIG_DIR` set when C5
+  starts, the token files at the moved location are hidden too — Cargo's, GitHub CLI's and
+  Google Cloud's folders, Composer's `auth.json`, hub's settings, Poetry's `auth.toml`,
+  RubyGems' key and the Linux keyrings. A token kept somewhere no variable names is not
+  hidden.
 - Reading the agent gateways' sign-ins — OpenClaw's paired-device key and token and its stored
   provider keys, Hermes Agent's and Codex's sign-ins, Claude Code's and Gemini CLI's stored
   credentials — and the files that hold the gateways' and the egress gateway's own keys and

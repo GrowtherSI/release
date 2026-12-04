@@ -266,7 +266,11 @@ buttons:
   too long to show in full, or with any part hidden, such as a secret or something that looks
   like a private key — is listed with what can be shown but cannot be allowed from here,
   since that would approve the part you never saw; like the actions above, it is done by a
-  task you start yourself. An allowed action runs the number of times it says, whichever name the
+  task you start yourself. An action that would not run even if allowed is listed the same
+  way: creating a task while **Create Sub-Tasks** is off (**Settings › General › Tasks**,
+  off by default), since a task's run cannot create tasks then. The notification names it
+  and says why; turn **Create Sub-Tasks** on first if the work should create tasks. An
+  allowed action runs the number of times it says, whichever name the
   agent calls the tool by. However many actions a run
   skipped, all those that can be allowed go at once, and if only some go through, the
   notification says so.
