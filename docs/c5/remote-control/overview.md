@@ -83,14 +83,18 @@ directory, not a relay.
   **Read-only restriction for non-admin accounts**. Both switches start that way. Anyone who
   may change settings can tighten them again; only an administrator at the machine can
   loosen them. See [The other switches](/c5/remote-control/setup#the-other-switches).
-- **An administrator's devices can make changes.** **Read-only for remote devices** makes
+- **An administrator's devices can make changes.** A phone paired to an administrator's
+  account can change ordinary preferences in Settings, such as the theme or an option on the
+  **General** tab; administrative settings and permissions stay refused from any paired
+  device. **Read-only for remote devices** makes
   every device look-only, administrators' included; it is off unless someone turns it on.
   Whatever these switches say, some things are refused to every paired device — see
   [What a paired device can never do](/c5/remote-control/managing-devices#what-a-paired-device-can-never-do).
 - **A device follows its account's role.** Whether a device counts as an administrator's is
   read from its account each time it signs in, and changing the account's role ends the
   device's current sign-in. An administrator changed to a member has a phone that is
-  treated as a member's from that moment.
+  treated as a member's from that moment, and a device whose account's role or sign-in
+  method changed must sign in again before it can change a PIN, password or passkey.
 
 ## When a device sits idle
 

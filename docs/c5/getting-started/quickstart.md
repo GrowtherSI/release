@@ -39,7 +39,8 @@ pick **Remind me next visit** or **Dismiss**.
 This first account is C5's administrator, and every administrator needs a sign-in method of
 their own. For this account that is a passkey, a password or a PIN — any one of them — so
 **None** is not offered here. If you try to close the **Profile** window before one is set
-up, C5 asks you to choose one and set it up first. See
+up, C5 asks you to choose one and set it up first. If you cancel the passkey your browser
+offers, you can pick **Password** or **Pin** instead and save as usual. See
 [Who counts as an administrator](/c5/security/permissions#who-counts-as-an-administrator).
 
 Next, the **Growther.si C5 Onboarding** window walks you through the rest, one step at a

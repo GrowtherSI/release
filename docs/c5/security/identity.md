@@ -195,8 +195,8 @@ an administrator account is offered **Passkey**, **Password** and **Pin**, and t
 the first account on a new installation, which is always the administrator. Closing the form
 before one is set up says _Please select and configure an authentication method (Passkey,
 Password, or PIN) before closing._ If the first account's passkey setup is abandoned, the
-installation has no working administrator until the passkey is enrolled, on the machine
-running C5.
+installation has no working administrator until a sign-in method is set, on the machine
+running C5: enrol the passkey, or choose a PIN or a password instead and save your profile.
 
 ### One method per account
 
@@ -207,7 +207,28 @@ still works, and the account keeps its own method.
 
 ### Who can set a PIN, password or passkey
 
-The person themselves, once signed in, or an administrator. Setting a first PIN or password,
+The person themselves, once signed in, or an administrator.
+
+**Changing your own asks for the one you use now.** A new PIN, a new password or a passkey
+for your own account asks first for the PIN or password you are replacing, so someone using
+your open session cannot switch you to a sign-in of their own. Wrong entries count toward
+the usual lockout. An administrator resetting someone else's sign-in is not asked for theirs.
+
+**A session ended by a change must sign in again.** When an administrator changes your role
+or your sign-in method, any device still open on your account, a paired phone included, has
+to sign in again before it can change a PIN, password or passkey — yours, or for an
+administrator anyone else's.
+
+**Single sign-on accounts add a local one only at the computer.** A person who signs in
+through single sign-on or a directory can add their own PIN, password or passkey only on the
+computer that runs C5; from another device C5 refuses and says why.
+
+**An administrator setting up a passkey for someone stays themselves.** Adding an
+administrator who signs in with a passkey from **Users**, or giving an existing person a new
+passkey, leaves the administrator signed in as themselves, and the new account is made an
+administrator as asked.
+
+ Setting a first PIN or password,
 or enrolling a first passkey, without signing in works only on the machine running C5, only
 for an account with no sign-in method of any kind, and, for an administrator account, only
 while the installation has no working administrator at all, which is first-run setup. So
@@ -236,6 +257,12 @@ ask:
 - **Another administrator can sign in:** C5 will not open the account without a credential,
   from the machine or anywhere else. That administrator sets its new passkey, password or
   PIN, and the person then signs in with it.
+
+C5 also has a break-glass recovery sign-in, used by operators' scripts, which works only on
+the machine that hosts C5 and is backed by its [device key](/c5/security/secrets-and-keys).
+After it, the administrator can choose a new PIN, password or passkey
+straight away — once, within 15 minutes — without the one they forgot, even if the account
+was locked. `growther reset-auth` stays the usual way back.
 
 With `--external-id <issuer>|<subject>`, `bootstrap-admin` ties the new administrator to the
 person's identity at your provider instead. They sign in only through your provider, with
