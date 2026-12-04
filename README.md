@@ -160,6 +160,7 @@ built and signed by the release pipeline.
 
 - 🌐 [Growther.si](https://Growther.si) — home
 - 🌐 [docs.Growther.si](https://docs.Growther.si) — docs & resources
+- 📰 [Release notes & RSS](https://docs.growther.si/c5/changelog/overview) ([RSS](https://docs.growther.si/c5/changelog/rss.xml)) — what changed in every C5 release (plus [blog RSS](https://growther.si/blog/rss.xml))
 - 📦 [Release archive](dist/c5/) — every published version, with digests
 - 🧾 [`releases.json`](dist/c5/releases.json) — versions catalog the
   installer and the in‑app auto‑updater read
