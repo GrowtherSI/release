@@ -68,6 +68,14 @@ folders, and read nothing that holds your secrets.
   for the task and the command runs inside it; and in a temporary folder of the command's own,
   removed when it ends. `mktemp` and `npm install` keep working (their temporary files and
   npm's cache go in that folder), and so do `git commit` and other everyday git work.
+- Coding tools, without widening the sandbox: compiling C or Swift (clang with modules,
+  swiftc), `go run` and `go build`, pip, npm, pnpm (version 11 or later), yarn, uv, bun, deno
+  and cargo keep their caches in the command's own temporary folder instead of the
+  computer's shared cache folders. Nothing is shared between commands, so each starts with
+  an empty cache, and a first build may take a little longer. A command with no network
+  still uses the Go modules you have already downloaded, read-only, so such a build works
+  offline; with a network, Go asks your module proxy, so `@latest` and `go get -u` find the
+  newest version.
 - Reading and listing files elsewhere, apart from the secrets and sign-ins listed below.
 - While **Network Containment** and **offline** are both off: services on this machine's own
   `localhost` (a test server, a local database such as Postgres or Redis) and local sockets
@@ -86,8 +94,14 @@ folders, and read nothing that holds your secrets.
   stays read-only to them.
 - Changing what your own `git` runs later. In a folder a command may write that is not its
   task's own (your Code Directory, a folder you approved), the repository's git hooks and git
-  settings stay read-only, its submodules' included. So updating submodules and creating git
-  worktrees from an agent's command do not work there; you can still do them yourself.
+  settings stay read-only: its submodules' included (on Linux, submodules inside submodules,
+  and a submodule that is not checked out, which stays read-only as a whole); hooks the
+  project keeps in its own files, such as husky's `.husky` folder, a `.githooks` folder or
+  whatever folder the repository's settings name for hooks; and those of every other project
+  kept inside that folder. So updating or checking out submodules, creating git worktrees, and
+  setting up or editing hooks from an agent's command do not work there; you can still do
+  them yourself. On Linux, a command is refused when the folder holds too many projects to
+  check them all.
 - Reading C5's own settings and secrets — its configuration file with your provider keys, the
   device key, its databases — from any folder. On Linux, a command started inside C5's
   settings or secrets folder is refused.
@@ -102,11 +116,16 @@ folders, and read nothing that holds your secrets.
 - Connecting to the agent gateways on this machine (OpenClaw, Hermes Agent, PicoClaw) or to
   C5's own services. A gateway runs what it is asked outside any sandbox.
 - Docker's socket and those of other container engines (Podman, containerd, Colima, Lima,
-  OrbStack, Rancher Desktop), even while other local sockets are reachable: control of a
-  container engine is control of the machine.
+  OrbStack, Rancher Desktop), in every network setting, confinement off included: control of
+  a container engine is control of the machine. Work that needs a container engine must run
+  unconfined.
+- On a Mac with **Remote Login** switched on, `ssh` into this same computer, which would run
+  commands outside the sandbox with your full access. `ssh` to other computers is not
+  affected by this rule.
+- On Linux, seeing or reaching C5's own running program, or any program outside the
+  sandbox: each command gets a process space of its own.
 - Getting another program to run something for it outside the sandbox, whatever the network
-  settings (with one Linux exception under [Turning confinement
-  off](#turning-confinement-off)). On a Mac a command cannot open apps, files or web addresses
+  settings. On a Mac a command cannot open apps, files or web addresses
   (`open`), change any app's preferences (`defaults write`) or control other apps with
   AppleScript. On Linux it cannot ask the desktop's message bus or your user's systemd to
   start a program for it (`systemd-run --user`). On every computer it cannot reach a running
@@ -118,8 +137,9 @@ folders, and read nothing that holds your secrets.
 
 When a command fails because of confinement, the result tells the agent so and names the
 setting. Usually the fix is in the command: use an `https://` remote instead of
-`git@host:`, for example. A command whose folder was read-only is told so, and where to write
-instead.
+`git@host:`, for example. A command that tried to write somewhere it may not — its folder was
+read-only, or, on a Mac, the shared `/tmp` — is told so, and where it may write (its task's
+folder and its own temporary folder), rather than that its network is confined.
 
 ### Once a command has reached the network
 
@@ -159,9 +179,18 @@ switch in Settings (see [The settings](#the-settings)).
 **Settings › Tools › Command network confinement** (shown to administrators only). It is
 **on** by default. Turning it off asks you to confirm, because then every command an agent
 runs can reach any host on any port directly, unaudited, outside your allowlist, the offline
-setting and the data-loss checks, and can reach Docker's and other container engines'
-sockets and, on a Linux desktop whose message bus has no file of its own, that bus too. Only the command text itself is still checked. The rest of the sandbox stays:
-commands still write only in their own folders and still cannot read your secrets.
+setting and the data-loss checks. Only the command text itself is still checked. The rest of
+the sandbox stays: commands still write only in their own folders, still cannot read your
+secrets, and still cannot reach container engines or the agent gateways (OpenClaw, Hermes
+Agent with its gateways and dashboard, PicoClaw), which run commands outside the sandbox for
+whoever reaches them.
+
+Two Linux cases are refused outright with confinement off, since the sandbox there cannot
+close single ports or that kind of bus: a command, or an extension in the **Sandboxed**
+sandbox, is not run while one of the agent gateways is installed or running, or on a
+computer whose desktop message bus is of the older kind (started by `dbus-launch`, common
+without systemd). Switch confinement back on there, or set the extension to **Sandboxed,
+offline**.
 
 Because C5 cannot see where an unconfined command connects, each one counts as having read
 web content (above): with **After untrusted content** at **On** or **Strict**, after the
@@ -178,7 +207,10 @@ commands nobody approved. So, on every installation and whatever your egress rul
 
 - **OpenClaw**: C5 turns off OpenClaw's own shell, web and other network tools for every
   agent, checks that OpenClaw accepted the change, and does not send work to an agent that
-  still has one. Its file tools (read, write, edit, apply patch) stay, bound to the agent's
+  still has one. That includes starting sub-agents or new sessions: a sub-agent could pick
+  any folder to work in, your home folder included, and from there change OpenClaw's
+  settings or a shell start-up file. Agents can still list, wait for and cancel sub-agents
+  that already exist. Its file tools (read, write, edit, apply patch) stay, bound to the agent's
   own workspace: C5 sets that in OpenClaw's settings too, and does not send work to an agent
   whose workspace is your home folder or holds OpenClaw's settings. Agents search, read the
   web and run commands through C5's own tools instead.

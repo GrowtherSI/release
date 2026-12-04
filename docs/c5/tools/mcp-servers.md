@@ -87,7 +87,8 @@ own switch under **Master Tool Authorizations**, on the same **Extensions** tab.
 appear there once the extension has connected, and stay listed, marked **offline — last
 known**, if it later goes offline. Set a tool to **Disabled** to block it for every agent, or
 to **Prompt** to be asked every time it is used. Only an administrator can change these
-switches. You can also answer **Always Deny** when an agent asks for one you never want it
+switches. On a narrow screen, such as a phone, each tool's four-position switch (**Disabled**,
+**Off**, **Prompt**, **On**) sits on its own line under the tool's name and description. You can also answer **Always Deny** when an agent asks for one you never want it
 to use. See [Permissions](/c5/security/permissions#setting-the-level).
 
 Start with less. Turn on more when you find you need it.
@@ -107,7 +108,7 @@ sandbox, the same one that confines the commands agents run (see
 | Choice | What it does |
 | --- | --- |
 | **Not sandboxed** | The default. The extension runs with your account's access, as described above. |
-| **Sandboxed** | It cannot read C5's settings, secrets or databases, the agent gateways' sign-ins, or your saved credentials (SSH keys, cloud logins, keychains, browser profiles). It can write only in a folder of its own. Its network stays open, so a search or service extension keeps working. |
+| **Sandboxed** | It cannot read C5's settings, secrets or databases, the agent gateways' sign-ins, or your saved credentials (SSH keys, cloud logins, keychains, browser profiles). It can write only in a folder of its own. It cannot use Docker, Podman or another container engine, reach the agent gateways on this computer (OpenClaw, Hermes Agent, PicoClaw), or, on a Mac with **Remote Login** on, `ssh` into this computer. Its network stays open, so a search or service extension keeps working. |
 | **Sandboxed, offline** | As **Sandboxed**, and no network at all. |
 
 A sandboxed extension's folder is inside `mcp-sandbox` in your C5 folder (`~/.growther`
@@ -120,6 +121,13 @@ The sandbox is opt-in because many extensions need more than it allows. One that
 settings elsewhere in your home folder, saves files outside its own folder, or reads one of
 the places listed above will not work sandboxed. If an extension stops connecting once it is
 sandboxed, that is the likely reason.
+
+On Linux, a sandboxed extension cannot see or reach C5's own running program. Because the
+Linux sandbox cannot close single ports with the network open, an extension set to
+**Sandboxed** is not started while one of the agent gateways is installed or running, or on
+a computer whose desktop message bus is of the older kind (started by `dbus-launch`); choose
+**Sandboxed, offline** there. An extension that needs a container engine must run **Not
+sandboxed**.
 
 On a computer that cannot sandbox it (Windows, Linux without a working bubblewrap, or with
 the **Shell sandbox** setting switched off), an extension set to **Sandboxed** or

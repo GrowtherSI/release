@@ -78,8 +78,17 @@ It also changes a few other things:
   provider, or a local model such as [LM Studio](/c5/configuration/lm-studio). It never uses
   an OpenClaw, Hermes Agent or PicoClaw agent for this, even when you picked one in chat.
   Without such a model that can see images, C5 refuses the analysis with a message saying
-  why, and a picture in your Library shows that its analysis failed. A picture you attach to
+  why, and a picture in your Library shows that its analysis failed. The same holds for the
+  Library's **Analyze** button and for a Library picture you reuse in chat or in a new task.
+  When a task or a schedule asks for a picture or video to be described, C5 never uses Hermes
+  Agent or PicoClaw, even when one leads your chat list: it uses an OpenClaw agent or a model
+  that can see images, or refuses with a message saying so. A picture you attach to
   a message in a chat with a gateway agent is still sent to that agent with your message.
+- **Learning.** When C5 learns rules from work that read untrusted content, or reviews what
+  went wrong in such a run, it sends that work's text only to a model with no tools of its
+  own, marked as untrusted, never to an OpenClaw, Hermes Agent or PicoClaw agent; with no
+  such model, that work is left out of learning (see
+  [How C5 learns](/c5/agents/how-c5-learns)).
 - **Web pages.** By default, an agent that reads a web page gets a summary written by a model
   with no tools (the **Quarantined reader for web pages**; see
   [Guardrails](/c5/security/guardrails#the-quarantined-reader)).
@@ -189,6 +198,12 @@ speech, GitHub and MCP servers configured in OpenClaw.
   agent until it is fixed and notifies the administrators. C5 also checks every few minutes.
 - **No work for an agent that still has one.** If an agent's own tool list still holds one of
   those tools, C5 does not send it work, says why, and notifies the administrators.
+- **No sub-agents or new sessions.** C5 also turns off OpenClaw's tools for starting a
+  sub-agent or a new session. A sub-agent can choose any folder to work in, your home folder
+  included, and from there could change OpenClaw's settings or a shell start-up file and get
+  round everything above. Agents can still list, wait for and cancel sub-agents that already
+  exist, and OpenClaw's multi-agent mode runs as a single agent in its own workspace, without
+  helpers. Turning this protection off (below) gives them back.
 - **File tools stay inside the agent's workspace.** OpenClaw's own file tools (read, write,
   edit and apply patch) stay on, but C5 sets OpenClaw's options that keep them inside the
   agent's own OpenClaw workspace, and undoes an agent's own setting that would widen them.
@@ -264,7 +279,9 @@ only, say whose tasks the gateways create:
   create tasks, and is told where the link is set. Participant names are matched ignoring
   capital letters, so the same participant cannot be linked twice.
 
-A link to an account that does not exist or is disabled is refused when you save it.
+A link you add or change must name an account that exists and is enabled, or the save is
+refused. A link whose account has been disabled since does not stop you linking or removing
+anyone else; it creates no tasks until you point it at another account or remove it.
 
 ## Where to go next
 

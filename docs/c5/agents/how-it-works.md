@@ -137,8 +137,9 @@ does, so C5 hands a run to it only when nothing stands in the way:
   An administrator who has checked what a run read can press **Mark trusted** on it (see
   [Permissions](/c5/security/permissions#seeing-it-and-marking-work-trusted)).
 - **The OpenClaw agent the team runs as has only a few safe tools of its own**: its own
-  files in its workspace, reading its own memory notes, handing work to helpers that run as
-  the same agent, and checking its own status. Any other tool rules it out: OpenClaw's
+  files in its workspace, reading its own memory notes, checking on helpers that already
+  exist, and checking its own status. It cannot start helpers of its own, so the team works
+  as a single agent in its own workspace. Any other tool rules it out: OpenClaw's
   shell, web and other network tools, tools added by plugins, and the tools that control
   the gateway, search its memory, list or write skills, or list its conversations. C5 turns
   off OpenClaw's shell, web and network tools itself, but not the others, so if OpenClaw's
