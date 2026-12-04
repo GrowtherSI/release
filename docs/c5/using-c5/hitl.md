@@ -101,7 +101,10 @@ The same happens to work stopped part-way. When moving a card to **Blocked**, ar
 deleting it or pausing it with [`/c5 pause`](/c5/using-c5/chat#commands) stops work that was
 still in progress, any sign-off question that work was waiting on is withdrawn: it leaves
 this list and the badge count instead of waiting on work that has stopped. A question on
-work that had already failed stays, and answering it starts the work again.
+work that had already failed stays, and answering it starts the work again. A step that was
+still working when you stopped the card asks you nothing afterwards: if it then fails, no
+"retries exhausted" sign-off appears here and it is not retried on its own, and if it
+finishes, it raises no sign-off either. Moving the card back to work runs that step again.
 
 If a task has [post-completion recipes](/c5/using-c5/productivity#running-recipes-after-a-task-finishes)
 lined up on it, those recipes start automatically once the task reaches **Done**, with the

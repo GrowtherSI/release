@@ -530,12 +530,17 @@ the card back to **In progress**. An automated-review card you moved to **Blocke
 sent back to **To do** either, so it is not started again on new work, and its open
 question is not answered for you. A paused card stays in **To do**: C5 does not start it
 again on a fresh run a few minutes later, and does not move it on to **Review**, **Done** or
-**Blocked**.
+**Blocked**. That holds for a card paused before C5 had started any work on it, and for a
+step that was still working when you stopped the card: it stops too, and nothing it finishes
+afterwards moves the card or asks you anything.
 
 To start the work again, move the card to **To do** or **In progress** (a paused card is
-already in To do, so drag it to **In progress**), press **Retry** on its step, or answer one
-of its sign-off questions. Its run picks up where it stopped: finished steps stay finished
-and the stopped step runs again. From then on, automatic recovery looks after it again.
+already in To do, so drag it to **In progress**), press **Retry** on a step that failed, or
+answer one of its sign-off questions. Its run picks up where it stopped: finished steps stay
+finished, the stopped step runs again, and the steps after it follow in order. A paused card
+whose work had already finished, or that C5 had not started yet, starts fresh work straight
+away when you drag it to **In progress**. From then on, automatic recovery looks after it
+again.
 Stopping work part-way also withdraws any sign-off question it was waiting on (see
 [Human review](/c5/using-c5/hitl#tasks)).
 

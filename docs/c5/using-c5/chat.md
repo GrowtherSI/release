@@ -194,17 +194,20 @@ the whole workspace for an administrator.
 
 > **Pause is a stop, not a hold**
 > `/c5 pause` cancels the task's run rather than freezing it, and the task goes back to To
-> Do. If the run had already finished (failed, completed or cancelled), the task still goes
-> back to To Do, the run keeps the outcome it ended with, and the reply does not say it was
-> cancelled. Either way the pause holds: the task stays in To Do, and C5 does not start it
-> again on its own, not even on a fresh run and not when its run had failed. Any sign-off
-> question the stopped work was waiting on is withdrawn.
+> Do. The step that was working stops too, with any work lined up behind it: nothing it
+> finishes after the pause moves the card or asks you anything. If the run had already
+> finished (failed, completed or cancelled), the task still goes back to To Do, the run keeps
+> the outcome it ended with, and the reply does not say it was cancelled. A task C5 had not
+> started yet stays paused as well. Either way the pause holds: the task stays in To Do, and
+> C5 does not start it again on its own, not even on a fresh run and not when its run had
+> failed. Any sign-off question the stopped work was waiting on is withdrawn.
 >
 > To resume a paused task, drag its card to **In Progress** (it is already in To Do, so
-> dragging it there does nothing), or press **Retry** on one of its steps. Its run picks up
-> where it stopped: steps that had finished stay finished, and the step that was stopped runs
-> again. If its work had already been delivered, it starts again on a fresh run. The pause
-> reply and `/c5 help` say the same. See
+> dragging it there does nothing). If one of its steps had failed, pressing **Retry** on that
+> step resumes it too. Its run picks up where it stopped: steps that had finished stay
+> finished, the step that was stopped runs again, and the steps after it follow in order. If
+> its work had already been delivered, or C5 had not started it yet, it starts straight away
+> on a fresh run. See
 > [Changing what happens next](/c5/using-c5/productivity#changing-what-happens-next).
 
 With `/c5 task` and `/c5 orch` you can add:
