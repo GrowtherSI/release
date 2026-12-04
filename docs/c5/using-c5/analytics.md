@@ -81,6 +81,27 @@ The switch works only on the machine running C5. On a device paired through
 it is set. The same switch is on [Ops](/c5/using-c5/ops#whose-numbers-you-see) and
 [Labs](/c5/using-c5/labs#whose-results-you-see).
 
+## How a run's outcome is counted
+
+The success rates and outcomes in Analytics, and the result shown for each run in the
+[Library](/c5/using-c5/library), count every run with the outcome it really had:
+
+- **Closed from the board.** When you move a card to **Blocked** or archive it after every
+  step of its run has finished, the run closes the way it would have closed on its own: as
+  **failed** if the Team Lead did not pass the work or a step failed, and as **completed**
+  otherwise. A run that had already finished keeps the outcome it finished with, so
+  archiving a failed run does not turn it into a success.
+- **Stopped while C5 was finishing it.** A run you cancel, or close from the board, in the
+  same moment C5 is finishing it on its own keeps the outcome you gave it. C5 does not then
+  record it as completed, move its card to **Done** or learn from it.
+- **Waiting on you.** A run that pauses to ask you something — an approval, a budget
+  overage, a tool permission — keeps waiting for your answer, even if C5 was finishing it at
+  that moment. It is not closed, its card does not move on, and nothing is learned from it
+  until you answer.
+
+Before this, a run whose work the Team Lead rejected was counted as a success when it was
+closed from the board. Runs closed before the change keep the outcome recorded for them then.
+
 ## Reading the charts
 
 Most charts show a line over time. What matters is the **direction**, not any one day.

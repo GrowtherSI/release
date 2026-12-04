@@ -513,6 +513,12 @@ You are not stuck with the plan C5 made. You can:
 - **Cancel** a task you no longer want
 - **Retry** a task that failed, after you fix what caused it
 
+Moving a card to **Blocked** or archiving it after its run has finished closes the run with
+the outcome it really had: failed if the Team Lead did not pass the work or a step failed.
+A run you cancel keeps that outcome even if C5 was finishing it at the same moment, and a
+run waiting for your answer keeps waiting. See
+[How a run's outcome is counted](/c5/using-c5/analytics#how-a-runs-outcome-is-counted).
+
 ## When an agent asks for approval
 
 Some actions need a person's say-so when no approval already covers them, such as running a

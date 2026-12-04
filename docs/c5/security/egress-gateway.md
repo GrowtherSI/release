@@ -128,12 +128,20 @@ folders, and read nothing that holds your secrets.
   on a Mac). The tools' general settings beside them, such as `~/.cargo/config.toml`,
   `~/.m2/settings.xml` and Poetry's `config.toml`, stay readable, so builds keep their
   mirrors.
-- The same stores where C5's environment moves them: with `CARGO_HOME`, `XDG_CONFIG_HOME`,
+- The same stores where C5's environment moves them. With `CARGO_HOME`, `XDG_CONFIG_HOME`,
   `XDG_DATA_HOME`, `COMPOSER_HOME`, `GH_CONFIG_DIR` or `POETRY_CONFIG_DIR` set when C5
   starts, the token files at the moved location are hidden too — Cargo's, GitHub CLI's and
   Google Cloud's folders, Composer's `auth.json`, hub's settings, Poetry's `auth.toml`,
-  RubyGems' key and the Linux keyrings. A token kept somewhere no variable names is not
-  hidden.
+  RubyGems' key and the Linux keyrings. So are the files these variables move: AWS
+  (`AWS_SHARED_CREDENTIALS_FILE`, `AWS_CONFIG_FILE`), Kubernetes (every file in
+  `KUBECONFIG`), Docker (`config.json` in `DOCKER_CONFIG`), GnuPG (the whole `GNUPGHOME`
+  folder), Google Cloud (the whole `CLOUDSDK_CONFIG` folder), `.netrc` (`NETRC`), PostgreSQL
+  (`PGPASSFILE`), npm (`NPM_CONFIG_USERCONFIG`) and a Vault token file named by
+  `VAULT_TOKEN=ref:file:…`. A moved folder that is your home folder, above it, or holds the
+  command's working folder is not hidden whole, so the task can still read its own files;
+  the keys and tokens inside it still are (GnuPG's private keys, GitHub CLI's `hosts.yml`,
+  Google Cloud's credential files, the Linux keyrings), even for a command run from inside
+  that folder. A token kept somewhere no variable names is not hidden.
 - Reading the agent gateways' sign-ins — OpenClaw's paired-device key and token and its stored
   provider keys, Hermes Agent's and Codex's sign-ins, Claude Code's and Gemini CLI's stored
   credentials — and the files that hold the gateways' and the egress gateway's own keys and

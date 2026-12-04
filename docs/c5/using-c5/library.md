@@ -60,7 +60,9 @@ Open one and its **Schedule runs** section shows:
 - **The schedule**, as a link back to it on the Schedules page, with what it does
   (**Task**, **Recipe** or **Request**), **paused** if it is paused, and when it runs next.
 - **Its runs** underneath, newest first, each with its date and time and how it went.
-  Click a run to open it.
+  Click a run to open it. A run closed from the board, or stopped while C5 was finishing
+  it, shows the outcome it really had (see
+  [How a run's outcome is counted](/c5/using-c5/analytics#how-a-runs-outcome-is-counted)).
 
 The ten newest runs show first. **Show all N runs** shows the rest, and **Show fewer** folds
 them away again. A schedule that has not run yet says _No runs yet_. The project's

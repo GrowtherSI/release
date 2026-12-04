@@ -76,7 +76,9 @@ right now?" at a glance:
 - How many tasks are running, waiting, and finished
 - What your agents are working on this minute
 - What you have spent today and how that compares to your budget
-- Anything that needs your attention, like a task waiting for your approval
+- Anything that needs your attention, like a task waiting for your approval. A run
+  waiting for your answer stays waiting: C5 does not close it on its own while your question
+  is open
 
 If something looks wrong, Overview is where you will notice it first. Click any card to
 jump to the full area behind it.
@@ -102,7 +104,9 @@ Here is the normal path work takes through C5:
 3. Your agents follow the rules you set in **Settings** and **Security**.
 4. Spending is counted against the limits you set in **Ops**.
 5. Finished work lands in your **Library**.
-6. **Analytics** and **Monitor** tell you how it all went.
+6. **Analytics** and **Monitor** tell you how it all went. A run you cancel, move to
+   **Blocked** or archive is counted with the outcome it really had (see
+   [How a run's outcome is counted](/c5/using-c5/analytics#how-a-runs-outcome-is-counted)).
 
 ## Where to go next
 
