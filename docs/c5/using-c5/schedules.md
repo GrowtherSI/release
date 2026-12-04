@@ -107,6 +107,10 @@ after the schedule, and files every run there. You do not need to make one yours
 - In **Add Schedule**, the same line says _Saving creates a project for this schedule's
   runs_ until you save.
 
+A schedule files its runs only under a project of its owner's. If a schedule you make names a
+project that is not yours — a colleague's, or one with no owner, which is an
+administrator's — the runs are not filed there, and the schedule gets a project of its own.
+
 ### Each run is told what came before
 
 When a run starts, C5 adds a short list to its instructions: the schedule's runs from the
@@ -122,7 +126,9 @@ So you can write the rule straight into your instructions:
 An agent that needs more than the summary can use the **read_prior_runs** tool: it gives a
 longer piece of each earlier result, reaches runs older than a month, and can search earlier
 runs' titles, instructions and **Send Request** answers ("did we ever suggest risotto?"). It
-only reads, and only runs in your own workspace.
+only reads, and only runs in your own workspace. Both the list and the tool show only runs
+and Library items the schedule's owner may read: a teammate's agent never sees another
+person's or an administrator's runs, even by naming their schedule or project.
 
 A task you add to the schedule's project yourself is read back alongside its runs.
 
@@ -284,7 +290,11 @@ agent may do without asking is set in **Settings › Extensions** (see
 - **In a Send Request schedule**, nothing waits. An action that needs a person's approval is
   refused at once, and the request carries on without it. The schedule's owner gets one
   notification for the request, starting _Refused without asking:_, that names the tool and
-  the agent an administrator would grant it to in **Settings › Extensions**.
+  the agent an administrator would grant it to in **Settings › Extensions**. Once the request
+  has read untrusted content, such a grant would give way to a person's approval again, so
+  the notification says instead that only an **Always** for that exact file or address would
+  work (where the action has one), or that the work must run from a task a person can
+  approve.
 - **In a Create Task or Use Recipe schedule**, the task asks as any task does (see
   [When an agent asks](/c5/security/permissions#when-an-agent-asks)): an administrator at the
   machine answers. If nobody answers in time, the task stops and waits in **To Do**, and
@@ -401,6 +411,17 @@ With **After untrusted content** at its default, **On (recommended)**:
   [What changes once work has read it](/c5/security/guardrails#what-changes-once-work-has-read-it).
 - **What C5 learns** from these runs waits for an administrator in **Labs › Review**.
 
+**If the Guardian cannot be reached.** With **Guardian Vetting** on but its model down or not
+set up, scheduled work keeps going on C5's own checks, the same ones used with vetting off
+(below), for two kinds of action only: searches, and work inside the run's own task — saving
+the article in its own folder, saving images and files from addresses it was shown, and
+recording its own deliverables and notes. Commands, addresses the run was never shown,
+writes outside the task (such as a code folder), changes to other tasks or projects, and
+tasks someone started by hand are still refused until the Guardian answers again.
+Administrators get one notification per outage, _Guardian unavailable — scheduled work uses
+C5's own checks_, which closes by itself, with a note, as soon as the Guardian answers again;
+a later outage sends a new one. Searches made this way are not listed as Guardian blocks.
+
 **If Guardian Vetting is off** (**Settings › Budget**, administrators only), a task or
 schedule that has read untrusted content does not open addresses it was not given or run
 commands.
@@ -429,7 +450,9 @@ was not done. (A **Send Request** schedule refuses such an action at once too, a
 still waits for your answer.
 
 Each run that skipped something sends its owner one notification, in **Tool Activity**,
-headed _Not run after untrusted content:_ and the tool's name, with two buttons:
+headed _Not run after untrusted content:_ with how many actions were skipped and which tools
+(for example _3 actions (write_file, create_deliverable, update_task)_), with two buttons. A
+**Send Request** schedule has no run or steps, so it gets neither button.
 
 - **Allow for this run** first lists every action the run skipped: the tool and its full
   details, with secrets hidden. **Allow these N actions once** (**Allow this action once**,
@@ -444,7 +467,11 @@ Some actions are listed with _Needs a person's approval each time (for example, 
 runs as code): it cannot be allowed from here._ These are writes to a file that runs as code
 or a hidden file (a script, a git hook, a build or CI pipeline file, an editor's or SSH
 settings), a request for a tool or web access the agent does not have (**Tool & Web
-Escalation**), and every action of a run where a safety scan flagged what it read. **Re-run
+Escalation**), and every action of a run where a safety scan flagged what it read. An action
+you cannot see whole is listed too but cannot be allowed from here, since allowing it would
+approve what you never saw: one too long to show in full (a long command, a file with long
+content), or one with any part hidden (a secret, or everything that looks like a private
+key). **Re-run
 step** still runs the step again, but it skips them again; to have one done, do the work as a
 task you start yourself, where C5 can ask you.
 
@@ -466,7 +493,9 @@ sources (or **Read flagged content**, when a safety scan flagged some of it), in
 details and on the **Task Orchestration** tab. Open it to see the sites and kinds of source
 it read, and whether some of it came from earlier work. An administrator at the machine can
 **Mark trusted**, with a reason that is kept in the [audit trail](/c5/security/audit-trail);
-the work then gets the usual checks again until it reads untrusted content again.
+the work then gets the usual checks again until it reads untrusted content again. That
+holds: a later run reading the earlier runs' results, or an agent reading or listing the
+task, does not mark it again.
 
 ## ROI Trackers & System Audits
 

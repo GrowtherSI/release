@@ -92,8 +92,12 @@ refused, without asking anyone.
   only if the address's host is on this list, whether or not Network Containment is on. It is
   a list of its own, separate from **Allowed Domains**, and it starts empty, so every address
   is refused until an administrator adds its host. Wildcards like `*.example.com` work here
-  too. The check sees only addresses written into the action itself, not what the System
-  Control program opens by any other route.
+  too. The check covers an address however it is written into the action: with `http://` or
+  `https://`, with another prefix (`ftp://`, `//`), typed as plain text such as
+  `example.com/page` into a browser's address bar, or as an IP address. Text that looks like
+  an address, such as a file name (`report.pdf`), is treated as one too: add the host to the
+  list, or type it another way. The check sees only addresses written into the action itself,
+  not what the System Control program opens by any other route.
 - **Allow a refused host in one click** — When an action is refused for its host,
   administrators get a notification naming the run and the address, with an
   **Allow _host_ for System Control** button that adds that one exact host. After three
@@ -159,6 +163,11 @@ default, and only an administrator can turn it off. While it is on:
     instead (the result says so), and asking for a page's links is refused. Agents are told
     to take article links from web search instead.
 - Each page read costs one extra model call.
+- When an agent saves a page's main image while reading it, C5 names the saved file (for
+  example `web-image-1a2b3c4d.png`) unless the agent gives it a name — never after the
+  image's address or the page's title, which the page chooses.
+- A page the reader could not read is read again on the next try, and turning the reader on
+  takes effect at once: a page read earlier with the reader off is read again through it.
 
 Asking for a downloaded document's own text needs the same approval, with the same prompt,
 whatever this switch says.
@@ -188,7 +197,8 @@ That covers an address the agent wrote itself — a guessed article link, one it
 search, the source it gives for a download, or one in a goal it rewrote — and any address in
 a task a person did not write: a task created from chat or by an agent, or a follow-up recipe
 step's brief, which is built from the earlier step's results. A follow-up step still counts
-the addresses a person wrote in the first task. It applies to reading pages, downloading
+the addresses a person wrote in the first task, and an address a person wrote is recognised
+as theirs even when the agent opens several pages at once at the start. It applies to reading pages, downloading
 documents and saving images, and to an extension's page-reading tool: unless the tool takes
 the address in a plain address field, C5 treats it as one the work was not given.
 
@@ -200,10 +210,14 @@ the conversation reads untrusted content (below).
 Web pages, search results and other outside content can contain text written to steer an
 agent. C5 remembers which work has read such content — a web page or search, a result from an
 extension (MCP server), memory included, an image from the web, a command that fetched
-anything over the network, or a note, file or task that such work wrote — and treats that
+anything over the network, or a note, file, task or video that such work wrote (a video made
+from a web picture counts too) — and treats that
 run, scheduled request or chat differently from then on. A task created by such work starts
 out treated the same way, and so does every later run of the task. Runs, tasks, chats and
-Library items from before C5 kept this record count as having read untrusted content.
+Library items from before C5 kept this record count as having read untrusted content. Reading
+such a file counts only when the read succeeds: a file that is gone, or a read C5 refused, does
+not mark the work. A task's files count wherever they are kept, including the folder C5 uses
+for a task whose title was cleared.
 
 Everything sent to an agent on an agent gateway (OpenClaw, Hermes Agent, PicoClaw) counts from
 the start, because the agent's own tools run inside the gateway where C5 cannot check each
@@ -214,8 +228,9 @@ the same when you hover it.
 A task's details and the Orchestration tab show **Read untrusted content: N sources** for such
 work, listing the sites and kinds of source. An administrator, using C5 on the machine itself,
 can **Mark trusted** there, with a reason that is kept in the
-[audit trail](/c5/security/audit-trail). A chat starts again with
-**Start a fresh conversation**.
+[audit trail](/c5/security/audit-trail). That holds until the work reads untrusted content
+again: an agent later reading or listing the task, or a scheduled run reading earlier runs'
+results, does not mark it again. A chat starts again with **Start a fresh conversation**.
 
 ### The After untrusted content setting
 
@@ -232,6 +247,15 @@ administrator, using C5 on the machine itself, can change it.
 Choosing **Observe only** or **Off** says what it exposes before it is saved. Going from
 **Strict** back to **On** is labelled **Switch to On**, and says that shell commands, searches
 and links the work was not given will be checked first instead of asking a person.
+
+Below the choices, an administrator sees **How C5 decides**, a table of what happens to each
+kind of action in **On** and in **Strict**, with a person present or with nobody watching;
+**What On would have done**, which, while the mode is **Observe only**, lists the last 30 days
+of actions **On** would have asked about, refused or checked, with a **Switch to On** button;
+and **Recent escalations**, the latest actions the protection refused or held for a person,
+each linked to its task with the rule in plain words — never the addresses, search words or
+other details of the call. When the record is too long to search in full, it says older
+escalations may be missing. Other people see none of this.
 
 ### What changes once work has read it
 
@@ -267,6 +291,27 @@ With the setting **On**:
   **Labs › Review**. See [How C5 learns](/c5/agents/how-c5-learns).
 
 There is no exemption for any agent.
+
+### When the Guardian cannot be reached
+
+With **Guardian Vetting** on, a Guardian that cannot be reached (its model is down or not
+set up) is treated as no answer, and what needs its check is refused — with two exceptions
+for scheduled work, which nobody is there to unblock. Its searches use C5's own check, the
+same one used when vetting is off (below), and the work it does inside its own task — saving
+the article in its own folder, saving images and files from addresses it was shown,
+recording its own deliverables and notes — goes ahead on C5's own checks. Commands,
+addresses the run was never shown, writes outside the task (such as a code folder), changes
+to other tasks or projects, and tasks someone started by hand are still refused until the
+Guardian answers again.
+
+Administrators get one notification per outage, _Guardian unavailable — scheduled work uses
+C5's own checks_. It closes by itself, with a note, as soon as the Guardian answers again,
+and a later outage sends a new one. Searches made this way are not listed as Guardian
+blocks.
+
+The Guardian's checks carry only what it needs to judge a call, not C5's general
+instructions for writing deliverables, which led some Guardian models to answer in prose that
+C5 read as a refusal. Fewer actions are refused for no reason when the Guardian is on.
 
 ### When Guardian Vetting is off
 

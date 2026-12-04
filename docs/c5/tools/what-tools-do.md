@@ -50,6 +50,11 @@ in **Settings › Extensions**:
 If you answer **Always Allow** for a tool at **Prompt** or **Disabled**, C5 tells you that
 your answer is saved but will not take effect while the tool stays there.
 
+Above the list, the panel says in one line what changes once work has read untrusted
+content: _After work reads untrusted content, On and Always no longer cover changes outside
+the task, MCP writes or task changes, and shell commands run only offline after a Guardian
+check._ (See [After untrusted content](#after-untrusted-content).)
+
 C5 stops and asks before anything risky — deleting things, spending money, sending data
 off your computer. You get a clear message describing exactly what it wants to do.
 
@@ -69,7 +74,8 @@ Beyond asking you, C5 has guards that work on their own:
 - **The same web request is not made twice in one task.** While a task runs, a
   `web_search` or `read_url` that asks for exactly what was already fetched in the last 15
   minutes gets the earlier answer, and two steps asking for the same thing at once share one
-  request. A `read_url` that attaches the page's image always fetches afresh.
+  request. A `read_url` that attaches the page's image always fetches afresh, and so does a
+  page the quarantined reader could not read, or one read before the reader was turned on.
 - **A busy search provider is waited for.** When Brave search answers that too many
   requests were made, C5 pauses — for as long as Brave asks, when it says — and tries
   again, up to three times, holding back other searches meanwhile, instead of failing the
@@ -92,6 +98,18 @@ write without asking only inside the task's own folder. A write anywhere else �
 **On**, or a folder an administrator listed under **Permitted Directory Paths**), or asks
 first. Files an agent writes by putting them in its answer follow the same rules: one it
 may not write is not written, and the task notes why.
+
+A write is judged by where it really lands. A file name in the task's folder that is a
+shortcut (a symbolic link) pointing outside it, or a broken one, counts as a write outside
+the task: it is refused, or asked about like any other such write, never saved through the
+link into your home folder. The same holds for `save_attachment_to_file`, `attach_file`,
+`render_svg` and `render_video`. A shortcut that stays inside the task's folder still works.
+
+A note, document or deliverable an agent creates without naming a task
+(`create_note`, `create_document`, `create_deliverable`) is attached to the task it is
+working on, in a task run or a scheduled task alike. It can be linked only to a task,
+project or note its person may change (see
+[Who owns the work](/c5/security/permissions#who-owns-the-work)).
 
 A missing file's **Regenerate** button, and regenerating all missing files, follow the
 same rules. When the agent's permissions do not allow writing a file, C5 says so instead of
@@ -133,7 +151,8 @@ scheduled work gets the summary, and the download is still saved to the task.
 **An address the work was not shown is checked.** In tasks and schedules, an agent may
 open a web address without a check only when the work was shown it: a person wrote it in
 the task, a web or image search returned it, or a page the agent read linked to it or
-pictured it. Any other address — one the agent wrote itself, or one in a task an agent
+pictured it — an address you wrote counts even when the agent opens several pages at once
+at the start. Any other address — one the agent wrote itself, or one in a task an agent
 wrote — is checked by the Guardian first, and refused if the Guardian blocks it or gives no
 answer, or if **Guardian Vetting** is off. This covers reading pages, downloading
 documents and saving pictures, and an extension's page-reading tool that is given its
@@ -174,17 +193,29 @@ macOS and Linux:
 - **It cannot read secrets**: C5's settings file with your provider keys, its databases and
   device key, the agent gateways' sign-ins, and common stores of credentials such as your
   SSH keys, cloud and GitHub command-line sign-ins, keychains and browser profiles.
+- **It says where it may write.** A command that fails because it tried to write somewhere
+  it may not (on a Mac, the shared `/tmp`, for example) is told so, with the folders it may
+  write in, so the agent tries again in the right place.
+- **Build tools keep working.** Compilers and package tools (clang and swiftc, `go`, pip,
+  npm, pnpm 11 or later, yarn, uv, bun, deno, cargo) keep their caches in the command's own
+  temporary folder, so every command starts with an empty cache and a first build may take a
+  little longer. See [Egress gateway](/c5/security/egress-gateway#run_command-is-confined-by-default).
 - **Git cannot be turned against you.** In a folder that is not the task's own (your Code
-  Directory, or a folder you approved), the git hooks and git settings stay read-only, its
-  submodules' included, so a command cannot plant something your own `git` would run later.
-  `git commit` and everyday git work still work there; updating submodules and creating git
-  worktrees from an agent's command do not, so do those yourself.
+  Directory, or a folder you approved), the git hooks and git settings stay read-only — its
+  submodules' (on Linux, submodules inside submodules too), hooks the project keeps in its own
+  files (husky's `.husky` folder, a `.githooks` folder), and those of every other project kept
+  inside that folder — so a command cannot plant something your own `git` would run later.
+  `git commit` and everyday git work still work there; updating submodules, creating git
+  worktrees, and setting up or editing hooks from an agent's command do not, so do those
+  yourself. On Linux, a command is refused when the folder is too large to check every
+  project in it.
 - **Nothing runs a command for it.** On a Mac it cannot open apps, files or web addresses
   (`open`), change any app's preferences (`defaults write`) or control other apps with
   AppleScript; on Linux it cannot ask the desktop's message bus or your user's systemd to
   start a program. On every computer it cannot use a running terminal multiplexer or editor
-  server (tmux, GNU screen, zellij, Emacs, Neovim, kitty, WezTerm), or connect to the agent
-  gateways on this computer.
+  server (tmux, GNU screen, zellij, Emacs, Neovim, kitty, WezTerm), connect to the agent
+  gateways on this computer, use a container engine such as Docker or Podman, or, on a Mac
+  with **Remote Login** on, `ssh` into this same computer.
 - **Its network goes through C5's [egress gateway](/c5/security/egress-gateway)**, which
   applies your network rules and records each connection. Web downloads over HTTPS
   (`git clone https://…`, `npm`, `pip`) still work, and so do services on this machine
@@ -202,9 +233,10 @@ fetched, so every command counts.
 explicit grant: that agent's **Always Allow**, an **Always** for that exact command, or the
 tool at **On**. A grant never covers code that was written or changed while the task was
 running, however the command gets to it — a script run by name or without its extension
-(`bash deploy`), a script in another folder the command moves into, a build or test tool
-(`make`, `npm test`, `pytest`) whose files the task changed, a git hook, or an older script
-moved into place: C5 asks first. Reports and data files the task wrote do not count. An
+(`bash deploy`), a script in another folder the command moves into, a file written beside
+the script it runs, code the task added to its dependencies (`node_modules`, a Python
+virtual environment), a build or test tool (`make`, `npm test`, `pytest`) whose files the
+task changed, a git hook, or an older script moved into place: C5 asks first. Reports and data files the task wrote do not count. An
 approval covers the script as it was when you gave it; if the task changes it afterwards,
 the command asks again. A **Send Request** schedule has nobody to ask, so a command there
 that would run a script the request wrote or changed is skipped at once, with a
@@ -240,19 +272,26 @@ from the web:
   `render_svg` instead, and a task that asks for a video is told when it is planned that
   ffmpeg was not found, so it delivers the frames and a storyboard rather than a video.
 - **`analyze_image`** and **`analyze_video`** let an agent look at a picture or a video in
-  the task. A picture from the web, and any picture looked at by work that has read
-  untrusted content, is shown only to a model with no tools of its own — a cloud or local
-  model — never to an OpenClaw, Hermes Agent or PicoClaw agent. The same goes
-  when C5 describes a Library picture that came from the web or was made from one, such as
-  one you attach in chat or to a new task, even with a gateway agent selected in chat. With
-  no such model set up for pictures, the analysis is refused with a message saying why,
-  and an attached picture shows that its analysis failed.
+  the task. They can use only the task's own pictures and ones the person the agent works
+  for may open in the Library, in the same workspace. A picture from the web — or made from
+  one, such as a video rendered from a web picture — and any picture looked at by work that
+  has read untrusted content, is shown only to a model with no tools of its own — a cloud or
+  local model — never to an OpenClaw, Hermes Agent or PicoClaw agent. The same goes
+  when C5 describes a Library picture that came from the web or was made from one — with the
+  Library's **Analyze** button, or one you attach in chat or to a new task — even with a
+  gateway agent selected in chat. With no such model set up for pictures, the analysis is
+  refused with a message saying why, and an attached picture shows that its analysis failed.
+  A task or schedule never sends a picture to Hermes Agent or PicoClaw to be described, even
+  when one leads your chat list: it uses an OpenClaw agent or a model that can see images,
+  or refuses with a message saying so.
 - **`fetch_web_image`** downloads one image from an address into the task, as an attachment
   with a readable file name and a line naming where it came from. Any agent may use it — a
   planner, reviewer or manager included — when its permissions allow. To find a page's main
   image, `read_url` reads the image the page itself names for sharing (its Open Graph,
   Twitter Card or Schema.org image) and can attach it, even while the reader keeps the
-  image's address from the agent. Reading a page asks nothing in a task run C5 started, but
+  image's address from the agent; with the reader on, C5 names the saved file itself (for
+  example `web-image-1a2b3c4d.png`) unless the agent gives a name, never after the image's
+  address or the page title. Reading a page asks nothing in a task run C5 started, but
   a `read_url` that attaches the image saves a file, so it is treated like
   `fetch_web_image`: it asks for approval unless a grant or its master switch covers
   `read_url`, and the guardian checks it. Both follow the address check in
@@ -268,7 +307,8 @@ Web pages, search results, results from an extension (MCP server), pictures from
 and files downloaded from it were written by people you do not know, and some are written
 to trick an agent. C5 calls that **untrusted content**, and it remembers which chats, task
 runs and scheduled runs have read it. What such work writes, and any task it creates,
-counts as untrusted too. So does everything sent to a gateway agent, and so do work and
+counts as untrusted too, and so does reading such a file — or listing a folder that holds
+one, since a file's name can carry instructions. A read that fails does not count. So does everything sent to a gateway agent, and so do work and
 files from before C5 kept this record. Under the default setting, once work has read
 untrusted content:
 
@@ -284,6 +324,8 @@ untrusted content:
   likely injection. An **Always Deny** still refuses.
   Reading, the run's own deliverable and notes, and writing in the task's folder are
   unaffected, and an approval you give here does not use up a grant's remaining uses.
+  `create_task` from work started without a task asks a person too, since it files an
+  ordinary board task; work serving a task still files its sub-tasks held for a person.
 - **Commands run checked and offline.** A command still runs on its grant, but only after
   the Guardian checks it, told what the work read. It gets no network at all, not even
   this computer's own services, and it may write only where any command may (see
@@ -307,6 +349,11 @@ untrusted content:
   (DuckDuckGo), never to xAI, which hands a search to a model that can open pages; with
   xAI as your only search provider, search reports that it is unavailable. A search tool
   from an extension, such as a SearXNG or Brave MCP server, is skipped there.
+- **If the Guardian cannot be reached**, scheduled work keeps searching the same way, and
+  goes on doing the work inside its own task (saving its article, the images and files it
+  found, its own deliverables and notes); commands, new addresses and anything outside the
+  task are refused until the Guardian answers again. See
+  [When the Guardian cannot be reached](/c5/security/guardrails#when-the-guardian-cannot-be-reached).
 - **The approval prompt says why.** It opens with **Read untrusted content** (or **Read
   content a safety scan flagged**), naming the sites or kinds of source the work read, and
   says when the action would otherwise have run without asking. The waiting row in **Tool
