@@ -534,7 +534,10 @@ skips it again.
 A task or run that has read untrusted content shows **Read untrusted content**, with how many
 sources (or **Read flagged content**, when a safety scan flagged some of it), in the task's
 details and on the **Task Orchestration** tab. Open it to see the sites and kinds of source
-it read, and whether some of it came from earlier work. An administrator at the machine can
+it read, and whether some of it came from earlier work. The same mark shows above a **Send
+Request** answer when you open it with **Read** on its card in **Done**, or from the run list in
+the schedule's project in the Library, so text the answer picked up from a web page or a
+file from the web does not look like C5's own. An administrator at the machine can
 **Mark trusted**, with a reason that is kept in the [audit trail](/c5/security/audit-trail);
 the work then gets the usual checks again until it reads untrusted content again. That
 holds: a later run reading the earlier runs' results, or an agent reading or listing the

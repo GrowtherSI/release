@@ -258,7 +258,8 @@ call. Its card in **Fleet › Roster** and a task's details, when its run was se
 the same when you hover it.
 
 A task's details and the Orchestration tab show **Read untrusted content: N sources** for such
-work, listing the sites and kinds of source. An administrator, using C5 on the machine itself,
+work, listing the sites and kinds of source. So does a scheduled **Send Request** answer you
+open with **Read** on its Done card or from its schedule's project in the Library. An administrator, using C5 on the machine itself,
 can **Mark trusted** there, with a reason that is kept in the
 [audit trail](/c5/security/audit-trail). That holds until the work reads untrusted content
 again: an agent later reading or listing the task, or a scheduled run reading earlier runs'
