@@ -179,6 +179,17 @@ existing** from your Library):
   [After a run reads untrusted content](#after-a-run-reads-untrusted-content)). A **Send
   Request** schedule gets such a file as its short web reading too, and a picture from the
   web, or one made from web content, as its description rather than the picture itself.
+- **Descriptions stay C5's own.** A file's **AI Analysis** in a schedule's instructions is C5's
+  saved description of a file you may open, never the text your browser sent. One from the
+  web, or made from web content, is marked as untrusted, and each run it starts counts as
+  having read untrusted content from the start. The AI that names, tags and sizes up each run
+  does not see that description, a file's name is shown to the agents on one shortened line,
+  and a web address that appears only in a description is checked before it is opened, as
+  one the agent was not given.
+- **Deleting a schedule keeps the mark.** If you delete a schedule while one of its runs is
+  still waiting to start, the files that run is given keep their record of coming from the
+  web and stay marked as untrusted, so the run still reads them as their safety-checked
+  summary, not as your own uploads.
 
 ## Running recipes after each task
 

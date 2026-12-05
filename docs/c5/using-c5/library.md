@@ -145,6 +145,12 @@ the ones its agents made. Its header counts them, **Attachments (N)**.
   **AI Analysis** is the short reading C5 made when it was fetched (or says it was flagged
   as possible prompt injection). A picture or document made from web content is analysed
   only by a model with no tools of its own, and the analysis is refused when none is set up.
+  C5 goes by the type the stored file really has, so a document from the web always gets its
+  summary. Asking for a stored file's analysis first checks that you may open that file; if
+  you may not (it is another person's, or in another workspace), C5 analyses only the copy
+  your browser sent, as it would a new upload, and tells you nothing about the stored file:
+  not where it was fetched from, not its saved analysis, and not whether it came from the
+  web.
 - **Download several.** Tick them and press **Download Selected (N)**: C5 saves them one
   after another, each under its own name. Your ticks stay while you search, so you can
   gather files from several searches. Ticking and downloading need only **View** on
@@ -297,6 +303,14 @@ riskier actions no longer run on a blanket approval: you are asked first, and sc
 work skips them and carries on. An administrator at the machine sets how strict this is,
 on the **After untrusted content** card in **Settings › Extensions**; it starts at **On
 (recommended)**. See [Permissions](/c5/security/permissions).
+
+The same goes for a file's **AI Analysis** when you attach the file to a message, task or
+schedule. C5 uses its own saved analysis of a file you may open, never the text your browser
+sent, and a file you may not open adds nothing. The analysis of a file from the web, or of
+one made from web content, is marked as untrusted wherever it is used. Reused in chat, a
+file fetched from the web reaches the chat model as its saved, safety-checked summary, never
+its full text, and is left out with a short note if it was flagged as possible prompt
+injection. See [Sharing files](/c5/using-c5/chat#sharing-files).
 
 ### Pictures from other websites
 

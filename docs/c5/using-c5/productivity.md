@@ -165,6 +165,11 @@ or offline, or it takes too long — the task is created as if the check had pas
 description the Intent Wizard has already sharpened, and that you have not changed since,
 is usually not checked again.
 
+The check, and the AI that names, tags and sizes up the new task, never see the
+**AI Analysis** of an attached file from the web or one made from web content: that part is
+left out of what they read, and the rest of the request is checked as usual. The task itself
+keeps it, marked as untrusted.
+
 The same check runs when you click **Auto Create** on a task card in
 [Chat](/c5/using-c5/chat#asking-for-something), with the same box and the same choices.
 
@@ -193,6 +198,11 @@ content itself: a step that is given one counts as having read it (see
 picture, C5 describes it only with a model that has no tools of its own, one of your
 [model providers](/c5/configuration/model-providers). If none of them can read pictures, the
 picture cannot be described: it is ringed in red, and says so when you point at it.
+
+Such a file's **AI Analysis** is marked as untrusted everywhere the task uses it: in the
+agents' steps, and in the reviews and the final check that judge the work, which also count
+the task as having read untrusted content. Its name is shown on one shortened line, so a
+file's name cannot add text of its own to those checks.
 
 ### Picking a recipe
 
@@ -400,6 +410,11 @@ Post-completion recipes wait until the task is approved and moves to **Done**:
 
 You can add, remove, or reorder post-completion recipes at any time before the task is
 **Done**.
+
+A recipe step lists the files it is handed. For a file from the web, or one made from web
+content, it does not copy the file's **AI Analysis** into its own request, and the step
+starts out counted as having read untrusted content; its agents still get the file, marked
+as untrusted.
 
 ### Setting up a recipe list
 

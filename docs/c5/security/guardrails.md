@@ -206,8 +206,33 @@ as theirs even when the agent opens several pages at once at the start. It appli
 documents and saving images, and to an extension's page-reading tool: unless the tool takes
 the address in a plain address field, C5 treats it as one the work was not given.
 
+An address that appears only in an attached file's **AI Analysis** is not one a person
+wrote, so it is checked the same way.
+
 Scheduled news and research keep running without asking anyone. Chat is not affected until
 the conversation reads untrusted content (below).
+
+### Descriptions of files from the web
+
+The **AI Analysis** of an attached file travels with a chat message, a task, an Intent Wizard
+request or a schedule. C5 always uses its own saved analysis of a file the person may open,
+never text the browser sent, and a file they may not open adds nothing. For a file from the
+web, or one made from web content:
+
+- Its analysis is marked as untrusted wherever an agent, a review or the final check reads
+  it, and the task, run or recipe step it comes with counts as having read untrusted content
+  from the start.
+- The Intent Wizard refines such a request only with a model that has no tools of its own,
+  and says so when none is set up.
+- The quick checks before a task is created, and the AI that names, tags and sizes up a task
+  or a scheduled run, never see it. A recipe step lists the file without copying its
+  analysis.
+- Its name is shown on one shortened line, so a name cannot add text of its own.
+- Reused in chat, a file fetched from the web reaches the chat model as its saved summary,
+  marked as untrusted, and one flagged as possible prompt injection is left out with a note.
+  A picture from the web, or made from web content, goes with a note that it is untrusted.
+- A file handed to a waiting run when its schedule is deleted keeps its record of coming
+  from the web.
 
 ## 6. After untrusted content
 

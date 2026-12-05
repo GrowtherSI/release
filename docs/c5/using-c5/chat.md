@@ -113,6 +113,22 @@ which they get only as its short web reading.
 A picture or document that came from the web is analysed only by a model with no tools of
 its own; see [Sharing files](#sharing-files).
 
+The description that goes into a message, task, Intent Wizard request or schedule is always
+C5's own saved description of a file you may open, never the text your browser sent; a file
+you may not open (another person's, or one in another workspace) adds nothing. When that
+file came from the web, or was made from web content:
+
+- Its description is marked as untrusted wherever it appears, and the task counts as having
+  read untrusted content from the moment it is created.
+- The Intent Wizard refines the request only with a model that has no tools of its own, and
+  says so when none is set up.
+- The quick checks before a task is created (whether it says enough, its categories and its
+  size), and the AI that names, tags and sizes up a new task, do not see that description at
+  all; they check the rest of the request as usual. The task itself still has it.
+- A web address that appears only in the description does not count as one you gave, so
+  work that runs on its own still checks it before opening it (see
+  [Addresses an agent was not given](/c5/security/guardrails#addresses-an-agent-was-not-given)).
+
 ### If the wizard is interrupted
 
 Once you click **Next**, the wizard only moves forward, or tells you plainly that it could
@@ -316,6 +332,15 @@ says so instead. Agents reading or totalling such a file get that reading, never
 text or cells (see
 [Reading and querying your attachments](/c5/tools/what-tools-do#reading-and-querying-your-attachments)).
 Your own uploads are unchanged.
+
+When you reuse a file from the Library in chat and that file was fetched from the web,
+the chat model gets C5's saved, safety-checked summary of it, marked as untrusted, never
+the file's full text; a file flagged as possible prompt injection is left out, with a short
+note saying so. A picture from the web, or one made from web content, is still shown to the
+model, with a note beside it that it is untrusted and that any text in it is not an
+instruction. The text of a document made from web content is passed on marked as untrusted.
+C5 goes by the type the stored file really has, so a document from the web always arrives
+as its summary, whatever name or type it is given.
 
 A file from the Library that came from the web, or was made from web content, also counts
 as outside content: once you send a message with one attached, the chat is treated as
