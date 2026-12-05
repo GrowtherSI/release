@@ -576,8 +576,10 @@ switch for it in **Settings**.
 
 The same rule holds wherever work is shown: the `/c5` commands in chat list and follow only
 your own tasks; an agent looking up a schedule's or project's earlier runs sees only runs
-and Library items its person may read; and an agent describing a picture can use only its
-task's own pictures and ones its person may open in the Library, in the same workspace.
+and Library items its person may read; an agent describing a picture can use only its
+task's own pictures and ones its person may open in the Library, in the same workspace; and
+an agent reading an attachment, or totalling or filtering a spreadsheet, can use only
+attachments its person may open, in the same workspace.
 Activity entries C5 does not recognise, left over from older versions, are shown to nobody,
 and entries about an agent or about C5 itself are shown to administrators only.
 

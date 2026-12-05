@@ -82,8 +82,9 @@ When you attach a file — whether a photo, a PDF, a spreadsheet, a Word or Powe
 document, a text or log file, a code or config file, a database, or an archive — C5 writes
 a short **AI Analysis** briefing of it. For raster images, a vision model describes what
 the picture shows; for documents, spreadsheets, logs, code, databases, SVG graphics, and
-archives, a separate tool-free quarantined analyst extracts the structure and content and
-writes a concise summary (treating file contents strictly as data, never as instructions).
+archives, C5 extracts the structure and content and a model writes a concise summary, told
+to treat the file's contents strictly as data, never as instructions. A file from the web,
+or made from web content, is handled more strictly; see [Sharing files](#sharing-files).
 
 While files are being analyzed in the composer, on a **Create Task** card, in the task
 window, or in the **Schedules** modal:
@@ -106,10 +107,11 @@ As each description lands, C5 folds it into the `# Attachments` section
 (`<attachment id="..." name="...">...</attachment>`) of the Intent Wizard, **Enhanced Task
 Context**, and final task description, so the Intent Wizard and Planner start with full
 awareness of every attached file. Downstream specialists still read the raw files directly
-with tools when doing exact quotes, clauses, or calculations.
+with tools when doing exact quotes, clauses, or calculations — except a file from the web,
+which they get only as its short web reading.
 
-A picture that came from the web is described only by a model with no tools of its own; see
-[Sharing files](#sharing-files).
+A picture or document that came from the web is analysed only by a model with no tools of
+its own; see [Sharing files](#sharing-files).
 
 ### If the wizard is interrupted
 
@@ -305,6 +307,15 @@ PicoClaw agent, even when that is the agent you are chatting with. If none of yo
 providers can read pictures, the description is refused; on a **Create Task** card the
 picture is then ringed in red and says so when you point at it (see
 [Attachments that are still being read](#attachments-that-are-still-being-read)).
+
+Documents follow the same rule. The **AI Analysis** of a PDF, spreadsheet, CSV or text file
+made from web content is written only by a model with no tools of its own, and refused when
+none is set up. One an agent fetched from the web is not analysed again: its analysis is the
+short reading C5 made when it was fetched, and a file flagged as possible prompt injection
+says so instead. Agents reading or totalling such a file get that reading, never its own
+text or cells (see
+[Reading and querying your attachments](/c5/tools/what-tools-do#reading-and-querying-your-attachments)).
+Your own uploads are unchanged.
 
 A file from the Library that came from the web, or was made from web content, also counts
 as outside content: once you send a message with one attached, the chat is treated as

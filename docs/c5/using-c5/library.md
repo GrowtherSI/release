@@ -141,7 +141,10 @@ the ones its agents made. Its header counts them, **Attachments (N)**.
   permission on Attachments can click the sparkle icon to generate or re-run the AI
   analysis, or the broom icon to clear it. When uploading files through **Add
   Attachments**, leaving the **Analyse** toggle on runs AI analysis on both images and
-  documents automatically.
+  documents automatically. A document an agent fetched from the web is not analysed again: its
+  **AI Analysis** is the short reading C5 made when it was fetched (or says it was flagged
+  as possible prompt injection). A picture or document made from web content is analysed
+  only by a model with no tools of its own, and the analysis is refused when none is set up.
 - **Download several.** Tick them and press **Download Selected (N)**: C5 saves them one
   after another, each under its own name. Your ticks stay while you search, so you can
   gather files from several searches. Ticking and downloading need only **View** on

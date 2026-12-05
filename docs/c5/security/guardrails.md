@@ -152,7 +152,11 @@ default, and only an administrator can turn it off. While it is on:
 - An agent that reads a web page gets a summary written by a separate model that has no
   tools — not the page itself, its list of links or its image address. A document an agent
   downloads (a PDF, a spreadsheet, a text or data file) always comes back as such a summary,
-  whatever this switch says, and is saved to the task.
+  whatever this switch says, and is saved to the task. Reading it later by its attachment,
+  totalling or filtering it as a spreadsheet, and its **AI Analysis** give the same summary,
+  never the file's own text or cells; a file flagged as possible prompt injection is not
+  analysed at all. The same holds for a file from the web that you add to a schedule, and
+  for the copy each of its runs is given.
 - An agent that asks for a page's own text or its list of links needs a person's approval
   every time. The prompt offers only **Approve Once** and **Deny**, because no saved
   **Always** can answer it. Declining reads nothing, and the agent is told it
@@ -216,7 +220,10 @@ run, scheduled request or chat differently from then on. A task created by such 
 out treated the same way, and so does every later run of the task. Runs, tasks, chats and
 Library items from before C5 kept this record count as having read untrusted content. Reading
 such a file counts only when the read succeeds: a file that is gone, or a read C5 refused, does
-not mark the work. A task's files count wherever they are kept, including the folder C5 uses
+not mark the work. Totalling or filtering a spreadsheet or CSV file counts the same way as
+reading it: your own file does not mark the work, while one that came from the web, was made
+from web content, or that C5 cannot identify does. An agent reads, totals or filters only
+attachments the person it works for may open, in the same workspace. A task's files count wherever they are kept, including the folder C5 uses
 for a task whose title was cleared.
 
 Everything sent to an agent on an agent gateway (OpenClaw, Hermes Agent, PicoClaw) counts from

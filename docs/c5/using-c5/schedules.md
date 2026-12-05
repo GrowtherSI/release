@@ -128,7 +128,9 @@ longer piece of each earlier result, reaches runs older than a month, and can se
 runs' titles, instructions and **Send Request** answers ("did we ever suggest risotto?"). It
 only reads, and only runs in your own workspace. Both the list and the tool show only runs
 and Library items the schedule's owner may read: a teammate's agent never sees another
-person's or an administrator's runs, even by naming their schedule or project.
+person's or an administrator's runs, even by naming their schedule or project. An older
+**Send Request** answer that was sent to one person is never read back as the result of a
+run that person does not own, so no run is given another person's private answer.
 
 A task you add to the schedule's project yourself is read back alongside its runs.
 
@@ -170,6 +172,13 @@ existing** from your Library):
 - Scheduled runs carrying non-image data attachments automatically route and fail over
   across C5-tool-capable coordinators so agents keep access to those tools even if a
   primary coordinator is unavailable.
+- **A file from the web stays marked as one.** A file from the web that you add from your
+  Library, and the copy each run is given, stays content from the web: agents get its short
+  web reading, never its own text or cells, and a run that is given one is treated as having
+  read untrusted content (see
+  [After a run reads untrusted content](#after-a-run-reads-untrusted-content)). A **Send
+  Request** schedule gets such a file as its short web reading too, and a picture from the
+  web, or one made from web content, as its description rather than the picture itself.
 
 ## Running recipes after each task
 

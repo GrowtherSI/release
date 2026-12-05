@@ -95,7 +95,7 @@ Beyond asking you, C5 has guards that work on their own:
 When you attach files to a chat task, Kanban task, or schedule, C5 generates a concise **AI
 Analysis** briefing for the Intent Wizard and Planner — and also exposes the full attached
 files to specialists through dedicated read-only tools so they never have to guess from a
-summary or a truncated preview:
+summary or a truncated preview (a file from the web is the exception; see below):
 
 - **`query_csv`** — inspects schema, filters, sorts, and computes exact aggregations
   (`sum`, `avg`, `min`, `max`, `count`, `p50`/`p75`/`p90`/`p95`, `group_by`, and
@@ -112,6 +112,32 @@ summary or a truncated preview:
 - **Review spot-checks.** Before a task passes review, C5's review and gate agents can
   spot-check key totals, quotes, and citations directly against the source attachments
   using these read-only tools.
+
+**Whose files.** These tools read only attachments the person the agent works for may open,
+in the same workspace: an agent working for one person cannot read, total or filter another
+person's attachment, even by naming it.
+
+**Files from the web.** A file an agent fetched from the web is never handed over as its own
+text or cells. Reading it by its attachment, or totalling or filtering it with `query_csv`,
+gives the agent the same short reading a separate model with no tools made when the file
+was fetched — the reading `fetch_web_file` gave. To see the exact text, a person must
+approve fetching the file again with its raw text; an agent can still work on the file with
+a command, whose output counts as untrusted content too.
+
+**Untrusted content.** Totalling or filtering your own spreadsheet or CSV file does not mark
+a task as having read untrusted content, and a task that has read untrusted content can
+still use `query_csv` like any other read. A spreadsheet that came from the web or was made
+from web content, or one C5 cannot identify, marks the task, as reading it would (see
+[After untrusted content](#after-untrusted-content)).
+
+**The AI Analysis of a file from the web.** The **AI Analysis** of a PDF, spreadsheet, CSV
+or text file that an agent fetched from the web is the short reading C5 made when the file
+was fetched. C5 does not open the file again to analyse it, and a file flagged as possible
+prompt injection says so instead of being analysed. A document made from web content, or
+saved by work that has read untrusted content, is analysed only by a model with no tools of
+its own — a cloud or local model, never an OpenClaw, Hermes Agent or PicoClaw agent — and
+the analysis is refused when none is set up, as for pictures (see
+[Pictures and video](#pictures-and-video)). Your own uploads are analysed as before.
 
 ## Writing files
 
@@ -309,6 +335,8 @@ from the web:
   Library's **Analyze** button, or one you attach in chat or to a new task — even with a
   gateway agent selected in chat. With no such model set up for pictures, the analysis is
   refused with a message saying why, and an attached picture shows that its analysis failed.
+  A document's **AI Analysis** follows the same rule (see
+  [Reading and querying your attachments](#reading-and-querying-your-attachments)).
   A task or schedule never sends a picture to Hermes Agent or PicoClaw to be described, even
   when one leads your chat list: it uses an OpenClaw agent or a model that can see images,
   or refuses with a message saying so.

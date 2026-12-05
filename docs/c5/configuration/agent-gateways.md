@@ -84,6 +84,11 @@ It also changes a few other things:
   Agent or PicoClaw, even when one leads your chat list: it uses an OpenClaw agent or a model
   that can see images, or refuses with a message saying so. A picture you attach to
   a message in a chat with a gateway agent is still sent to that agent with your message.
+- **Documents.** The **AI Analysis** of a PDF, spreadsheet, CSV or text file made from web
+  content, or saved by work that has read untrusted content, follows the same rule as a
+  picture: only a model with no tools of its own, never an OpenClaw, Hermes Agent or
+  PicoClaw agent, and refused when none is set up. One an agent fetched from the web is not
+  analysed again: its analysis is the summary C5 made when it was fetched.
 - **Learning.** When C5 learns rules from work that read untrusted content, or reviews what
   went wrong in such a run, it sends that work's text only to a model with no tools of its
   own, marked as untrusted, never to an OpenClaw, Hermes Agent or PicoClaw agent; with no
