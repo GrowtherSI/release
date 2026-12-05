@@ -211,8 +211,16 @@ the whole workspace for an administrator.
 > had already been delivered, or C5 had not started it yet, it starts straight away on a
 > fresh run.
 >
-> A task paused before C5 had started it says **Paused** on its card, with how to resume it.
-> Switching its AI off and on again does not resume it: only your own resume does. See
+> The pause holds even if the chat request that would start the task is still waiting its
+> turn, also for a task C5 had already done some preparation on, such as sharpening the
+> request or reading its attachments. The request does not start it, and the chat says so under your message: _This card is paused, so its work
+> was not started. Drag it to In Progress to resume it._
+>
+> A paused task says **Paused** on its card, with how to resume it, whether C5 had started it
+> or not. Switching its AI off and on again does not resume it: C5 tells you the card is
+> paused and nothing has started. Only your own resume does. If you archived or deleted the
+> task, restore it first: **Retry** and **Resume from this step** on its run say so and change
+> nothing. Restoring it into To Do or In Progress resumes its work. See
 > [Changing what happens next](/c5/using-c5/productivity#changing-what-happens-next).
 
 With `/c5 task` and `/c5 orch` you can add:

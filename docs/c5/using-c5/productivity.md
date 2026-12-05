@@ -67,6 +67,12 @@ into **In progress** and it stays there until someone moves it; C5 no longer sen
 to **To do** after a few idle minutes. A card with **AI Enabled** on that sits in **In
 progress** with nothing running is still moved back to **To do**, so C5 can start it again.
 
+You can switch AI on or off from a card's menu too: **Enable AI** or **Disable AI**, then
+confirm. **Disable AI** never leaves a card with nobody on it. The card stays with the person
+it is assigned to, or comes to you if nobody is, including a card that was started from chat.
+Switching AI on for a paused card does not start it (see
+[Changing what happens next](#changing-what-happens-next)).
+
 A sub-task that orchestration created waits in its own block under **To do** until you
 approve it. See [Sub-tasks](#sub-tasks).
 
@@ -545,9 +551,12 @@ card whose work had already finished, or that C5 had not started yet, starts fre
 straight away when you drag it to **In progress**. From then on, automatic recovery looks
 after it again.
 
-A card paused before C5 had started any work on it says **Paused** on the board: _Paused.
-Nothing starts until you drag it to In Progress._ Switching its AI off and on again does not
-start it.
+A paused card says **Paused** on the board: _Paused. Nothing starts until you drag it to In
+Progress._ That holds whether you paused it before C5 had started any work on it or while C5
+was working on it. Switching its AI off and on again does not start it. When you switch AI on
+for a paused card, from the card's menu (**Enable AI**) or in the card's details, C5 says so:
+_AI is on, but this card is paused, so nothing has started. Drag it to In Progress to resume
+it._
 Stopping work part-way also withdraws any sign-off question it was waiting on (see
 [Human review](/c5/using-c5/hitl#tasks)).
 
@@ -559,6 +568,11 @@ deleted list works the same way for both:
 - Dropped in **Blocked**, **Review** or **Done**, it comes back stopped, as you left it. C5
   does not restart it or move it out of Blocked. Drag it to **In progress** later and its
   work starts.
+
+While a card is archived or deleted, **Retry** and **Resume from this step** on its run do
+nothing except tell you to restore the card first: _This card is archived. Restore it first,
+then retry — restoring it into To Do or In Progress resumes its work._ Restoring it into **To
+do** or **In progress** is how you resume it.
 
 ## When an agent asks for approval
 
