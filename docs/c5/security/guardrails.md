@@ -224,7 +224,12 @@ web, or one made from web content:
   from the start.
 - The Intent Wizard refines such a request only with a model that has no tools of its own.
   With none set up, it goes ahead with the file described only by its shape, never its
-  words, unless [**Summarise Untrusted Files Without AI**](/c5/configuration/settings#tools) is off, when it stops and says so.
+  words, and its **Depth** and **Exclusions** fields say _Structural summary — made without
+  AI_; if [**Summarise Untrusted Files Without AI**](/c5/configuration/settings#tools) is off, it stops and says so instead.
+- A summary of a file's shape made without AI names the file's kind in C5's own fixed words
+  ("PNG image", "PDF document", "CSV table", "Text document", or just "Image" or "File"),
+  never the file type or file-name ending the file came with, so a file cannot put words of
+  its own into it.
 - The quick checks before a task is created, and the AI that names, tags and sizes up a task
   or a scheduled run, never see it. A recipe step lists the file without copying its
   analysis.

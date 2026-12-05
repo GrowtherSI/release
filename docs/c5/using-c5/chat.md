@@ -126,6 +126,9 @@ file came from the web, or was made from web content:
 - The quick checks before a task is created (whether it says enough, its categories and its
   size), and the AI that names, tags and sizes up a new task, do not see that description at
   all; they check the rest of the request as usual. The task itself still has it.
+- When the wizard could read such a file only as its shape, because no model with no tools
+  was available, **Depth (What/How/Why)** and **Exclusions (What to avoid)** say
+  _Structural summary — made without AI_, so you know the file's words were not read.
 - A web address that appears only in the description does not count as one you gave, so
   work that runs on its own still checks it before opening it (see
   [Addresses an agent was not given](/c5/security/guardrails#addresses-an-agent-was-not-given)).
