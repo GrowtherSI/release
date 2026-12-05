@@ -308,6 +308,13 @@ fifth fails too, it gives up on that occurrence, and the schedule's recipients g
 **Scheduled Request Failed: <title>**, _Giving up after 5 attempts. Last error: …_ The
 attempts before that send no notification.
 
+**A request you stop while it answers is left stopped.** Now and then the model answers a
+**Send Request** with a call for a tool instead of an answer. C5 then asks it once more, with
+no tools, for a plain answer. It does not ask again when, while the first answer was coming
+in, you paused the card with `/c5 pause`, archived or deleted it, or switched its AI off:
+nothing more is sent to the model, nothing is delivered, and the attempt does not count as a
+failed one. When you resume the card, the request runs again.
+
 **Each occurrence starts one run.** A scheduled task is started once for each time it is
 due; versions before v327 could start two or three runs of the same occurrence.
 
