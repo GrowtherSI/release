@@ -151,6 +151,18 @@ That saved answer is what later runs read, so deleting the notification does not
 out of the schedule's history. An answer longer than 20,000 characters is saved up to that
 length.
 
+### How a scheduled task gets its categories
+
+Each run of a **Create Task** or **Use Recipe** schedule takes the schedule's title. Unless
+the schedule lists its own tags, the run's categories are picked the way a chat task's are
+(see
+[How a new task gets its title and categories](/c5/using-c5/chat#how-a-new-task-gets-its-title-and-categories)).
+When C5 cannot pick a run's categories, because its AI is unavailable or gives no answer,
+the run takes those of earlier runs of the same schedule, preferring ones you corrected. If
+you removed every category from the run you corrected most recently, the new run gets none.
+Failing that, it gets a category whose exact name you wrote in the schedule's instructions,
+never one named only in an attached file, or none, and its card says _No categories yet_.
+
 ### Schedules made before this
 
 A schedule made in v355 or earlier gets its project the next time you save it or it runs.

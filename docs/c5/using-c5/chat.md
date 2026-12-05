@@ -57,6 +57,47 @@ never stops you: if it cannot get an answer, the task is created. The task windo
 same check on **Create Task**; see
 [The readiness check](/c5/using-c5/productivity#the-readiness-check).
 
+### How a new task gets its title and categories
+
+When a task is created, C5 gives it a short title, picks its categories from C5's list, and
+estimates how much work it is. Your task keeps everything you wrote; these three steps read
+less of it:
+
+- **Only your own words.** Text copied in from a web page or other content C5 marked as
+  untrusted is left out, and so are characters you cannot see: hidden control,
+  direction-changing and zero-width characters, and the ones used to hide text inside an
+  emoji or a blank-looking character (so an emoji may show in its plain style to these steps
+  only). An attached file's description is left out when the file is untrusted (from the web,
+  or saved by work that read untrusted content) or when C5 cannot check whose file it is. An
+  untrusted file's name is left out too, so these steps, and the check of whether your
+  request says enough, see only that a file is attached; your own files keep their names. A
+  long request is read up to its first 4,000 characters.
+- **A model with no tools for untrusted work.** When the task has already read content from
+  the web or an untrusted file, these steps use a model with no tools of its own (one of your
+  [model providers](/c5/configuration/model-providers), never an agent gateway such as
+  OpenClaw or Hermes) when one is set up, and never switch to a gateway part way. The Intent
+  Wizard does the same when your request includes such a file. With no such model, they run
+  as before, on your own words only.
+- **The title** is always one plain line: links, web addresses, formatting marks and hidden
+  characters are left out of it, including a web address broken up by a formatting mark (a
+  backtick, a star, a tilde) or an aside. If C5 cannot come up with a title, it uses the
+  first line you wrote, never an attached file's name or description, shortened to eight
+  words, or _Untitled task_ when there is nothing to use.
+- **Categories** are kept only when their names match one on C5's list exactly (capital
+  letters, spacing and "&" versus "and" do not matter), at most three per task. C5 never
+  guesses a category from a near miss or from words in the AI's explanation.
+- **When C5 cannot pick them**, because its AI is unavailable or gives no answer, the task
+  can still get categories, from trusted sources only: a sub-task takes its parent's; a
+  scheduled task takes those of earlier runs of the same schedule (see
+  [How a scheduled task gets its categories](/c5/using-c5/schedules#how-a-scheduled-task-gets-its-categories));
+  otherwise a category whose exact name you wrote in your request, never one named only in
+  an attached file. Categories filled in this way are never used to train or check the
+  [classifier](/c5/configuration/settings#classifier) as if an AI had chosen them.
+
+If none of these gives the task a category, it is left without one for you to add, and its
+card says _No categories yet_ (see
+[The Kanban board](/c5/using-c5/productivity#the-kanban-board)).
+
 ## Sharpening a request with the Intent Wizard
 
 The **Intent Wizard** helps you turn a short request into a clear brief for your agents:
@@ -124,8 +165,9 @@ file came from the web, or was made from web content:
   none set up, it goes ahead with the file described only by its shape (such as its type,
   size, pages or columns), never its words; if an administrator has turned [**Summarise Untrusted Files Without AI**](/c5/configuration/settings#tools) off, it stops and says so instead.
 - The quick checks before a task is created (whether it says enough, its categories and its
-  size), and the AI that names, tags and sizes up a new task, do not see that description at
-  all; they check the rest of the request as usual. The task itself still has it.
+  size), and the AI that names, tags and sizes up a new task, do not see that description or
+  the file's name at all, only that a file is attached; they check the rest of the request as
+  usual. The task itself still has both.
 - When the wizard could read such a file only as its shape, because no model with no tools
   was available, **Depth (What/How/Why)** and **Exclusions (What to avoid)** say
   _Structural summary — made without AI_, so you know the file's words were not read.

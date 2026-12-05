@@ -73,6 +73,11 @@ it is assigned to, or comes to you if nobody is, including a card that was start
 Switching AI on for a paused card does not start it (see
 [Changing what happens next](#changing-what-happens-next)).
 
+A card with no categories or tags shows a quiet _No categories yet_. Click it to open the
+task, where you can add them. It is not shown to people who can only view tasks, on deleted
+or archived tasks, or while C5 is still picking a new task's categories. See
+[How a new task gets its title and categories](/c5/using-c5/chat#how-a-new-task-gets-its-title-and-categories).
+
 A sub-task that orchestration created waits in its own block under **To do** until you
 approve it. See [Sub-tasks](#sub-tasks).
 

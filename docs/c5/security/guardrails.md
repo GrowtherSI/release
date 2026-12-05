@@ -231,7 +231,8 @@ web, or one made from web content:
   never the file type or file-name ending the file came with, so a file cannot put words of
   its own into it.
 - The quick checks before a task is created, and the AI that names, tags and sizes up a task
-  or a scheduled run, never see it. A recipe step lists the file without copying its
+  or a scheduled run, never see it, nor the file's name: they see only that a file is
+  attached. A recipe step lists the file without copying its
   analysis.
 - Its name is shown on one shortened line, so a name cannot add text of its own.
 - Reused in chat, a file fetched from the web reaches the chat model as its saved summary,
@@ -239,6 +240,34 @@ web, or one made from web content:
   A picture from the web, or made from web content, goes with a note that it is untrusted.
 - A file handed to a waiting run when its schedule is deleted keeps its record of coming
   from the web.
+
+### Naming, tagging and sizing a task
+
+When C5 names a new task, picks its categories and estimates how much work it is, the AI
+that does it reads only the person's own words:
+
+- Text C5 marked as untrusted (copied in from a web page or another outside source) is left
+  out, and so are characters nobody can see: hidden control, direction-changing and
+  zero-width characters, and the ones used to hide text inside an emoji or a blank-looking
+  character. An emoji may show in its plain style to these steps only.
+- An attached file's description is left out when the file is untrusted, or when C5 cannot
+  check whose file it is. An untrusted file's name is left out too, here and in the check of
+  whether a request says enough; your own files keep their names.
+- A long request is read up to its first 4,000 characters. The task itself keeps everything.
+
+What these steps may answer is bounded too. Categories must match a name on C5's list exactly
+(capital letters, spacing and "&" versus "and" aside), at most three per task, and are never
+guessed from a near miss or from the AI's explanation; when there is no answer, they come
+only from trusted sources: a sub-task's parent, the earlier runs of the same schedule, or a
+category name the person wrote, never one named only in an attached file. A title is one
+plain line with no links, web addresses, formatting marks or hidden characters. See
+[How a new task gets its title and categories](/c5/using-c5/chat#how-a-new-task-gets-its-title-and-categories).
+
+Once a task has read untrusted content, these steps go to a model with no tools of its own (a
+[model provider](/c5/configuration/model-providers), never an agent gateway such as OpenClaw
+or Hermes) when one is set up, and never switch to a gateway part way. The Intent Wizard does
+the same for a request that includes an untrusted file. With no such model, they run as
+before, on the person's own words only.
 
 ## 6. After untrusted content
 
