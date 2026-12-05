@@ -318,7 +318,9 @@ attempts before that send no notification.
 no tools, for a plain answer. It does not ask again when, while the first answer was coming
 in, you paused the card with `/c5 pause`, archived or deleted it, or switched its AI off:
 nothing more is sent to the model, nothing is delivered, and the attempt does not count as a
-failed one. When you resume the card, the request runs again.
+failed one. The same goes for an ordinary answer: one that comes back after you stopped the
+request in any of those ways is neither delivered nor saved on the run, and the attempt
+does not count as a failure. When you resume the card, the request runs again.
 
 **Each occurrence starts one run.** A scheduled task is started once for each time it is
 due; versions before v327 could start two or three runs of the same occurrence.
