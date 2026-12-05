@@ -77,9 +77,11 @@ It also changes a few other things:
   picture in your Library), it uses only a model with no tools of its own: a cloud model
   provider, or a local model such as [LM Studio](/c5/configuration/lm-studio). It never uses
   an OpenClaw, Hermes Agent or PicoClaw agent for this, even when you picked one in chat.
-  Without such a model that can see images, C5 refuses the analysis with a message saying
-  why, and a picture in your Library shows that its analysis failed. The same holds for the
-  Library's **Analyze** button and for a Library picture you reuse in chat or in a new task.
+  Without such a model that can see images, an agent's request to look at one is refused
+  with a message saying why. A picture you analyse with the Library's **Analyze** button, or
+  attach or reuse in chat or in a new task, gets a note of its type and size made on this
+  computer without AI instead; with [**Summarise Untrusted Files Without AI**](/c5/configuration/settings#tools) off, its analysis is refused
+  and the picture shows that it failed.
   When a task or a schedule asks for a picture or video to be described, C5 never uses Hermes
   Agent or PicoClaw, even when one leads your chat list: it uses an OpenClaw agent or a model
   that can see images, or refuses with a message saying so. A picture you attach to
@@ -87,7 +89,8 @@ It also changes a few other things:
 - **Documents.** The **AI Analysis** of a PDF, spreadsheet, CSV or text file made from web
   content, or saved by work that has read untrusted content, follows the same rule as a
   picture: only a model with no tools of its own, never an OpenClaw, Hermes Agent or
-  PicoClaw agent, and refused when none is set up. One an agent fetched from the web is not
+  PicoClaw agent. With none set up it gets a structural summary made without AI, or is
+  refused when [**Summarise Untrusted Files Without AI**](/c5/configuration/settings#tools) is off. One an agent fetched from the web is not
   analysed again: its analysis is the summary C5 made when it was fetched.
 - **Learning.** When C5 learns rules from work that read untrusted content, or reviews what
   went wrong in such a run, it sends that work's text only to a model with no tools of its

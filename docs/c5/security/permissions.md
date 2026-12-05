@@ -659,6 +659,7 @@ the reason beside them; a few are not shown at all (below).
 | **Command network confinement** | **Settings › Tools** (see [Egress gateway](/c5/security/egress-gateway)) |
 | **Who owns the tasks it creates**, under **Serve C5's tools to Hermes and PicoClaw (MCP)**, on the **Egress gateway** card, and **Chat interceptor account links** | **Settings › Tools** (see [Who owns the work](#who-owns-the-work)) |
 | **FFmpeg location** | **Settings › Tools** (see [Pictures and video](/c5/tools/what-tools-do#pictures-and-video)) |
+| **Summarise Untrusted Files Without AI** (on by default) | **Settings › Tools** (see [Tools](/c5/configuration/settings#tools)) |
 | **Master Tool Authorizations** | **Settings › Extensions**, on the **Saved Tool Authorizations** card |
 | **Permitted Directory Paths**, read and write | **Settings › Extensions**, on the **Saved Tool Authorizations** card |
 | **After untrusted content** | **Settings › Extensions** (see [How strict it is](#how-strict-it-is)) |

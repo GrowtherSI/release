@@ -212,6 +212,23 @@ System Control defaults, tool escalation — shows what C5 actually enforces, in
 setting saved long ago in another form (such as "TRUE" or "yes"), and saving another tool
 setting never writes a different value back.
 
+**Summarise Untrusted Files Without AI** is on by default. A picture or document that came
+from the web, or was touched by work that read untrusted content, is analysed only by a model
+with no tools of its own (a cloud or local model provider). The switch decides what happens
+to such a file when you have no such model set up:
+
+- **On** (the default): instead of an **AI Analysis**, the file gets a summary of its shape —
+  its pages, sheets, columns and sizes, or a picture's type and size — made on this computer
+  without AI. It starts _Structural summary (made on this computer without AI; not an AI
+  analysis)_, so nobody mistakes it for one. No model sees what the file says, and the Intent
+  Wizard goes ahead with the file described only by its shape.
+- **Off**: the strictest choice. The file's analysis, and the Intent Wizard for a request
+  that includes it, are refused until a model with no tools is set up, and the message says
+  how to go on.
+
+Once a model with no tools is set up, it is always used, and this switch makes no
+difference. The ⓘ beside the switch says the same.
+
 The commands agents run are kept inside the operating system's sandbox, so they can write
 only in their task's folders and a temporary folder of their own. That has no switch in
 Settings, and only an administrator could turn it off. On a computer with no such sandbox,

@@ -197,7 +197,10 @@ content itself: a step that is given one counts as having read it (see
 [Work that read untrusted content](#work-that-read-untrusted-content)). When you attach such a
 picture, C5 describes it only with a model that has no tools of its own, one of your
 [model providers](/c5/configuration/model-providers). If none of them can read pictures, the
-picture cannot be described: it is ringed in red, and says so when you point at it.
+picture gets a note of its type and size made on this computer, labelled as not an AI
+analysis, instead of a description. If an administrator has turned
+[**Summarise Untrusted Files Without AI**](/c5/configuration/settings#tools) off, it cannot
+be described at all: it is ringed in red, and says so when you point at it.
 
 Such a file's **AI Analysis** is marked as untrusted everywhere the task uses it: in the
 agents' steps, and in the reviews and the final check that judge the work, which also count

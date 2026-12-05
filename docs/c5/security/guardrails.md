@@ -222,8 +222,9 @@ web, or one made from web content:
 - Its analysis is marked as untrusted wherever an agent, a review or the final check reads
   it, and the task, run or recipe step it comes with counts as having read untrusted content
   from the start.
-- The Intent Wizard refines such a request only with a model that has no tools of its own,
-  and says so when none is set up.
+- The Intent Wizard refines such a request only with a model that has no tools of its own.
+  With none set up, it goes ahead with the file described only by its shape, never its
+  words, unless [**Summarise Untrusted Files Without AI**](/c5/configuration/settings#tools) is off, when it stops and says so.
 - The quick checks before a task is created, and the AI that names, tags and sizes up a task
   or a scheduled run, never see it. A recipe step lists the file without copying its
   analysis.

@@ -99,7 +99,10 @@ this work still runs, as below. A cloud or local model is needed for:
   research finish from search results alone.
 - **Pictures from the web.** An image from the web, or any image looked at in work that has
   read untrusted content, is shown only to a cloud or local model that can see images, never
-  to a gateway agent. Without one, C5 refuses to analyse it and says why.
+  to a gateway agent. Without one, an agent's request to look at it is refused with the
+  reason, and a picture you attach or analyse gets a note of its type and size made without
+  AI instead (or is refused, when an administrator has turned
+  [**Summarise Untrusted Files Without AI**](/c5/configuration/settings#tools) off).
 - **Tasks and C5's background work.** By default C5 sends Hermes Agent and PicoClaw only
   chat, because it can neither turn off nor check their own shell, code and web tools. A task
   step, including one of a schedule, goes to the next coordinator under **Task Priority**

@@ -144,7 +144,9 @@ the ones its agents made. Its header counts them, **Attachments (N)**.
   documents automatically. A document an agent fetched from the web is not analysed again: its
   **AI Analysis** is the short reading C5 made when it was fetched (or says it was flagged
   as possible prompt injection). A picture or document made from web content is analysed
-  only by a model with no tools of its own, and the analysis is refused when none is set up.
+  only by a model with no tools of its own. With none set up, it gets a structural summary
+  made on this computer without AI, labelled as not an AI analysis, or, with
+  [**Summarise Untrusted Files Without AI**](/c5/configuration/settings#tools) off, the analysis is refused.
   C5 goes by the type the stored file really has, so a document from the web always gets its
   summary. Asking for a stored file's analysis first checks that you may open that file; if
   you may not (it is another person's, or in another workspace), C5 analyses only the copy

@@ -135,8 +135,10 @@ or text file that an agent fetched from the web is the short reading C5 made whe
 was fetched. C5 does not open the file again to analyse it, and a file flagged as possible
 prompt injection says so instead of being analysed. A document made from web content, or
 saved by work that has read untrusted content, is analysed only by a model with no tools of
-its own — a cloud or local model, never an OpenClaw, Hermes Agent or PicoClaw agent — and
-the analysis is refused when none is set up, as for pictures (see
+its own — a cloud or local model, never an OpenClaw, Hermes Agent or PicoClaw agent. With
+none set up, it is a summary of the file's pages, sheets, columns and sizes made on this
+computer without AI, labelled as not an AI analysis, or it is refused when
+[**Summarise Untrusted Files Without AI**](/c5/configuration/settings#tools) is off, as for pictures (see
 [Pictures and video](#pictures-and-video)). Your own uploads are analysed as before.
 
 ## Writing files
@@ -333,8 +335,11 @@ from the web:
   local model — never to an OpenClaw, Hermes Agent or PicoClaw agent. The same goes
   when C5 describes a Library picture that came from the web or was made from one — with the
   Library's **Analyze** button, or one you attach in chat or to a new task — even with a
-  gateway agent selected in chat. With no such model set up for pictures, the analysis is
-  refused with a message saying why, and an attached picture shows that its analysis failed.
+  gateway agent selected in chat. With no such model set up for pictures, an agent's look is
+  refused with a message saying why. A picture you analyse or attach gets a note of its type
+  and size made on this computer without AI instead, or, with
+  [**Summarise Untrusted Files Without AI**](/c5/configuration/settings#tools) off, its analysis is refused and the picture shows
+  that it failed.
   A document's **AI Analysis** follows the same rule (see
   [Reading and querying your attachments](#reading-and-querying-your-attachments)).
   A task or schedule never sends a picture to Hermes Agent or PicoClaw to be described, even

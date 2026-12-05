@@ -120,8 +120,9 @@ file came from the web, or was made from web content:
 
 - Its description is marked as untrusted wherever it appears, and the task counts as having
   read untrusted content from the moment it is created.
-- The Intent Wizard refines the request only with a model that has no tools of its own, and
-  says so when none is set up.
+- The Intent Wizard refines the request only with a model that has no tools of its own. With
+  none set up, it goes ahead with the file described only by its shape (such as its type,
+  size, pages or columns), never its words; if an administrator has turned [**Summarise Untrusted Files Without AI**](/c5/configuration/settings#tools) off, it stops and says so instead.
 - The quick checks before a task is created (whether it says enough, its categories and its
   size), and the AI that names, tags and sizes up a new task, do not see that description at
   all; they check the rest of the request as usual. The task itself still has it.
@@ -321,13 +322,17 @@ A picture that came from the web — one an agent downloaded, or one made from w
 is described only by a model with no tools of its own: one of your
 [model providers](/c5/configuration/model-providers), never an OpenClaw, Hermes or
 PicoClaw agent, even when that is the agent you are chatting with. If none of your model
-providers can read pictures, the description is refused; on a **Create Task** card the
+providers can read pictures, the picture gets a note of its type and size made on this
+computer, headed _Structural summary (made on this computer without AI; not an AI
+analysis)_, in place of its **AI Analysis**. If an administrator has turned
+[**Summarise Untrusted Files Without AI**](/c5/configuration/settings#tools) off, the description is refused instead; on a **Create Task** card the
 picture is then ringed in red and says so when you point at it (see
 [Attachments that are still being read](#attachments-that-are-still-being-read)).
 
 Documents follow the same rule. The **AI Analysis** of a PDF, spreadsheet, CSV or text file
-made from web content is written only by a model with no tools of its own, and refused when
-none is set up. One an agent fetched from the web is not analysed again: its analysis is the
+made from web content is written only by a model with no tools of its own. With none set up,
+it is a structural summary of the file's pages, sheets, columns and sizes made without AI,
+or, with that switch off, it is refused. One an agent fetched from the web is not analysed again: its analysis is the
 short reading C5 made when it was fetched, and a file flagged as possible prompt injection
 says so instead. Agents reading or totalling such a file get that reading, never its own
 text or cells (see
