@@ -221,7 +221,8 @@ the whole workspace for an administrator.
 > failed. Any sign-off question the stopped work was waiting on is withdrawn.
 >
 > To resume a paused task, drag its card to **In Progress** (it is already in To Do, so
-> dragging it there does nothing). You can also press **Resume from this step** on the step
+> dragging it there does nothing). A paused card from a schedule stays on the board for this
+> even while scheduled work is hidden. You can also press **Resume from this step** on the step
 > the pause stopped, in that step's details on the run graph or in the card's details, or
 > **Retry** on a step that had failed. Its run picks up where it stopped: steps that had
 > finished stay finished, the step that was stopped runs again, and the steps after it follow

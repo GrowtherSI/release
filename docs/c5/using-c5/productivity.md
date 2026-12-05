@@ -522,8 +522,10 @@ As you use C5 more, the board fills up. A few ways to keep it under control:
   archived tasks_) opens the archived tasks, and **Filter archived…** finds one again.
 - **Deleted** tasks have a drawer of their own (_Show deleted tasks_), with **Filter
   deleted…**, for those allowed to see it.
-- **Scheduled** work is hidden until you ask for it: _Show scheduled requests_ puts it on
-  the board.
+- **Scheduled** work is hidden until you ask for it: _Show scheduled tasks & requests_ puts it on
+  the board. A scheduled card that is running, waiting on you, or that you paused with
+  `/c5 pause` shows either way, so you can always drag a paused one to **In Progress** to
+  resume it.
 - **Tag** related work so you can pull it up together later. See
   [Tags](/c5/configuration/tags).
 - **Put tasks in a project** so client work stays separate from your own. See

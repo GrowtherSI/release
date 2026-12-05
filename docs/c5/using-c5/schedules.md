@@ -277,6 +277,11 @@ every run it has made, newest first, with the date and time of each.
 You can pause a schedule and turn it back on later. Pausing keeps the setup and the
 history — it just stops running for now.
 
+One run can be paused on its own too: `/c5 pause` on its card stops it and puts it back in
+**To Do**. Scheduled cards are normally hidden on the board until you choose _Show scheduled
+tasks & requests_, but a card you paused this way always shows, so you can drag it to **In
+Progress** to resume it.
+
 To pause every schedule at once, turn off **Run Schedules** in **Settings › General**, under
 **Schedules**. Each schedule's own **Pause** stays as it was. While it is off:
 
