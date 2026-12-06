@@ -1,5 +1,38 @@
 [
   {
+    "tag": "v2026.12.5-v368",
+    "version": "2026.12.5-v368",
+    "build": 368,
+    "releasedAt": "2026-12-05T14:49:43-08:00",
+    "bullets": [
+      {
+        "kind": "new",
+        "text": "Research tasks can now find and save relevant images."
+      },
+      {
+        "kind": "new",
+        "text": "Web pages hiding instructions for agents are now flagged."
+      },
+      {
+        "kind": "new",
+        "text": "Agents can now safely read PDFs and spreadsheets from the web."
+      },
+      {
+        "kind": "new",
+        "text": "Project pages now show dated schedule outputs and clickable deliverable links."
+      },
+      {
+        "kind": "new",
+        "text": "Agents now handle attached data files more carefully."
+      },
+      {
+        "kind": "fixed",
+        "text": "Quality reviews of struggling agents now wait for a quiet moment."
+      }
+    ],
+    "more": 550
+  },
+  {
     "tag": "v2026.11.29-v366",
     "version": "2026.11.29-v366",
     "build": 366,
