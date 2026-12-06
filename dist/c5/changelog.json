@@ -1,5 +1,21 @@
 [
   {
+    "tag": "v2026.12.6-v369",
+    "version": "2026.12.6-v369",
+    "build": 369,
+    "releasedAt": "2026-12-06T07:58:06-08:00",
+    "bullets": [
+      {
+        "kind": "new",
+        "text": "Task cards and details now show Active Time separately."
+      },
+      {
+        "kind": "new",
+        "text": "The Tutorials badge always shows your progress."
+      }
+    ]
+  },
+  {
     "tag": "v2026.12.5-v368",
     "version": "2026.12.5-v368",
     "build": 368,
