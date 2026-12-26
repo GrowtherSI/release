@@ -29,8 +29,10 @@ Good context is the stuff that is true every time:
 - **Anything secret you would not write down.** Context is kept as plain text files on
   your machine, and agents read it every time they work. Keys and passwords belong in
   [Settings](/c5/configuration/settings), which is built for them.
-- **Long documents.** Attach those to a chat instead. Context is for standing
-  instructions, not reference material.
+- **Long documents.** Attach those to a chat instead, or, for documents agents need again and
+  again, ask an administrator to list their folder under
+  [QMD Data Folders](/c5/tools/memory-search#your-own-folders-qmd-data-folders). Context is for
+  standing instructions, not reference material.
 
 ## Editing it
 

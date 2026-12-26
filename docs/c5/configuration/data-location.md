@@ -70,6 +70,23 @@ Open **Settings › Storage › Configuration & Data**. The card shows:
 If C5 is running from an older location than the one now configured, a banner says so
 until you restart.
 
+## Text copies of your documents
+
+When you list [QMD Data Folders](/c5/tools/memory-search#your-own-folders-qmd-data-folders), C5
+keeps the text of each PDF, Word, Excel and PowerPoint file in them under
+`imports/documents/` in the C5 folder (`~/.growther/imports/documents/`), because memory search
+can read only text. Your own files stay where they are and are never changed.
+
+- They are plain text, outside the encrypted databases. On macOS and Linux only your own account
+  can read them.
+- They are left out of the [GitHub backup](/c5/security/backups#backing-up-to-github), and commands
+  that agents run cannot read them.
+- C5 removes a copy at the next sync after its document is deleted, and removes a folder's copies
+  when you take the folder off the list. If the folder's drive is only disconnected, they stay. A
+  folder that is now completely empty looks the same to C5, so take it off the list to remove its
+  copies.
+- You do not need to back them up or edit them: C5 makes them again from your documents.
+
 ## Move C5 to another local disk
 
 Use the card's **Change local folder** button, or the command line:
@@ -308,7 +325,7 @@ own, and how big that is.
 | --- | --- | --- |
 | The local classifier's model (812 MB) | As an administrator, **Delete the model** in **Settings › Classifier**. Or stop C5 and delete `classifier/` by hand | Turned off first, it stays gone. If it is still on, C5 downloads it again at the next start, unless the machine is offline or opted out |
 | The memory-search models (about 2.3 GB) | Stop C5 and delete `qmd/cache/qmd/models/` | C5 downloads them again at the next start, unless the egress posture is offline or `GROWTHER_QMD_NO_AUTO_DOWNLOAD=1`. Until they are back, memory search works by keywords only |
-| The whole `qmd/` folder | Avoid this unless you mean to start memory search over: stop C5 and delete it | The engine is unpacked again from the C5 program and the models are downloaded again as above. It also deletes memory search's **index** of your folders, which does not come back by itself: memory search finds nothing in them until an administrator presses **Sync Now** on the **QMD Data Folders** card under **Settings › Locations**. Delete only `qmd/cache/qmd/models/` if model space is all you want back |
+| The whole `qmd/` folder | Avoid this unless you mean to start memory search over: stop C5 and delete it | The engine is unpacked again from the C5 program and the models are downloaded again as above. It also deletes memory search's **index**: C5 reads your folders again in the background at the next start, which takes a while for large ones, and memory search finds nothing in them until then. The **QMD Data Folders** card under **Settings › Locations** shows how far it is. Delete only `qmd/cache/qmd/models/` if model space is all you want back |
 | The offline speech model (60 MB) | Stop C5 and delete `speech/` | Downloaded again at the next start while the built-in speech engine is on, unless offline or `GROWTHER_VOICE_NO_AUTO_DOWNLOAD=1` |
 | A `.rejected` file | Delete it | Nothing; C5 never uses it |
 | A `.partial` file | Stop C5 and delete it | The next download starts from the beginning |

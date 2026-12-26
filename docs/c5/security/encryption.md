@@ -28,6 +28,14 @@ are plain values in a file only your user account can read but which is not encr
 them out of that file, move them into your operating system's keystore or your organisation's
 vault: see [Secrets and keys](/c5/security/secrets-and-keys).
 
+**So is the text of documents you list for memory search.** When you list
+[QMD Data Folders](/c5/tools/memory-search#your-own-folders-qmd-data-folders), C5 keeps the text
+of the PDF, Word, Excel and PowerPoint files in them as plain text in the same C5 folder. On macOS
+and Linux only your user account can read it, but it is not encrypted. See
+[Text copies of your documents](/c5/configuration/data-location#text-copies-of-your-documents).
+Memory search's own index, in the `qmd/` folder, holds the text of everything it has read and is
+not encrypted either.
+
 ### Checking it is on
 
 New installs are encrypted from the start. The database that holds your tasks, projects and

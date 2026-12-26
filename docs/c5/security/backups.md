@@ -74,6 +74,10 @@ A backup taken while C5 is running is usually fine, but stopping first removes a
 The **GitHub** card in **Settings › Integrations** can also push your C5 folder to a GitHub
 repository on a schedule, in its **C5 Data** panel.
 
+**Text copies of your documents stay out.** The text C5 keeps of the PDF and Office files in your
+[QMD Data Folders](/c5/tools/memory-search#your-own-folders-qmd-data-folders) is not pushed, and
+neither are those folders themselves: back them up as you do your other files.
+
 **Secret files stay out by default.** The folder holds your device master key, every
 provider's API key and the licence signing key, so C5 refuses to push those files, copies
 still in the commit history included. **Back up secret files**, in the same panel, lets

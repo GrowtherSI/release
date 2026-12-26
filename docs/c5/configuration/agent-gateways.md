@@ -25,7 +25,8 @@ trail never see them. So C5 works the other way round:
   C5 Tools** (on by default, for models that can call tools; only an administrator can change
   it). Web search, reading a web page, files, commands, and pictures or video all go through
   C5's versions, which ask for permission where needed, are checked, and are recorded. Files
-  and commands work inside your task's working folder. See also
+  and commands work inside your task's working folder, and source code goes to the task's
+  [Code Directory](/c5/using-c5/productivity#where-a-tasks-code-goes) when it has one. See also
   [Tools for gateway agents](/c5/tools/what-tools-do#tools-for-gateway-agents).
 - **OpenClaw's own shell, web and other network tools are turned off** for every agent, on
   every installation, by default. Its own file tools stay, but reach only the agent's own
@@ -51,8 +52,8 @@ The same rules then apply as after reading a web page (see
 [Guardrails](/c5/security/guardrails) and **Settings › Extensions › After untrusted
 content**): an action that would normally run on a broad approval needs a person, or an
 approval for that exact action; commands C5 runs for that work get no network and can change
-files only in the task's folder; and work nobody is watching skips what needs approval and
-finishes without it.
+files only in the task's folder, or in its Code Directory when it has one and the command runs
+there; and work nobody is watching skips what needs approval and finishes without it.
 
 You can see it in three places:
 

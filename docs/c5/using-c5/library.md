@@ -178,7 +178,9 @@ says why — most often that writing it needs an approval the agent does not hav
 message and in the button's tooltip, which starts _Not regenerated:_. **Regenerate all
 missing files** says how many files were not rewritten. Give that agent the approval (see
 [Permissions](/c5/security/permissions)) and press **Regenerate** again. Regenerating uses
-up none of an approval's limited uses.
+up none of an approval's limited uses. **Regenerate all missing files** also leaves alone
+source code in a task's Code Directory that may be newer than the step's own; regenerate that
+file by itself to replace it.
 
 ## Getting files out
 

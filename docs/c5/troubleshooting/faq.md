@@ -74,6 +74,29 @@ still sent. See [Chat](/c5/using-c5/chat).
 
 The [Library](/c5/using-c5/library). Everything has a Download button.
 
+Source code is the exception: coding work puts it in your first **Development Folder** unless you
+choose another. See [Where a task's code goes](/c5/using-c5/productivity#where-a-tasks-code-goes).
+
+### Can agents search my own documents?
+
+Yes. An administrator lists the folders under **QMD Data Folders** on **Settings › Locations**. C5
+reads the text files, PDFs and Word, Excel and PowerPoint files in them, looks for changes four
+times a day, and every task then searches them. To leave them out of one task, switch **QMD
+Enabled** off on it; to stop altogether, take the folders off the list. See
+[Your own folders](/c5/tools/memory-search#your-own-folders-qmd-data-folders).
+
+### Will it read my passwords?
+
+C5 skips `.env` files, hidden folders and text, data and Excel files named like a secret, such as
+`passwords.txt`. It cannot tell that an ordinary note has a password written in it, so do not list
+a folder that holds any.
+
+### Why does a task say it read untrusted content when it only used my documents?
+
+Your folders can hold text someone else wrote, and C5 cannot tell which. So a document found by
+memory search counts, and the task asks for approval more often. See
+[What memory search returns is untrusted](/c5/tools/memory-search#what-memory-search-returns-is-untrusted).
+
 ### Why is a task taking so long?
 
 Usually it split into many smaller pieces, or it is waiting on you. Open

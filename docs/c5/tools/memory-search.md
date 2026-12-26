@@ -1,13 +1,15 @@
 ---
 title: Memory search
-description: How C5 searches everything your agents have written, the one-time model download it needs, how C5 checks those models, and how to place them by hand.
+description: How C5 searches everything your agents have written and the folders of your own you list, which files it reads, the one-time model download it needs, how C5 checks those models, and how to place them by hand.
 order: 5
 ---
 
 # Memory search
 
 C5 keeps an index of the notes, memories and documents your agents produce, so an agent
-can find what it — or another agent — wrote weeks ago without you pointing at the file.
+can find what it — or another agent — wrote weeks ago without you pointing at the file. It
+can search your own documents too: list their folders under **QMD Data Folders** in
+**Settings › Locations** (see [Your own folders](#your-own-folders-qmd-data-folders)).
 
 Two kinds of search sit behind it:
 
@@ -24,21 +26,45 @@ use it (below) and how the models reach your machine.
 ## How agents use it
 
 A task's agent works from memory search when the task has **QMD Enabled** switched on (QMD
-is the search engine behind memory search). It is off for a task you create, and on for the
-task a schedule creates unless you switch it off in the schedule. In chat, saying _Use QMD_
-switches it on for the task the chat makes (see
-[Words that change how the work runs](../using-c5/chat.md#words-that-change-how-the-work-runs)).
-With it on, you can also pick which parts of memory the agent should look in.
+is the search engine behind memory search). How it starts depends on your
+[QMD Data Folders](#your-own-folders-qmd-data-folders):
 
-Before each step of such a task, C5 runs a keyword search of memory on what the task asks
-for and gives the agent the three best matches, and the agent is told it can search memory
-itself as it works. The keyword search needs no model, so this works from the first start.
+- **With at least one folder C5 can use on the list, it is on**, for the tasks you create and
+  the tasks schedules create, and searches those folders. The task window and the **Create
+  Task** card say so: _On because QMD Data Folders are set: matching documents from them are
+  added. Pick collections to search those instead._
+- **With no folder listed, it is off** until you switch it on.
+
+Your own choice always wins. **QMD Enabled** is on the **Create Task** card in
+[Chat](../using-c5/chat.md), under **Agentic Features** in the task window, and among the
+options of a **Create Task** or **Use Recipe** schedule. Switch it off and that task gets no
+search. Switch it on yourself and it searches the whole of memory, your folders included.
+Under **Select targets...** you can pick the parts to search instead of all of it; one that no
+longer exists is marked **(unavailable)**. A sub-task takes its parent's choice. In chat, saying
+_Use QMD_ switches it on for the task the chat makes (see
+[Words that change how the work runs](../using-c5/chat.md#words-that-change-how-the-work-runs)).
+
+Before each step of such a task, C5 runs a keyword search on the task's title, goal and
+description and gives the agent up to three matches. A document counts as a match only when
+it holds at least two of the distinctive words, so a vague task (_Weekly report_) often finds
+nothing. The agent is told it can search further itself as it works. The keyword search needs no
+model, so this works from the first start. A search that fails or takes longer than five
+seconds never holds up the step.
+
+The task's activity log says what came of it: _QMD Pre-flight: 2 relevant documents found and
+given to the agent, which can search for more._, or _QMD documents: searched, and found
+nothing relevant to this task._, or why it was not searched.
+
+In a plain chat C5 runs no search of its own. With folders listed, the model is told that your
+documents can be searched, and does it when it has the search tool and the question calls
+for it.
 
 ### What memory search returns is untrusted
 
 Memory search finds what agents wrote, and agents write after reading web pages, searches
 and other outside content. Text that someone outside wrote to steer an agent can end up in
-an agent's memory and come back in a search. So C5 treats everything memory search returns
+an agent's memory and come back in a search. Your own folders can hold such text too: a
+document someone sent you, a page you saved. So C5 treats everything memory search returns
 as **untrusted content**, the way it treats a web page:
 
 - **The matches C5 gives the agent before a step** are handed over marked as untrusted, so
@@ -56,7 +82,141 @@ What still runs after that, what waits for a person, and what scheduled work ski
 [After work reads untrusted content](../security/permissions.md#after-work-reads-untrusted-content).
 An administrator can mark the work trusted, but while **QMD Enabled** is on, the next step's
 search marks it again as soon as it finds something. A task with **QMD Enabled** off gets
-no search before its steps.
+no search before its steps, so switch it off for a task that does not need your documents and
+should not be asked about more often.
+
+## Your own folders (QMD Data Folders)
+
+On **Settings › Locations**, the **QMD Data Folders** card holds the folders C5 reads into
+memory search. Put one folder on each line, as a full path starting with `/` or `~/`
+(`C:\…` on Windows), and click **Save**. Their subfolders are included. C5 only reads your
+files; it never changes them.
+
+Only an administrator can change the list, and only at the machine running C5: a device paired
+through [Remote Control](../remote-control/overview.md) is refused. Listing a folder lets every
+task and chat on this C5 find what is in it, whoever's work it is, so list only folders that
+everyone who uses this C5 may read from. Search is all it opens: an agent's file tools do not
+gain access to the folder.
+
+The search itself runs on this computer. The passages it finds, and any document an agent then
+opens, become part of what the agent's model reads: with a cloud model, they are sent to that
+provider like the rest of the task. To keep them on this computer, use a
+[local model](../configuration/model-providers.md#running-models-on-your-own-computer), or do not
+list the folder.
+
+### Which files are read
+
+| Kind | Formats |
+| --- | --- |
+| Docs and notes | Markdown, MDX, plain text (`.txt`), reStructuredText, Org, AsciiDoc, LaTeX |
+| Documents | PDF, Word (`.docx`), Excel (`.xlsx`), PowerPoint (`.pptx`) |
+| Web | HTML |
+| Structured data | CSV, TSV, JSON, YAML, TOML, XML |
+| Config | INI, `.cfg`, `.conf` |
+
+From a PDF or Office file, C5 takes the text and keeps a copy of it for the search (see
+[Where your data lives](../configuration/data-location.md#text-copies-of-your-documents)). It opens
+those files only inside an operating-system sandbox, so on Windows, and on Linux without a
+working one, they are not read and the folder says _PDF and Office files are not read on this
+computer_. Text files are read everywhere. Older Office formats (`.doc`, `.xls`, `.ppt`) are not
+read: save them in the newer format.
+
+### What is skipped
+
+- Images, audio, video, archives and logs.
+- Text files over 10 MB, PDFs over 25 MB, and Office files over 20 MB.
+- Hidden files and folders (their names start with a dot, `.env` among them). Symbolic links are
+  not followed.
+- Installed packages and build output: `node_modules`, `vendor`, `dist`, `build`, `venv`,
+  `site-packages`, `bower_components` and `__pycache__`.
+- Plain text, data, config and Excel files **named** like a secret, such as `credentials.json`,
+  `client_secret.json`, `service-account.json`, `passwords.txt` or a password manager's export,
+  and any such file in a folder named `secret`, `secrets` or `credentials`.
+
+> **Warning**
+> The secrets rule goes by a file's **name** only. A password written inside an ordinary note is
+> not detected, and neither is a Markdown, PDF or Word file with a name like `passwords.md`.
+> Both are read, and an agent can find them. Do not list folders that hold passwords, keys or
+> recovery codes.
+
+Some folders cannot be listed at all, and **Save** says why: the top of the startup disk (`/`),
+or of any drive on Windows (`D:\`), your home folder itself or a folder above it, hidden folders in
+a home folder, `Library` on a Mac (iCloud Drive and other cloud drives inside it are fine),
+`AppData` on Windows, system folders, and C5's own data. An external drive or a network share is
+fine; on Windows, list a folder on the drive or share, not the drive or share itself.
+
+### When they are read
+
+C5 reads a new folder in the background as soon as you save it. After that it looks for new,
+changed and deleted files on the **Auto Sync** schedule:
+
+| Auto Sync | Runs at |
+| --- | --- |
+| **Never** | Not on a schedule |
+| **1×** | 11 PM |
+| **2×** | 11 AM and 11 PM |
+| **4×** (the default) | 5 AM, 11 AM, 5 PM and 11 PM |
+| **8×** | 2, 5, 8 and 11, AM and PM |
+
+A run missed because C5 was not running is caught up once. One that fails, or cannot read one of
+the folders, is tried again, up to three times in all, and then you get a notification, _[WARN]
+QMD sync did not finish_, at most once a day. A folder that is only missing, or not connected, is
+looked for again at the next scheduled run, without a notification.
+
+Adding your first folder while **Auto Sync** is at **Never** switches it to **4×**, and the card
+says so before you save; choose **Never** if you want to sync only by hand. An install that
+already had folders listed with **Auto Sync** still at the old default, **Never**, is moved to
+**4×** once, with the notification _QMD Data Folders are now kept up to date_. C5 never
+changes it again.
+
+Anyone who may edit Settings can change **Auto Sync**. **Sync Now** starts a sync at once; it is
+for administrators at the machine running C5, and uses the saved list: save first if you changed
+it.
+
+### Reading the status
+
+Under the list, the card says when the last sync finished, whether it had problems and when
+the next one is, and gives each saved folder a badge with the reason below it:
+
+| Badge | What it means | What to do |
+| --- | --- | --- |
+| **12 files** | Read and searchable. A note says what was skipped or could not be read | Nothing |
+| **Waiting** | Not read yet | Wait; it runs in the background, and a large folder takes a while |
+| **No files** | Nothing in a format C5 reads was found | Check the path and the [formats](#which-files-are-read) |
+| **Not found** | The folder is gone, its drive is not connected, it does not answer, or it is now empty, which looks the same as an unplugged drive | Connect the drive. What was read before is kept, and the folder is picked up when it returns. To drop what was read from a folder you emptied, take it off the list |
+| **Not allowed** | C5 does not read from this location | Read the reason and list another folder |
+| **Covered** | Another folder on the list already contains it, or it is listed twice | Nothing; it is read once |
+| **Failed** | C5 could not read it | Read the reason, then **Sync Now** |
+
+_Keyword search works now. Search by meaning starts once C5 has downloaded the embedding
+model._ means what it says; see [The one-time download](#the-one-time-download). _… documents are
+not ready for search by meaning yet. The next sync continues._ clears by itself.
+
+### Turning it off
+
+- **For one task**, switch **QMD Enabled** off on it, or in the schedule that makes it.
+- **For one folder**, remove its line and **Save**. What C5 had read from it leaves the search,
+  the text copies included. Your files stay as they are.
+- **For every task**, empty the list and **Save**. Then **QMD Enabled** starts off again.
+- **To keep the folders but stop the schedule**, set **Auto Sync** to **Never**. What was read stays
+  searchable, and new and changed files wait for **Sync Now**.
+
+### When a document is not found
+
+Work through these in order:
+
+1. Look at the folder's badge on **Settings › Locations**. **Waiting**, **Not found**, **Not
+   allowed** and **Failed** each give their reason.
+2. Check that the file is in a format C5 reads, is not too large, and is not named like a secret.
+   A scanned PDF has no text to read unless it was saved with a text layer, and a
+   password-protected one cannot be opened.
+3. If you added or changed the file since the last sync, press **Sync Now**.
+4. Open the task. **QMD Enabled** must be on, and if targets are picked, only those are searched.
+   The activity log says what the search did.
+5. Put words that are really in the document in the task's title or description: a name, a product, a
+   project code. The search before a step looks for words, not for meaning.
+6. To see whether the file is in the index, search for one of its words from a terminal with
+   `growther qmd-run search <words>` (see [Searching from a terminal](#searching-from-a-terminal)).
 
 ## The models
 

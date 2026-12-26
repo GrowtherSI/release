@@ -73,8 +73,8 @@ folders, and read nothing that holds your secrets.
 
 - Web requests over HTTP and HTTPS through the gateway: `git clone https://…`, `npm install`,
   `pip install`, `curl https://…`, subject to your rules.
-- Writing in the task's own folder; in the task's **Code Directory**, when you turned that on
-  for the task and the command runs inside it; and in a temporary folder of the command's own,
+- Writing in the task's own folder; in the task's **Code Directory**, when it has one and the
+  command runs inside it; and in a temporary folder of the command's own,
   removed when it ends. `mktemp` and `npm install` keep working (their temporary files and
   npm's cache go in that folder), and so do `git commit` and other everyday git work.
 - Coding tools, without widening the sandbox: compiling C or Swift (clang with modules,
@@ -84,7 +84,9 @@ folders, and read nothing that holds your secrets.
   an empty cache, and a first build may take a little longer. A command with no network
   still uses the Go modules you have already downloaded, read-only, so such a build works
   offline; with a network, Go asks your module proxy, so `@latest` and `go get -u` find the
-  newest version.
+  newest version. The same goes for a pnpm or yarn that Corepack has already downloaded on this
+  computer: a command with no network uses it, read-only, and one with a network downloads the
+  version the project asks for into its own temporary folder.
 - Reading and listing files elsewhere, apart from the secrets and sign-ins listed below.
 - While **Network Containment** and **offline** are both off: services on this machine's own
   `localhost` (a test server, a local database such as Postgres or Redis) and local sockets,
@@ -123,6 +125,11 @@ folders, and read nothing that holds your secrets.
 - Reading C5's own settings and secrets — its configuration file with your provider keys, the
   device key, its databases — from any folder. On Linux, a command started inside C5's
   settings or secrets folder is refused.
+- Reading the [text copies](/c5/configuration/data-location#text-copies-of-your-documents) C5
+  keeps of the PDF and Office files in your **QMD Data Folders**. Agents get those documents
+  through memory search, which counts as reading untrusted content.
+- Moving, renaming or replacing the folder it may write in. A command can change everything
+  inside its task's folder, but not the folder itself.
 - Reading common credential stores: `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.azure`, `~/.kube`,
   `~/.config/gcloud`, `~/.config/gh`, the macOS keychains and cookies, the Linux keyrings,
   browser profiles (Chrome, Chromium, Brave, Edge, Arc, Vivaldi, Opera, Firefox, Safari),

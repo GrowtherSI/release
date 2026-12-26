@@ -35,6 +35,18 @@ The **Create Task** card also holds the task's options, such as **Tools**, **Orc
 wrote. Once you pick one yourself, a suggestion that arrives later leaves your pick alone,
 and the card keeps what you chose if you reload the page or come back to the chat.
 
+Two of its options decide which of your folders the task uses:
+
+- **Code Directory** is where source code goes. For coding, bug, test, DevOps and data science
+  work it starts on, with your first **Development Folder** and **Make new subdirectory** ticked;
+  pick another folder, or switch it off to keep the code in the task's own folder. On a
+  **General** task the card may say _If this turns out to be coding work, its source goes in …_
+  with **Keep it in the task folder** beside it. See
+  [Where a task's code goes](/c5/using-c5/productivity#where-a-tasks-code-goes).
+- **QMD Enabled** lets the task search memory. It starts on when **QMD Data Folders** are set, and
+  then the task searches those folders for documents that match the request; switch it off for a
+  task that does not need them. See [Memory search](/c5/tools/memory-search#how-agents-use-it).
+
 **System Control**, which lets an agent drive your screen, mouse and keyboard, appears on
 the card only when an administrator has turned it on in **Settings › Tools**, and only
 while the card's **Tools** option is on. It starts off, and switches itself on only for the
@@ -223,7 +235,7 @@ task still reads cleanly afterwards.
 | `Deep thinking`, `Think hard`, `Take your time`, `Thorough analysis`          | Spend longer thinking the problem through.                      |
 | `Orchestrate`, `Coordinate`, `Enable AI` — or `No AI`, `AI off`               | Turn the multi-agent pipeline on, or off, for this one message. |
 | `Tool use`, `Tools`, `Use tools`                                              | Let the agent use its tools on this task.                       |
-| `Use QMD`, `Enable QMD`, `Target: /path`, `Tag: #name`                        | Give the task your memory-search knowledge base to work from.   |
+| `Use QMD`, `Enable QMD`, `Target: /path`, `Tag: #name`                        | Give the task your memory-search knowledge base to work from. `Target:` with a path searches only the **QMD Data Folder** that holds it; `Tag:` adds a word to look for. |
 
 You can combine them:
 

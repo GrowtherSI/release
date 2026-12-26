@@ -375,9 +375,43 @@ agent may do without asking is set in **Settings › Extensions** (see
   Windows, Linux without one, or with the shell sandbox switched off by an administrator —
   scheduled work never runs a command, whatever is granted,
   and carries on without it. Where there is a sandbox, a command can change files only in its
-  task's folder. See [Commands and the network](/c5/tools/what-tools-do#commands-and-the-network).
+  task's folder, and in the task's Code Directory when it has one and the command runs there.
+  See [Commands and the network](/c5/tools/what-tools-do#commands-and-the-network).
 - **Files** are written without asking only inside the task's own folder. Writing anywhere
   else needs a grant, or an approval.
+
+### Where a schedule's code goes
+
+A **Create Task** or **Use Recipe** schedule for coding, bug, test, DevOps, data science or design
+work has a **Code Directory** among its options: **Write to repo**, the folder, and **Make new
+subdirectory**. All but design work start with your first **Development Folder** (see
+[Where a task's code goes](/c5/using-c5/productivity#where-a-tasks-code-goes)).
+
+Nobody is there to approve a write, so a scheduled run can only use that folder freely when an
+administrator has added it, or a folder that contains it, to the **Write** list of **Permitted
+Directory Paths** in **Settings › Extensions**. Without that:
+
+- **When you left the default**, the run keeps its code in the task's own folder and finishes as
+  usual.
+- **When you chose the folder yourself**, the run uses it, and waits for approval at each write.
+
+Once a run has read untrusted content, that list no longer covers a write into the folder (see
+[After a run reads untrusted content](#after-a-run-reads-untrusted-content)), and a document found
+in your QMD Data Folders counts. For a coding schedule that must write there, switch **QMD
+Enabled** off unless it needs your documents.
+
+With **Make new subdirectory** on, all runs of one schedule share one subfolder, named after the
+schedule, so each run continues the same project. If a folder you chose is no longer allowed
+when a run starts, that run keeps its code in the task's own folder.
+
+### Your documents
+
+The tasks a schedule makes search your
+[QMD Data Folders](/c5/tools/memory-search#your-own-folders-qmd-data-folders) when any are
+listed. A run that finds a relevant document counts as having read untrusted content, so it
+skips what then needs a person (see
+[After a run reads untrusted content](#after-a-run-reads-untrusted-content)). If a schedule does
+not need your documents, switch **QMD Enabled** off in its options.
 
 ### System Control
 
@@ -460,7 +494,8 @@ With **After untrusted content** at its default, **On (recommended)**:
 - **Searches are checked.** The Guardian checks each one first. A search may be at most 256
   characters, and about 1,000 in all.
 - **Commands** run on their grant only after the Guardian checks them, with no network at
-  all, and changing files only in the task's folder.
+  all, and changing files only in the task's folder, or in its Code Directory when it has one and
+  the command runs there.
 - **Addresses the work was not given** are checked by the Guardian. After content a safety
   scan flagged, they are not opened at all.
 - **Broad approvals stop covering riskier actions**, such as a write outside the task's

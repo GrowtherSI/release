@@ -22,6 +22,8 @@ keywords:
   - virtual office
   - task owner
   - untrusted content
+  - code directory
+  - development folder
 ---
 
 # Productivity
@@ -230,6 +232,63 @@ A recipe you chose on the **Create Task** card in [Chat](/c5/using-c5/chat#askin
 comes with you: click **User Defined** on the card, and the task window opens with that recipe
 already chosen.
 
+### Where a task's code goes
+
+Every task has a folder of its own inside the **Agent Working Folder**. Work that produces code
+can put its source in a **Code Directory** instead: a folder of yours, such as a repository.
+
+A task of type **Coding**, **Bug**, **Test**, **DevOps** or **Data Science** uses your first
+**Development Folder** (see [Locations](/c5/configuration/settings#locations)), in a new subfolder
+named after the task. So does a **General** task that C5 sorts under **Software, Data & AI**. Its
+task window shows no **Code Directory** until it has a folder, so to choose one or switch it off
+beforehand, pick one of those types.
+
+For those types, the task window shows the folder under **Code Directory** while you create the
+task, or edit it before its work starts:
+
+- **Write to repo** switches it on or off. Off means the code stays in the task's own folder, and
+  C5 keeps that choice.
+- **The folder list** holds your Development Folders. An administrator also sees **Custom
+  path...** for any other folder.
+- **Make new subdirectory** puts the work in a subfolder of its own. Untick it to work directly in
+  the folder, for example in a repository you already have.
+
+A **Design** task has the same choice, but uses a Code Directory only when you switch it on.
+
+Source and build files go to the Code Directory. Notes, reports and data files stay in the task's
+folder, unless the agent says they are part of the project. A sub-task, or a recipe that follows
+the task, continues in the same folder as the task it came from.
+
+**C5 keeps the code in the task's own folder** when:
+
+- no **Development Folder** is set;
+- the task, or a file on it, includes untrusted content, such as a document from the web;
+- an agent created the task without saying what kind of work it is;
+- the task was made with `/c5 orch -i` in Chat, which does not record what kind of work it is;
+- it is a scheduled task, and the folder is not a permitted write directory (see
+  [Where a schedule's code goes](/c5/using-c5/schedules#where-a-schedules-code-goes));
+- an earlier run of the task already did its work there.
+
+Choose a folder yourself to use one all the same: open the task before its work starts and pick
+it under **Code Directory**. In a task that includes untrusted content, a write there then
+normally asks a person, and files the agent only puts in its answer stay in the task's own folder.
+Once the run has started the folder cannot be changed. An open task shows its folder under **Code
+Directory**, with _(the default for this kind of work)_ when C5 picked it.
+
+Being the default does not let an agent write there without asking: a write into the Code
+Directory needs an approval, or a grant an administrator gave (see
+[When an agent asks](/c5/security/permissions#when-an-agent-asks)). Only an administrator can
+choose a folder outside your Development Folders and the Agent Working Folder; see
+[Who can choose a Code Directory](/c5/security/permissions#who-can-choose-a-code-directory).
+
+### Searching your documents
+
+**QMD Enabled**, under **Agentic Features**, lets the task search memory. It starts on when
+**QMD Data Folders** are set, and the task then searches those folders for documents that match
+its title, goal and description. When it finds one, the task counts as having read untrusted
+content and asks for approval more often, so switch it off for work that does not need your
+documents. See [Memory search](/c5/tools/memory-search#how-agents-use-it).
+
 ### If the pipeline hand-off fails
 
 With **AI Enabled** and **Orchestration** both on, **Create Task** saves the task first, then
@@ -260,6 +319,9 @@ did.
 
 Once a task has made something, its card lists the files, with **Open Directory** for its working folder.
 Anyone who can see a task can open its files and folder this way, not only administrators.
+Source code in a [Code Directory](#where-a-tasks-code-goes) is not in that folder: open the task
+and look under **Code Directory** for where it is.
+
 Files open on the computer running C5. If one cannot be opened, the card says why:
 
 - _That file is no longer on disk, or is not one you can open._

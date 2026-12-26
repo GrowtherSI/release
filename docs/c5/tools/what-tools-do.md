@@ -148,7 +148,16 @@ write without asking only inside the task's own folder. A write anywhere else �
 **Code Directory** included — needs a grant (that agent's **Always Allow**, the tool at
 **On**, or a folder an administrator listed under **Permitted Directory Paths**), or asks
 first. Files an agent writes by putting them in its answer follow the same rules: one it
-may not write is not written, and the task notes why.
+may not write is not written, and the task notes why. Source code that may not go into the Code
+Directory is kept in the task's folder instead, and the note says so.
+
+A coding, bug, test, DevOps or data science task uses your first **Development Folder** as its
+Code Directory, in a new subfolder, unless you choose another or turn it off. Source files go
+there; notes, reports and data files (`.md`, `.txt`, `.json`, `.csv`, `.pdf` and the like) stay in
+the task's folder unless the agent says they belong with the code. Files a project needs to build,
+such as `package.json` or `requirements.txt`, go with the code. When an agent lists or searches
+files without naming a folder, it looks in both. See
+[Where a task's code goes](/c5/using-c5/productivity#where-a-tasks-code-goes).
 
 A write is judged by where it really lands. A file name in the task's folder that is a
 shortcut (a symbolic link) pointing outside it, or a broken one, counts as a write outside
@@ -164,7 +173,10 @@ project or note its person may change (see
 
 A missing file's **Regenerate** button, and regenerating all missing files, follow the
 same rules. When the agent's permissions do not allow writing a file, C5 says so instead of
-rewriting it, and regenerating never uses up an agent's limited-use permission.
+rewriting it, and regenerating never uses up an agent's limited-use permission. A source file
+goes back to the Code Directory. Regenerating one file replaces what is there; regenerating all
+missing files leaves alone a source file that differs from the step's output, because it may be
+newer.
 
 ## Reading the web
 
@@ -233,8 +245,8 @@ command.
 `run_command` runs a command on this computer, inside an operating-system sandbox on
 macOS and Linux:
 
-- **It writes only in its task's folder** (and the task's **Code Directory**, when you
-  turned that on for the task), plus a temporary folder of its own that is removed
+- **It writes only in its task's folder** (and in the task's **Code Directory**, when it has one
+  and the command runs inside it), plus a temporary folder of its own that is removed
   afterwards; `mktemp` and `npm install` keep working. Everything else on the computer is
   read-only to it — your shell start-up files and login items, other tasks' folders, C5's
   own data. A folder outside the task's folder that the command starts in is read-only too:
@@ -246,7 +258,9 @@ macOS and Linux:
   SSH keys, cloud and GitHub command-line sign-ins, keychains and browser profiles, and the
   token files of package registries and similar tools (Cargo, RubyGems, Composer, Maven,
   Terraform, Vault, PostgreSQL, hub, Poetry) — also where C5's environment has moved those
-  tools' folders. Their general settings stay readable, so builds keep their mirrors. See
+  tools' folders. Nor can it read the text copies C5 keeps of your PDF and Office files for
+  [memory search](/c5/tools/memory-search#your-own-folders-qmd-data-folders).
+  The tools' general settings stay readable, so builds keep their mirrors. See
   [Egress gateway](/c5/security/egress-gateway#run_command-is-confined-by-default) for the
   full list.
 - **It says where it may write.** A command that fails because it tried to write somewhere
@@ -255,7 +269,9 @@ macOS and Linux:
 - **Build tools keep working.** Compilers and package tools (clang and swiftc, `go`, pip,
   npm, pnpm 11 or later, yarn, uv, bun, deno, cargo) keep their caches in the command's own
   temporary folder, so every command starts with an empty cache and a first build may take a
-  little longer. See [Egress gateway](/c5/security/egress-gateway#run_command-is-confined-by-default).
+  little longer. A command with no network can still use the Go modules, and the pnpm or yarn
+  Corepack fetched, that are already on this computer. See
+  [Egress gateway](/c5/security/egress-gateway#run_command-is-confined-by-default).
 - **Git cannot be turned against you.** In a folder that is not the task's own (your Code
   Directory, or a folder you approved), the git hooks and git settings stay read-only — its
   submodules' (on Linux, submodules inside submodules too), hooks the project keeps in its own

@@ -518,12 +518,88 @@ message and in the button's tooltip, which starts _Not regenerated:_. Most often
 the file needs an approval the agent does not have: give that agent the approval (see
 [Permissions](/c5/security/permissions)) and press **Regenerate** again.
 **Regenerate all missing files** says how many files it could not rewrite, for the same
-reason.
+reason. It also leaves alone a source file in a task's Code Directory that differs from what the
+step produced, because yours may be newer: _the project's file differs from this step's output and
+may be newer. Regenerate this file on its own to replace it._ Regenerating that one file replaces
+it, your changes included.
 
 _No completed step output contains a file named …_ means no finished step of the task still
 has that file in its answer, because an agent renamed it or the step was redone, so there is
 nothing to write it from. Only the task's owner or an administrator can regenerate its
 files. See [Files listed with an item](/c5/using-c5/library#files-listed-with-an-item).
+
+### The code went into the task folder
+
+Coding work puts its source in your first **Development Folder**, but C5 keeps it in the task's own
+folder in some cases. Open the task and look for **Code Directory** in its details:
+
+- **It is not there.** The task had no Code Directory. Either none is set on **Settings ›
+  Locations**, someone switched **Code Directory** or **Write to repo** off, or C5 held the default
+  back: the task includes untrusted content, an agent created it without saying what kind of work
+  it is, it was made with `/c5 orch -i`, it is a scheduled task whose folder is not a permitted
+  write directory, or an earlier run had already worked in the task's folder.
+- **It is there, but the code is not in it.** Usually, writing there needed an approval the agent
+  did not have, and the task notes say _It was kept in the task folder instead: …_ Give the agent
+  the approval (see [Permissions](/c5/security/permissions)) and press **Regenerate**, or copy the
+  files. If the task has read untrusted content (a document found by memory search counts), an
+  approval does not help here: **Regenerate** still leaves the code in the task's folder, so copy
+  the files. The other reason is that an administrator has taken the folder off the list since;
+  from then on the task's code stays in its own folder.
+- **It is a note, a report or a data file.** Those stay in the task's folder on purpose.
+
+To choose the folder yourself, set it under **Code Directory** when you create the task or before
+its work starts; it cannot be changed afterwards. For a schedule, an administrator adds the folder
+to the **Write** list of **Permitted Directory Paths** in **Settings › Extensions**. See
+[Where a task's code goes](/c5/using-c5/productivity#where-a-tasks-code-goes).
+
+### "Only an administrator can use a code directory outside the Development Folders …"
+
+The task or schedule named a Code Directory that is not one of your **Development Folders**, the
+**Agent Working Folder**, or a folder inside one of them. Pick one from the list, or ask an
+administrator to add the folder on **Settings › Locations**. A paired phone gets the same answer,
+even when it is signed in as an administrator: do it at the machine running C5. In chat the card
+says _Task not created._ with the reason, and comes back so you can change the folder.
+
+### My document is not found
+
+Agents find your own documents only in the folders listed under **QMD Data Folders** on
+**Settings › Locations**. Check, in order:
+
+1. **The folder's status.** The card shows a badge for each folder (see
+   [below](#a-folder-on-settings-locations-shows-a-problem)).
+2. **The file.** C5 reads text files, PDF, Word, Excel and PowerPoint. It skips pictures, very large
+   files, hidden files, and files named like a password or key. A scan with no text in it cannot be
+   read.
+3. **The last sync.** A file added since then is not in the search yet: an administrator can press
+   **Sync Now**. If **Auto Sync** is at **Never**, nothing new is read until someone does.
+4. **The task.** **QMD Enabled** must be on. Its activity log says what the search found.
+5. **The words.** The search before a step looks for the words of the task's title, goal and
+   description. Name the thing the document is about.
+
+The full list is in
+[When a document is not found](/c5/tools/memory-search#when-a-document-is-not-found).
+
+### A folder on Settings › Locations shows a problem
+
+Under **QMD Data Folders**, each saved folder has a badge with the reason below it:
+
+- **Not found**: the folder was moved or renamed, its drive is not connected, or it is now empty,
+  which looks the same as an unplugged drive. Connect the drive and C5 picks it up at the next
+  sync. What it had read before is kept meanwhile. To drop what was read from a folder you emptied,
+  take it off the list.
+- **Not allowed**: C5 does not read from there, for example the top of the startup disk (on Windows,
+  of any drive), your home folder itself, a hidden folder or a system folder. The reason says which.
+  List a folder of documents instead.
+- **Failed**: read the reason. On a Mac, _C5 is not allowed to read this folder_ usually means
+  macOS is holding it back: allow C5 under **System Settings › Privacy & Security › Files and
+  Folders**, then press **Sync Now**.
+- **No files**: nothing in a format C5 reads was found there.
+- _PDF and Office files are not read on this computer_: there is no operating-system sandbox to open
+  them in. Text files in the folder are still read.
+
+If the **Development Folder** card says C5 uses fewer folders than you listed, the others are
+outside the locations C5 allows (they must be inside your home folder) or are listed twice. All the
+badges are in [Reading the status](/c5/tools/memory-search#reading-the-status).
 
 ### "Task created, but its pipeline hand-off failed …"
 
@@ -697,7 +773,7 @@ After untrusted content:
   network at all (see
   [A command an agent runs cannot connect](#a-command-an-agent-runs-cannot-connect)). As
   always, it changes files only in the task's folder, or in the task's Code Directory when
-  that is on.
+  it has one.
 - **An address the work was not given** — one the agent guessed or built, rather than one a
   search returned, a page linked to, or a person wrote in the task — is checked by the
   Guardian before it is opened. After content a safety scan flagged as a likely injection,
@@ -726,7 +802,7 @@ folders under your C5 folder (`~/.growther` by default), outside the databases e
 
 | Folder | What it holds | Typically | If you delete it |
 | --- | --- | --- | --- |
-| `qmd/` | The memory-search engine, its three models (in `qmd/cache/qmd/models/`), its search index of your folders, and C5's own checked copies of the models (in `qmd/model-view/checked/`) | about 2.3 GB, and up to about 2.3 GB more for the checked copies on a disk that cannot clone files. `growther cache show` does not count the copies | To free model space, delete only `qmd/cache/qmd/models/`: C5 downloads the models again at its next start, unless downloads are off. Deleting all of `qmd/` also deletes the search index, and memory search finds nothing in your folders until they are indexed again: an administrator presses **Sync Now** on the **QMD Data Folders** card under **Settings › Locations**. See [What is safe to delete](/c5/configuration/data-location#what-is-safe-to-delete) |
+| `qmd/` | The memory-search engine, its three models (in `qmd/cache/qmd/models/`), its search index of your folders, and C5's own checked copies of the models (in `qmd/model-view/checked/`) | about 2.3 GB, and up to about 2.3 GB more for the checked copies on a disk that cannot clone files. `growther cache show` does not count the copies | To free model space, delete only `qmd/cache/qmd/models/`: C5 downloads the models again at its next start, unless downloads are off. Deleting all of `qmd/` also deletes the search index: C5 reads your folders again in the background at its next start, and memory search finds nothing in them until then. See [What is safe to delete](/c5/configuration/data-location#what-is-safe-to-delete) |
 | `classifier/` | The local classifier's model | about 812 MB | Downloaded again while the classifier is on. Delete it from **Settings › Classifier** instead — see below |
 | `speech/` | The offline speech model | about 60 MB | Downloaded again at the next start while **Built-in (on-device)** voice is on |
 | `cache/` | Working files | varies | Recreated as needed |

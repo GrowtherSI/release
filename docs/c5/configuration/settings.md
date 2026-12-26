@@ -29,7 +29,7 @@ You do not need to change most of these. C5 works sensibly out of the box.
 | **Access**        | Who can use this C5, UI feature & page locks (RBAC), and gateway restrictions. |
 | **Remote Control**| Reaching this C5 from a phone or another computer, and the paired devices. |
 | **Enterprise**    | Managed policy, directory sign-in, secrets custody, audit shipping, storage. |
-| **Locations**     | Folders C5 brings documents in from and writes results into.  |
+| **Locations**     | The folders agents work in, your code folders, and the folders memory search reads. |
 | **Storage**       | Your data, its encryption, and export.                        |
 | **System**        | Ports, paths, and how C5 runs on this machine.                |
 | **Integrations**  | Model providers, agent gateways and GitHub backups, and their keys. |
@@ -230,8 +230,9 @@ Once a model with no tools is set up, it is always used, and this switch makes n
 difference. The ⓘ beside the switch says the same.
 
 The commands agents run are kept inside the operating system's sandbox, so they can write
-only in their task's folders and a temporary folder of their own. That has no switch in
-Settings, and only an administrator could turn it off. On a computer with no such sandbox,
+only in their task's folders (the task's Code Directory included, when it has one and the
+command runs inside it) and a temporary folder of their own. That has no switch in Settings,
+and only an administrator could turn it off. On a computer with no such sandbox,
 task runs and schedules never run a command. In chat each command asks first, with a warning
 that it would run unconfined; once you approve one, that chat counts as having read untrusted
 content, so under the default **After untrusted content** setting it runs no further commands
@@ -258,7 +259,7 @@ from one. Only an administrator can change it.
 
 | Choice | What it does |
 | --- | --- |
-| **On (recommended)** | The default. Writes outside the task's folder, changes to tasks or to another task's notes and documents, extensions that write, and paid image or video generation no longer run on a blanket approval (a tool switched **On**, an agent's **Always Allow**, C5's automatic approvals): a person is asked, and scheduled work skips them and carries on. An approval for one exact file, address or command still applies, except for a script, a build file, a hook or a hidden file (or a file in a hidden folder), or once content was flagged as a likely injection. Shell commands keep their approval but are checked by the guardian first, run with no network, and write only in the task's folder; with Guardian vetting off, chat asks a person and tasks and schedules do not run them, and on a computer with no sandbox they are not run at all. Searches and links the work was not given are checked first |
+| **On (recommended)** | The default. Writes outside the task's folder, changes to tasks or to another task's notes and documents, extensions that write, and paid image or video generation no longer run on a blanket approval (a tool switched **On**, an agent's **Always Allow**, C5's automatic approvals): a person is asked, and scheduled work skips them and carries on. An approval for one exact file, address or command still applies, except for a script, a build file, a hook or a hidden file (or a file in a hidden folder), or once content was flagged as a likely injection. Shell commands keep their approval but are checked by the guardian first, run with no network, and write only in the task's folder (and its Code Directory, when it has one and the command runs inside it); with Guardian vetting off, chat asks a person and tasks and schedules do not run them, and on a computer with no sandbox they are not run at all. Searches and links the work was not given are checked first |
 | **Strict** | As **On**, and every shell command, every search and every link the work was not given also asks a person. Scheduled research and news work skips those, so it may produce less |
 | **Observe only** | Nothing is blocked or asked: C5 only logs what **On** would have done. The protection is off |
 | **Off** | The protection is off. C5 still records what read untrusted content, but approvals apply as if nothing had been read |
@@ -310,14 +311,47 @@ See [Guardrails](/c5/security/guardrails).
 
 ### Locations
 
-Tell C5 which folders to bring documents in from, and where to put finished work. Point
-it at the folders you actually work in, so imports and deliverables land somewhere you
-expect.
+**Settings › Locations** tells C5 which folders on this computer it works with:
+
+| Card | What it is for |
+| --- | --- |
+| **Agent Working Folder** | Where agents read, write and share their work. Each task gets a folder of its own inside it |
+| **System Application Directory** | Where C5 keeps its own databases, keys, configuration and logs. It is only shown here; it changes under **Settings › Storage** (see [Where your data lives](/c5/configuration/data-location)) |
+| **Development Folder** | Your code folders. Coding work puts its source here |
+| **QMD Data Folders** | Folders of your own documents that agents can search |
+
+**Who can change them.** Only an administrator can change the **Agent Working Folder**, the
+**Development Folder** list and the **QMD Data Folders** list, and only at the machine running
+C5. Other people who can open Settings see the folders but cannot edit them (_Only an
+administrator can change this: agents can read what is in it._), and a paired phone or tablet is
+refused, an administrator's included. Each change is recorded in the audit log.
+
+**Development Folder.** Put one folder on each line, as a full path starting with `/` or `~/`
+(`C:\…` on Windows) and inside your home folder, then click **Save**. The first folder is the
+default, marked **Default**; **Make default** moves another to the top. The first folder becomes
+the **Code Directory** of coding, bug, test, DevOps and data science tasks, in a new subfolder
+named after the task, unless you choose another or turn it off. With no folder listed, source
+code stays in the task's own folder. C5 leaves a folder out when it is outside the locations C5
+allows or is listed twice, and the card says how many it uses. When C5 keeps the code in the
+task's folder instead, and how to change that, is in
+[Where a task's code goes](/c5/using-c5/productivity#where-a-tasks-code-goes).
+
+**QMD Data Folders.** C5 imports the text files in these folders, and the text of PDF, Word,
+Excel and PowerPoint files, and re-scans them four times a day unless you choose otherwise under
+**Auto Sync**. Every task then searches them; you can turn this off for a task. If a relevant
+document is found, the task counts as having read untrusted content, so it asks for approval
+more often. Files named like passwords or keys are skipped, but a password inside an ordinary
+note is not detected, so do not list folders that hold any. The card shows what the last sync did
+with each folder, and an administrator can press **Sync Now**. The formats, the limits, what each
+status means and what to do when a document is not found are in
+[Memory search](/c5/tools/memory-search#your-own-folders-qmd-data-folders).
 
 > **Warning**
-> This is a convenience setting, not a security boundary. It does not stop an agent from
-> reaching other parts of your disk. Use
-> [Permissions](/c5/security/permissions) and [Guardrails](/c5/security/guardrails) for that.
+> Being on these lists does not let an agent write without asking: a write outside the task's own
+> folder still needs an approval or a grant. Nor are the lists a fence around the rest of your
+> disk. They widen what agents can reach, so list only folders you mean them to use, and use
+> [Permissions](/c5/security/permissions) and [Guardrails](/c5/security/guardrails) to decide
+> what agents may do.
 
 ## How long C5 keeps things
 

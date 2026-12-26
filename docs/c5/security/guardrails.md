@@ -273,9 +273,10 @@ before, on the person's own words only.
 
 Web pages, search results and other outside content can contain text written to steer an
 agent. C5 remembers which work has read such content — a web page or search, a result from an
-extension (MCP server), memory included, an image from the web, a command that fetched
-anything over the network, or a note, file, task or video that such work wrote (a video made
-from a web picture counts too) — and treats that
+extension (MCP server), memory included (so are documents it finds in your own
+[QMD Data Folders](/c5/tools/memory-search#your-own-folders-qmd-data-folders)), an image from
+the web, a command that fetched anything over the network, or a note, file, task or video that
+such work wrote (a video made from a web picture counts too) — and treats that
 run, scheduled request or chat differently from then on. A task created by such work starts
 out treated the same way, and so does every later run of the task. Runs, tasks, chats and
 Library items from before C5 kept this record count as having read untrusted content. Reading
@@ -333,8 +334,9 @@ With the setting **On**:
 
 - **Commands** still run on their grant, but only after the Guardian checks each one with a
   note of what the work read, with no network access at all, and with writes kept to the
-  task's folder. On a computer with no operating-system sandbox (Windows, for example, or
-  with the shell sandbox switched off), a command is not run at all, even in chat.
+  task's folder (and its Code Directory, when it has one and the command runs inside it). On a
+  computer with no operating-system sandbox (Windows, for example, or with the shell sandbox
+  switched off), a command is not run at all, even in chat.
 - **Searches** are each checked by the Guardian first. A search may be at most 256
   characters, counting every query in it, and one that sends more than about 1,000 characters
   in all is refused. Personal data such as an email address in a search is handled by your

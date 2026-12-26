@@ -321,7 +321,9 @@ that is treated as a teammate's from that moment — refused, or read-only, as t
 say. See
 [Devices of accounts that are not administrators](/c5/remote-control/managing-devices#devices-of-accounts-that-are-not-administrators).
 
-Some changes are refused to every paired device whatever these switches say; see
+Some changes are refused to every paired device whatever these switches say, such as the
+folders on **Settings › Locations** (_These settings cannot be changed from a remote device.
+Change them in C5 on the machine itself: …_); see
 [What a paired device can never do](/c5/remote-control/managing-devices#what-a-paired-device-can-never-do).
 
 ## Sign-in at a remote-facing name is refused

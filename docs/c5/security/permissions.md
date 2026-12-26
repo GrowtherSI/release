@@ -51,8 +51,9 @@ chat they ask until you allow them (see
 > inside the task's own folder, or an **Always Allow** for that exact file, still goes ahead
 > without asking (see [After work reads untrusted content](#after-work-reads-untrusted-content)).
 >
-> **Settings › Locations** is a different setting and does not grant anything. See the
-> warning further down this page.
+> **Settings › Locations** is a different setting. It decides which folders agents work with, but
+> it does not let one write without asking: a task's **Code Directory** under a **Development
+> Folder** still asks. See the warning further down this page.
 
 ## When an agent asks
 
@@ -153,7 +154,8 @@ Some requests no saved answer can cover. The prompt offers only what applies to 
   with **After untrusted content** at **On**, that chat's later commands are not run at all
   until you **Start a fresh conversation**.
 - **A command that would write outside its task's folder.** A command can write only in its
-  task's folder (and your **Code Directory**, when you turned it on for the task). In chat, a
+  task's folder (and in the task's **Code Directory**, when it has one and the command runs
+  inside it). In chat, a
   command that starts in another folder asks first, naming the folder, and only that one
   command may write there; no saved **Always** answers it. Task runs and schedules are never
   paused for it: the folder simply stays read-only to them. See
@@ -390,9 +392,10 @@ With **After untrusted content** at **On**, the default:
 - **Unaffected:** reading, writing inside the task's own folder, and the run's own
   deliverables and notes.
 - **Commands** still run on their approval, but only after Guardian has checked them, with no
-  network at all and writing only in the task's folder. With Guardian vetting off, chat asks a
-  person instead, and tasks and schedules do not run them; on a computer with no sandbox they
-  are not run at all, not even in chat.
+  network at all and writing only in the task's folder (and its Code Directory, when it has one
+  and the command runs inside it). With Guardian vetting off, chat asks a person instead, and
+  tasks and schedules do not run them; on a computer with no sandbox they are not run at all, not
+  even in chat.
 - **Searches, and links the work was not given**, are checked first (see
   [Guardrails](/c5/security/guardrails)); a link the work was given — in its task, in a
   search result, on a page it read — is followed as before. Once a safety scan has flagged
@@ -417,7 +420,7 @@ run. Once a run has read untrusted content, an **Always Allow** for the whole to
 for the riskier actions listed under [What changes](#what-changes), so for those this is the
 answer that sticks for the run. It does not stop applying to everything: with **After
 untrusted content** at **On**, the default, a shell command keeps its **Always Allow** — it
-runs with no network, writing only in the task's folder, once Guardian has checked it — and
+runs with no network, writing only where any command may, once Guardian has checked it — and
 so do a search and a link the work was not given, checked first. In **Strict** those three
 ask a person instead. Reads, writes in the task's own folder and a link the work was given
 keep it in both. It is not offered in chat
@@ -660,6 +663,7 @@ the reason beside them; a few are not shown at all (below).
 | **Who owns the tasks it creates**, under **Serve C5's tools to Hermes and PicoClaw (MCP)**, on the **Egress gateway** card, and **Chat interceptor account links** | **Settings › Tools** (see [Who owns the work](#who-owns-the-work)) |
 | **FFmpeg location** | **Settings › Tools** (see [Pictures and video](/c5/tools/what-tools-do#pictures-and-video)) |
 | **Summarise Untrusted Files Without AI** (on by default) | **Settings › Tools** (see [Tools](/c5/configuration/settings#tools)) |
+| **Agent Working Folder**, the **Development Folder** list and the **QMD Data Folders** list | **Settings › Locations** (see [Locations](/c5/configuration/settings#locations)) |
 | **Master Tool Authorizations** | **Settings › Extensions**, on the **Saved Tool Authorizations** card |
 | **Permitted Directory Paths**, read and write | **Settings › Extensions**, on the **Saved Tool Authorizations** card |
 | **After untrusted content** | **Settings › Extensions** (see [How strict it is](#how-strict-it-is)) |
@@ -701,9 +705,12 @@ greyed out, with the reason beside them:
 | **Settings › Autonomy** | The **State Machine HITL Decay** switch and slider, with _Only an administrator can change the HITL decay threshold._ |
 | **Settings › Budget** | The **Guardian Vetting** switch, with _Only an administrator can change Guardian vetting._ The **Voice Spending Limit** panel, with _Only an administrator can change the voice spending limit._ |
 | **Settings › Integrations** | The **Back up secret files** switch, with _Only an administrator can change whether secret files are backed up._ |
+| **Settings › Locations** | The three folder boxes and **Sync Now** cannot be used, with _Only an administrator can change this: agents can read what is in it._ |
 
 On a paired device each reads _You can … only on the machine running C5._ instead, for
-example _You can change tool settings only on the machine running C5._ On **Settings ›
+example _You can change tool settings only on the machine running C5._ **Settings › Locations**
+is the exception: an administrator's paired device still lets you type in the folder boxes, and
+the save is refused (see [When a change is refused](#when-a-change-is-refused)). On **Settings ›
 Budget** and **Settings › Autonomy** only what you changed is sent, so these settings never
 block a teammate's other changes there.
 
@@ -734,6 +741,7 @@ and the message names each setting as Settings does:
 | _Forbidden: … is managed by your organisation's policy._ | A setting your organisation's policy locks; see [How a policy is applied](/c5/configuration/enterprise-policy#how-a-policy-is-applied) |
 | _These settings cannot be changed from a remote device. Change them in C5 on the machine itself: Guardian Vetting._ | Saved from a paired phone or tablet: change it on the machine itself |
 | _Strict Path Boundary needs a value: an empty one would turn it off. Nothing was saved._ | An empty value (below) |
+| _Only an administrator can use a code directory outside the Development Folders and the Agent Working Folder (Settings > Locations)._ | A task or schedule named another folder as its **Code Directory**; see [Who can choose a Code Directory](#who-can-choose-a-code-directory) |
 
 Sending the value already stored is not a change, and goes through. For **Guardian
 Vetting** what counts is whether vetting is on now, wherever that was set: sending the state
@@ -746,6 +754,23 @@ setting nobody has saved yet counts as what C5 uses while it is unset, and one C
 read at that moment counts as a change, so neither lets a teammate's value through as a
 repeat.
 
+### Who can choose a Code Directory
+
+A coding, bug, test, DevOps or data science task uses your first **Development Folder** as its
+**Code Directory** unless you choose another or turn it off. C5 keeps the source in the task's
+own folder instead when the task includes untrusted content, when an agent created it without
+saying what kind of work it is, and for scheduled tasks unless that folder is a permitted write
+directory. Being the default does not let an agent write there without asking.
+
+When someone who is not an administrator picks a Code Directory for a task or a schedule, it
+must be one of the listed Development Folders, the Agent Working Folder, or a folder inside one
+of them. The same goes for a paired device, an administrator's included. C5 goes by where the
+folder really is, and checks again each time it is used: when an administrator takes the folder
+off the list, or it is replaced by a link to somewhere else, the task has no Code Directory from
+then on, and its source stays in the task's own folder. An administrator at the machine can
+choose any other folder C5 allows, inside the home folder, with **Custom path...**. See
+[Where a task's code goes](/c5/using-c5/productivity#where-a-tasks-code-goes).
+
 ## Hard limits
 
 **Settings › Guardrails** holds the checks that run no matter what any other setting
@@ -757,8 +782,8 @@ Guardrails beat permissions. If the two disagree, the guardrail wins.
 
 > **Warning**
 > Guardrails and the permission ladder are your real controls. **Settings › Locations**
-> is not one of them — it tells C5 which folders to bring documents in from and put
-> results into. It is a convenience setting, not a fence: do not rely on it to keep an
+> tells C5 which folders agents work in, which hold your code, and which memory search reads. It
+> widens what agents can reach and is not a fence: do not rely on it to keep an
 > agent away from the rest of your disk.
 >
 > If you need a genuine boundary, run C5 under a user account that only has access to

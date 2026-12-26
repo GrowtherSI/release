@@ -187,6 +187,21 @@ versions after v322 read it too: C5 started from that shell dials that gateway, 
 OpenClaw card's **Host** and **Port** lock. See
 [Local model servers and gateways](/c5/cli/environment#local-model-servers-and-gateways).
 
+### Updating to the release that keeps your document folders up to date
+
+- **QMD Data Folders are read on a schedule.** If you had folders listed on **Settings ›
+  Locations** and **Auto Sync** was still at the old default, **Never**, C5 moves it to four times a
+  day once, and tells you with a notification, _QMD Data Folders are now kept up to date_. Choose
+  **Never** again if you want to sync by hand; C5 will not change it again.
+- **Tasks search those folders.** **QMD Enabled** starts on for tasks when folders are listed, unless
+  you decided otherwise for the task. PDF, Word, Excel and PowerPoint files are read too. See
+  [Memory search](/c5/tools/memory-search#your-own-folders-qmd-data-folders).
+- **Coding work uses your first Development Folder.** Coding, bug, test, DevOps and data science
+  tasks put their code there unless you choose another folder or turn it off. See
+  [Where a task's code goes](/c5/using-c5/productivity#where-a-tasks-code-goes).
+- **Only administrators change these folders**, at the machine running C5. See
+  [Locations](/c5/configuration/settings#locations).
+
 ### Updating to the release with stricter defaults
 
 This release makes C5's defaults stricter, and they apply to an install that is updated as
