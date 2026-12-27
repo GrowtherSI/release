@@ -1,0 +1,35 @@
+{
+  "version": "2026.12.27-v371",
+  "commitHash": "23d2c3aa2610a58d1c50353d303f896215c5d785",
+  "branch": "main",
+  "buildTimestamp": "2026-12-27T14:11:11Z",
+  "ciPipelineId": "52111836939",
+  "ciPipelineUrl": "https://github.com/GrowtherSI/growther-c5/actions/runs/52111836939",
+  "checks": {
+    "lint": "pass",
+    "tests": "pass",
+    "testsPassed": 41860,
+    "testsFailed": 0,
+    "clientTests": "pass",
+    "clientPassed": 25813,
+    "clientFailed": 0,
+    "sast": "pass",
+    "sastCritical": 0,
+    "sastHigh": 0,
+    "sastReportSha256": "0ef54b8e876b01d2f1feded820f770ca2b7e3755b56c437d33461f85172a118b",
+    "build": "pass"
+  },
+  "ciRunId": "52104366373",
+  "signature": "USuxcDQAx8CWSeVSj0xfurum0pLKC+70xmcgC5T/w72lwJoks1tg/jFoCh8OYu9wrZcbakSKjoszI6ehb3EFAA==",
+  "binaryHash": {
+    "linux-x64": "e5a07ecfddb145906e216b2ff7c2a6cd5bb13bd1f3ded1dc1c125580854d4d4d",
+    "macos-arm64": "d0ff717e2816ebe1574439b8a26139c2a87062a2f0c2fb2ad3ee75afa337b45b",
+    "macos-x64": "a507bfb06bc1846bb0486c2c17c3a2bdb3072d6f9c1875fc4a3bb8e31b0f353d",
+    "win-arm64": "0d5352f08c68216c6e3e06923c1e42e241ee8bdc026db9187ff6aa869071ce08",
+    "win-arm64.dpapi-helper": "06ed5319a77a8f3912383e263f44591a46dca3e4911618108c4dedb5caed8a50",
+    "win-x64": "bed3b4eb737229ddc496531da60c79bb10c6c06a6a59b0dd053bc37319f09781",
+    "win-x64.dpapi-helper": "9559f927536514ec6f6e81517f023229202500eb7f3002601ef28bd594143163"
+  },
+  "keyId": "5f4113ab261a9eab",
+  "payloadVersion": 2
+}
