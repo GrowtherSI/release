@@ -1,5 +1,42 @@
 [
   {
+    "tag": "v2026.12.27-v371",
+    "version": "2026.12.27-v371",
+    "build": 371,
+    "releasedAt": "2026-12-27T03:33:54-08:00",
+    "bullets": [
+      {
+        "kind": "new",
+        "text": "C5 now keeps your document folders searchable, PDFs included."
+      },
+      {
+        "kind": "new",
+        "text": "New coding tasks now go to your first Development Folder."
+      },
+      {
+        "kind": "new",
+        "text": "Settings now shows whether each of your document folders is up to date."
+      },
+      {
+        "kind": "new",
+        "text": "C5 can now read the text in images and scans in your data folders."
+      },
+      {
+        "kind": "new",
+        "text": "Built-in OCR reads the text in images and PDFs."
+      },
+      {
+        "kind": "fixed",
+        "text": "Updates now finish properly when agent-written skills are switched on."
+      },
+      {
+        "kind": "fixed",
+        "text": "A command cannot replace the folder it may write."
+      }
+    ],
+    "more": 130
+  },
+  {
     "tag": "v2026.12.6-v369",
     "version": "2026.12.6-v369",
     "build": 369,
