@@ -187,6 +187,18 @@ versions after v322 read it too: C5 started from that shell dials that gateway, 
 OpenClaw card's **Host** and **Port** lock. See
 [Local model servers and gateways](/c5/cli/environment#local-model-servers-and-gateways).
 
+### If C5 cannot finish the update
+
+If a step of the database update does not work, C5 keeps your data, goes on running and tries
+again at every start. Administrators get a notification, _C5 could not finish updating its
+database_, that says what to do: usually install the newest version and restart, or free some
+space when the disk is full. `growther doctor` shows it too, on its **Schema** line. See ["C5
+could not finish updating its
+database"](/c5/troubleshooting/common-issues#c5-could-not-finish-updating-its-database).
+
+If C5 does not start at all after an update, run `growther doctor` on the computer it runs on. The
+**Schema** line names the database that could not be updated and says what to do.
+
 ### Updating to the release that keeps your document folders up to date
 
 - **QMD Data Folders are read on a schedule.** If you had folders listed on **Settings ›
@@ -196,11 +208,36 @@ OpenClaw card's **Host** and **Port** lock. See
 - **Tasks search those folders.** **QMD Enabled** starts on for tasks when folders are listed, unless
   you decided otherwise for the task. PDF, Word, Excel and PowerPoint files are read too. See
   [Memory search](/c5/tools/memory-search#your-own-folders-qmd-data-folders).
+- **Text in images and scans is found too.** C5 reads it on this computer, and a vision model on
+  this computer, if you have one, describes the pictures in these folders. None of them goes to a
+  cloud model for that unless an administrator allows it. To switch this off, use **Images and
+  scans** on **Settings › Locations**. See [Images and
+  scans](/c5/tools/memory-search#images-and-scans).
+- **A vision model on this computer is used by itself.** When C5 needs a model to look at a picture
+  and you have ticked none, it uses one it detected, if that one runs on this computer. To rule a
+  model out, untick it. See [Which models look at
+  pictures](/c5/configuration/model-providers#which-models-look-at-pictures).
 - **Coding work uses your first Development Folder.** Coding, bug, test, DevOps and data science
   tasks put their code there unless you choose another folder or turn it off. See
   [Where a task's code goes](/c5/using-c5/productivity#where-a-tasks-code-goes).
 - **Only administrators change these folders**, at the machine running C5. See
   [Locations](/c5/configuration/settings#locations).
+- **A code folder must exist.** C5 does not create the folder you name, and tells you when it is
+  missing: on the **Development Folder** card, and in the notes of the task. Folders whose programs
+  start when you log in cannot be used, and one listed earlier is ignored.
+- **Confirm a folder you picked through a link.** For a task or schedule from before the update
+  whose code folder is a symbolic link that is not on the **Development Folder** list, new code
+  stays in the task's own folder. Edit the task or schedule, press **Use this folder again** and
+  save. See [The code went into the task
+  folder](/c5/troubleshooting/common-issues#the-code-went-into-the-task-folder).
+- **A sub-task may need Mark trusted again.** If an administrator marked a task trusted before the
+  update, its older sub-tasks can count as having read untrusted content all the same. Open the
+  sub-task and press **Mark trusted** there too. See [Seeing it, and marking work
+  trusted](/c5/security/permissions#seeing-it-and-marking-work-trusted).
+- **Some skills may be switched off until you look at them.** Skills your agents wrote, and
+  versions of its role prompts that C5 wrote itself, may wait for an administrator to approve them
+  in **Labs › Review**. Until then your work goes on without them. See [Held until an
+  administrator approves](/c5/agents/how-c5-learns#held-until-an-administrator-approves).
 
 ### Updating to the release with stricter defaults
 

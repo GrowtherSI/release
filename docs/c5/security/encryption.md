@@ -30,8 +30,8 @@ vault: see [Secrets and keys](/c5/security/secrets-and-keys).
 
 **So is the text of documents you list for memory search.** When you list
 [QMD Data Folders](/c5/tools/memory-search#your-own-folders-qmd-data-folders), C5 keeps the text
-of the PDF, Word, Excel and PowerPoint files in them as plain text in the same C5 folder. On macOS
-and Linux only your user account can read it, but it is not encrypted. See
+of the PDF, Word, Excel and PowerPoint files, images and scans in them as plain text in the same C5
+folder. On macOS and Linux only your user account can read it, but it is not encrypted. See
 [Text copies of your documents](/c5/configuration/data-location#text-copies-of-your-documents).
 Memory search's own index, in the `qmd/` folder, holds the text of everything it has read and is
 not encrypted either.

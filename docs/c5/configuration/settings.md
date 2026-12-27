@@ -315,7 +315,7 @@ See [Guardrails](/c5/security/guardrails).
 
 | Card | What it is for |
 | --- | --- |
-| **Agent Working Folder** | Where agents read, write and share their work. Each task gets a folder of its own inside it |
+| **Agent Working Folder** | Where agents read, write and share their work. Each task gets one folder in it, named after the task and the start of its id, such as `Fix-The-Login-1a2b3c4d` |
 | **System Application Directory** | Where C5 keeps its own databases, keys, configuration and logs. It is only shown here; it changes under **Settings › Storage** (see [Where your data lives](/c5/configuration/data-location)) |
 | **Development Folder** | Your code folders. Coding work puts its source here |
 | **QMD Data Folders** | Folders of your own documents that agents can search |
@@ -324,27 +324,59 @@ See [Guardrails](/c5/security/guardrails).
 **Development Folder** list and the **QMD Data Folders** list, and only at the machine running
 C5. Other people who can open Settings see the folders but cannot edit them (_Only an
 administrator can change this: agents can read what is in it._), and a paired phone or tablet is
-refused, an administrator's included. Each change is recorded in the audit log.
+refused, an administrator's included. The same goes for the **Images and scans** switches. Each
+change is recorded in the audit log.
+
+**Which folders you can choose.** Agents write in the **Agent Working Folder** and the
+**Development Folders**, so C5 is careful about them. They must be inside your home folder, and
+cannot be:
+
+- the home folder itself;
+- C5's own data folder, or a folder that holds keys, such as `~/.ssh`;
+- a folder whose programs your computer starts when you log in, or a folder that contains it:
+  `~/Library/LaunchAgents` and `~/Library` on a Mac, `~/.config/autostart` and `~/.config` on
+  Linux, the Startup folder on Windows. iCloud Drive and other synced folders inside `~/Library`
+  are fine.
+
+A link counts as the folder it leads to.
 
 **Development Folder.** Put one folder on each line, as a full path starting with `/` or `~/`
-(`C:\…` on Windows) and inside your home folder, then click **Save**. The first folder is the
-default, marked **Default**; **Make default** moves another to the top. The first folder becomes
+(`C:\…` on Windows), then click **Save**. A folder that is missing is saved all the same, because its
+disk may only be disconnected. So check the spelling: C5 does not create it, and keeps code in the
+task's own folder until it is there. An administrator at the machine sees _C5 cannot use this folder
+now: …_ under such a folder, with what to do, and _C5 does not use this folder. …_ where a task or a
+schedule offers it. The first folder is the default, marked **Default**; **Make default** moves another to the top. The first folder becomes
 the **Code Directory** of coding, bug, test, DevOps and data science tasks, in a new subfolder
-named after the task, unless you choose another or turn it off. With no folder listed, source
-code stays in the task's own folder. C5 leaves a folder out when it is outside the locations C5
-allows or is listed twice, and the card says how many it uses. When C5 keeps the code in the
-task's folder instead, and how to change that, is in
-[Where a task's code goes](/c5/using-c5/productivity#where-a-tasks-code-goes).
+named after the task, unless you choose another or turn it off. With no folder listed, source code
+stays in the task's own folder. If a folder you add is not allowed, **Save** names it, says why, and
+saves nothing until you correct it. A file is refused too: _This is a file, not a folder. List the
+folder it is in instead._ A folder listed twice, or one saved earlier that C5 does
+not allow, is left out, and the card says how many it uses. When C5 keeps the code in the task's
+folder instead, and how to change that, is in [Where a task's code
+goes](/c5/using-c5/productivity#where-a-tasks-code-goes).
 
-**QMD Data Folders.** C5 imports the text files in these folders, and the text of PDF, Word,
-Excel and PowerPoint files, and re-scans them four times a day unless you choose otherwise under
-**Auto Sync**. Every task then searches them; you can turn this off for a task. If a relevant
-document is found, the task counts as having read untrusted content, so it asks for approval
-more often. Files named like passwords or keys are skipped, but a password inside an ordinary
-note is not detected, so do not list folders that hold any. The card shows what the last sync did
-with each folder, and an administrator can press **Sync Now**. The formats, the limits, what each
-status means and what to do when a document is not found are in
-[Memory search](/c5/tools/memory-search#your-own-folders-qmd-data-folders).
+**QMD Data Folders.** C5 imports the text files in these folders, the text of PDF, Word, Excel and
+PowerPoint files, and the text in images and scans, and re-scans them four times a day unless you
+choose otherwise under **Auto Sync**. Every task then searches them; you can turn this off for a
+task. If a relevant document is found, the task counts as having read untrusted content, so it
+asks for approval more often. Most files named like passwords or keys are skipped, and so are
+pictures that show one, but a password inside an ordinary note is not detected and one in a picture
+can be missed, so do not list folders that hold any. The card shows what
+the last sync did with each folder, and an administrator can press **Sync Now**. The formats, the
+limits, what each status means and what to do when a document is not found are in [Memory
+search](/c5/tools/memory-search#your-own-folders-qmd-data-folders).
+
+**Images and scans**, on the same card, has three switches, for administrators at the machine
+running C5:
+
+| Switch | Starts | What it does |
+| --- | --- | --- |
+| **Read text in images and scans** | On | Reads the text in pictures and scanned PDF pages, on this computer. English only |
+| **Describe images with your vision model** | On | Has a model that can see images describe each picture, so it can be found by what it shows |
+| **Allow a cloud vision model** | Off | Lets that model be one that is not on this computer. The pictures are then sent to its provider. It allows the model that is set up at that moment, at its provider and address; if another one takes its place, C5 sends it nothing until you allow it. Shown only when it matters |
+
+Which model is used, how to set one up and what leaves your computer are in [Images and
+scans](/c5/tools/memory-search#images-and-scans).
 
 > **Warning**
 > Being on these lists does not let an agent write without asking: a write outside the task's own

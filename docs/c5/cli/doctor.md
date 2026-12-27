@@ -92,7 +92,7 @@ some appear only when there is something to say.
 | **Secrets location** | Where the key set lives, and whether it is split from the home |
 | **Config (c5.yaml)** | The config file is present. Missing, it warns: the licence seed lives there |
 | **Databases** | How many of the four data files are present. "none yet" on a fresh install |
-| **Schema** | Each database's version against this copy of C5: current, waiting to be upgraded at C5's next start, or newer than this copy knows (a warning). Shown only once the databases exist |
+| **Schema** | Each database's version against this copy of C5: current, waiting to be upgraded at C5's next start, newer than this copy knows (a warning), or left unfinished by an update that did not work (a failure). Shown only once the databases exist |
 | **Backup target** | Where finished backups are copied, and when the last copy landed |
 | **Lock host** | Who holds the single-instance lock, and whether it is this machine |
 
@@ -389,6 +389,23 @@ nothing. See
 Normal right after an update, before C5 has started on it: C5 upgrades its databases at
 its next start. Doctor never does.
 
+**Schema** warns "migrations pending", and that the disk has almost no space left
+The upgrade is still to be done, and C5 may be unable to do it on a disk this full. Free some space
+and restart C5. See
+[Running out of disk space](/c5/troubleshooting/common-issues#running-out-of-disk-space).
+
+**Schema** fails with "could not be updated"
+C5 tried to upgrade a database and one step did not work. Your data is kept, but the rest of the
+upgrade is missing until it works. C5 usually still runs; for two of its databases it does not start
+until this is solved. Follow the _What to do_ at the end of the line: install the newest version, or
+free some space on the disk, and restart C5. If it stays, send
+[support](/c5/troubleshooting/getting-help) that line.
+
+**Schema** says "could not be read", and to free some space
+The disk C5 keeps its data on is full or nearly full, so the databases cannot be opened. Free
+some space and restart C5. See
+[Running out of disk space](/c5/troubleshooting/common-issues#running-out-of-disk-space).
+
 A row that says **database busy** means another process — usually the running C5 — held a
 lock on that database at that moment. Run doctor again.
 
@@ -419,12 +436,12 @@ component built into C5 works on this machine, exactly as installed.
 growther packaged-selftest
 ```
 
-It runs about fifteen quick checks without touching the network or your data, including:
-opening an encrypted database, reading PDF, Office and web-page attachments, opening
-`.rar` and `.sqlite` attachments, resizing images, loading the offline speech engine,
-counting tokens, time zones, and the bundled legal notices. It prints one report and ends
-with code `0` when everything works and `1` when something does not; the report names
-the check that failed.
+It runs about fifteen quick checks without touching the network or your data, including: opening
+an encrypted database, reading PDF, Office and web-page attachments, reading the text in a
+picture, opening `.rar` and `.sqlite` attachments, resizing images, loading the offline speech
+engine, counting tokens, time zones, and the bundled legal notices. It prints one report and ends
+with code `0` when everything works and `1` when something does not; the report names the check
+that failed.
 
 Every release runs the same checks on each platform before it is published, so a build
 whose attachments or voice would not work never reaches you. Run it yourself if a feature

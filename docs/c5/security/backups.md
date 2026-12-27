@@ -74,9 +74,9 @@ A backup taken while C5 is running is usually fine, but stopping first removes a
 The **GitHub** card in **Settings › Integrations** can also push your C5 folder to a GitHub
 repository on a schedule, in its **C5 Data** panel.
 
-**Text copies of your documents stay out.** The text C5 keeps of the PDF and Office files in your
-[QMD Data Folders](/c5/tools/memory-search#your-own-folders-qmd-data-folders) is not pushed, and
-neither are those folders themselves: back them up as you do your other files.
+**Text copies of your documents stay out.** The text C5 keeps of the PDF and Office files and
+images in your [QMD Data Folders](/c5/tools/memory-search#your-own-folders-qmd-data-folders) is
+not pushed, and neither are those folders themselves: back them up as you do your other files.
 
 **Secret files stay out by default.** The folder holds your device master key, every
 provider's API key and the licence signing key, so C5 refuses to push those files, copies
@@ -113,6 +113,10 @@ C5 backs up its databases every night at midnight. In **Settings › Storage** y
 The retention sliders on the same tab, such as **Audit Trail Retention**, decide how long
 history is kept before old records are trimmed. If disk space is tight, shortening them is
 the biggest lever.
+
+If your **Custom Backup Location** is in a [Development Folder](/c5/configuration/settings#locations)
+that is not there, because it was moved or its disk is not connected, C5 does not create it. The
+backups then go to the default folder, and C5 tells you.
 
 While [legal hold](/c5/security/audit-shipping#retention-and-legal-hold) is on, no backup is
 deleted for its age.

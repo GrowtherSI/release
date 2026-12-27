@@ -163,7 +163,13 @@ A write is judged by where it really lands. A file name in the task's folder tha
 shortcut (a symbolic link) pointing outside it, or a broken one, counts as a write outside
 the task: it is refused, or asked about like any other such write, never saved through the
 link into your home folder. The same holds for `save_attachment_to_file`, `attach_file`,
-`render_svg` and `render_video`. A shortcut that stays inside the task's folder still works.
+`render_svg` and `render_video`. A shortcut that stays inside the task's folder still works, unless
+an ordinary-looking name leads to a file that runs as code, such as a git hook. The same goes for the
+task's Code Directory. In another task's folder, or anywhere else in a Development Folder, a write
+through any shortcut is refused. The agent is told where the shortcut leads; writing there directly
+is judged like any other write.
+What a shortcut to somewhere else points at is not put into the task's PDFs or shown to a reviewer
+either (see [Getting files out](/c5/using-c5/library#getting-files-out)).
 
 A note, document or deliverable an agent creates without naming a task
 (`create_note`, `create_document`, `create_deliverable`) is attached to the task it is
@@ -228,8 +234,12 @@ keep running without asking anyone.
 `read_file` reads a **PDF**, a **Word document (`.docx`)** or a **PowerPoint (`.pptx`)** as
 its text, so an agent can work with a document in its task folder rather than seeing raw file
 data. The text is extracted on this machine; nothing is sent anywhere. It works for files up
-to 25 MB. A scanned PDF that is only pictures has no text to read, and the agent is told so.
+to 25 MB. A scanned PDF that is only pictures has no text to read, and the agent is told so. Put it
+in a [QMD Data Folder](/c5/tools/memory-search#images-and-scans) to make its text searchable.
 Spreadsheets (`.xlsx`) are not read this way.
+
+**Very large files.** C5's file tools do not read or edit a file over 512 MB. The agent is told the
+limit, and can take the part it needs out of the file with a command.
 
 A file that was downloaded from the web is different, whatever its kind: `read_file` gives
 the agent the same summary the download gave, not the file's text. C5 knows such a file by
@@ -360,7 +370,9 @@ from the web:
   [Reading and querying your attachments](#reading-and-querying-your-attachments)).
   A task or schedule never sends a picture to Hermes Agent or PicoClaw to be described, even
   when one leads your chat list: it uses an OpenClaw agent or a model that can see images,
-  or refuses with a message saying so.
+  or refuses with a message saying so. C5 picks a cloud model for this only when you have ticked
+  it; see [Which models look at
+  pictures](/c5/configuration/model-providers#which-models-look-at-pictures).
 - **`fetch_web_image`** downloads one image from an address into the task, as an attachment
   with a readable file name and a line naming where it came from. Any agent may use it — a
   planner, reviewer or manager included — when its permissions allow. To find a page's main

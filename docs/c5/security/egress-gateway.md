@@ -126,10 +126,13 @@ folders, and read nothing that holds your secrets.
   device key, its databases — from any folder. On Linux, a command started inside C5's
   settings or secrets folder is refused.
 - Reading the [text copies](/c5/configuration/data-location#text-copies-of-your-documents) C5
-  keeps of the PDF and Office files in your **QMD Data Folders**. Agents get those documents
-  through memory search, which counts as reading untrusted content.
+  keeps of the PDF and Office files and images in your **QMD Data Folders**, and the search index
+  that holds their text. Agents get those documents through memory search, which counts as reading
+  untrusted content.
 - Moving, renaming or replacing the folder it may write in. A command can change everything
-  inside its task's folder, but not the folder itself.
+  inside its task's folder, but not the folder itself, nor the **Agent Working Folder** or a
+  **Development Folder** that lies inside a folder it may write in. On Linux, a command is refused
+  when a link in a folder it may write leads to one of these.
 - Reading common credential stores: `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.azure`, `~/.kube`,
   `~/.config/gcloud`, `~/.config/gh`, the macOS keychains and cookies, the Linux keyrings,
   browser profiles (Chrome, Chromium, Brave, Edge, Arc, Vivaldi, Opera, Firefox, Safari),

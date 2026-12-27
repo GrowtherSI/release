@@ -146,6 +146,27 @@ own, such as **Archive & Clean**, which acts as soon as you select it. While the
 on the tab does not parse, **Apply** is refused and says why. On the Hermes tab it is also
 refused while the raw text holds edits you have not saved.
 
+### Which models look at pictures
+
+A provider's Config tab lists its models under **Vision Capabilities** (on the OpenClaw, Hermes and
+PicoClaw tabs, its agents). A tick means that C5 may show that model pictures. Models the provider
+itself reports as able to see images are ticked already, with a small sparkle beside them. Change a
+tick yourself and **override** shows beside the name; the arrow next to it, _Reset to auto_, takes
+your change back. Click **Save** when you are done.
+
+When a picture has to be looked at and the model at work cannot see it, C5 picks another:
+
+1. A model **you ticked** comes first.
+2. Otherwise C5 uses a detected one, but only if the app that runs it has just shown that it runs on
+   this computer.
+3. A detected model in the cloud, on your network, or that C5 cannot confirm gets only the pictures
+   of a chat or task that already runs on it. To let C5 pick it for others too, press **Use for
+   images** beside it and click **Save**.
+
+A model you untick is not used for pictures. The pictures in your **QMD Data Folders** follow the
+same order, and there a model that is not on this computer also needs **Allow a cloud vision
+model**; see [Images and scans](/c5/tools/memory-search#images-and-scans).
+
 ### OpenClaw
 
 OpenClaw's suggestions tune the gateway itself, such as its web search caches, model

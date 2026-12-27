@@ -75,21 +75,38 @@ still sent. See [Chat](/c5/using-c5/chat).
 The [Library](/c5/using-c5/library). Everything has a Download button.
 
 Source code is the exception: coding work puts it in your first **Development Folder** unless you
-choose another. See [Where a task's code goes](/c5/using-c5/productivity#where-a-tasks-code-goes).
+choose another. With no such folder, or when it is missing, the code stays in the task's own folder.
+See [Where a task's code goes](/c5/using-c5/productivity#where-a-tasks-code-goes).
 
 ### Can agents search my own documents?
 
 Yes. An administrator lists the folders under **QMD Data Folders** on **Settings › Locations**. C5
-reads the text files, PDFs and Word, Excel and PowerPoint files in them, looks for changes four
-times a day, and every task then searches them. To leave them out of one task, switch **QMD
-Enabled** off on it; to stop altogether, take the folders off the list. See
-[Your own folders](/c5/tools/memory-search#your-own-folders-qmd-data-folders).
+reads the text files, PDFs, Word, Excel and PowerPoint files and pictures in them, looks for
+changes four times a day, and every task then searches them. To leave them out of one task, switch
+**QMD Enabled** off on it; to stop altogether, take the folders off the list. See [Your own
+folders](/c5/tools/memory-search#your-own-folders-qmd-data-folders).
+
+### Can it find text in photos and scans?
+
+Yes, on a Mac, and on Linux with a working sandbox, for printed English text. With an AI model that
+can see images, it can also find a photo by what it shows. See
+[Images and scans](/c5/tools/memory-search#images-and-scans).
+
+### Are the pictures in my folders sent to the cloud?
+
+Not to read or describe them, unless an administrator allows it. The text is read on your computer,
+and only a model on this computer describes the pictures while **Allow a cloud vision model** is
+off, as it is from the start. That switch allows one model, not every cloud model. The words found in a picture are treated like those of any document:
+an agent that finds them passes them to its own model, which may be a cloud one. A picture you
+attach to a chat or a task goes to the model that works on it. See [Where your images
+go](/c5/tools/memory-search#where-your-images-go).
 
 ### Will it read my passwords?
 
-C5 skips `.env` files, hidden folders and text, data and Excel files named like a secret, such as
-`passwords.txt`. It cannot tell that an ordinary note has a password written in it, so do not list
-a folder that holds any.
+C5 skips `.env` files, hidden folders and text, data, Excel and image files named like a secret,
+such as `passwords.txt`; a PDF, Word or Markdown file with such a name is read. It cannot tell
+that an ordinary note has a password written in it. It does look for passwords in pictures and
+scans and leaves those out, but it can miss some. So do not list a folder that holds any.
 
 ### Why does a task say it read untrusted content when it only used my documents?
 

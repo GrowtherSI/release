@@ -401,8 +401,11 @@ in your QMD Data Folders counts. For a coding schedule that must write there, sw
 Enabled** off unless it needs your documents.
 
 With **Make new subdirectory** on, all runs of one schedule share one subfolder, named after the
-schedule, so each run continues the same project. If a folder you chose is no longer allowed
-when a run starts, that run keeps its code in the task's own folder.
+schedule, so each run continues the same project. If the folder is not there when a run starts,
+its disk is not connected, or it is no longer allowed, that run keeps its code in the task's own
+folder, and the task says why. When C5 has stopped using the folder because a link in it leads
+somewhere else now, edit the schedule, check the folder it names, press **Use this folder again** and
+save. Later runs then use it.
 
 ### Your documents
 

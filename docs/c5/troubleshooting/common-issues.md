@@ -543,8 +543,21 @@ folder in some cases. Open the task and look for **Code Directory** in its detai
   the approval (see [Permissions](/c5/security/permissions)) and press **Regenerate**, or copy the
   files. If the task has read untrusted content (a document found by memory search counts), an
   approval does not help here: **Regenerate** still leaves the code in the task's folder, so copy
-  the files. The other reason is that an administrator has taken the folder off the list since;
-  from then on the task's code stays in its own folder.
+  the files. The other reason is that C5 has stopped using the folder: an administrator has taken it off
+  the list, or a link now leads somewhere else. Then the details say _C5 does not use this folder
+  now. New source goes to the task folder._, and the task notes give the reason and what to do.
+- **The task notes say the folder does not exist.** It was moved or renamed, or its disk is not
+  connected. Create it or connect the disk, and C5 writes there again from the next file. A note
+  that names _the first Development Folder_ means the default: correct the list on **Settings ›
+  Locations** for later tasks. A disk that is full or a folder C5 may not write to gives a note
+  too.
+- **The folder is, or was chosen through, a link** (a symbolic link). C5 stops using it when the
+  link leads somewhere else than when you chose it, or when you chose it before an update and it is
+  not on the **Development Folder** list. Edit the task or schedule: under **Code Directory** you see
+  _C5 does not use this folder until you confirm it_ and where it leads now. If that is right, press
+  **Use this folder again** and save. If there is no button, the line says why: usually you need an
+  administrator, or the task has already started, so create a new one. For a schedule, the change
+  counts from its next run.
 - **It is a note, a report or a data file.** Those stay in the task's folder on purpose.
 
 To choose the folder yourself, set it under **Code Directory** when you create the task or before
@@ -560,6 +573,17 @@ administrator to add the folder on **Settings › Locations**. A paired phone ge
 even when it is signed in as an administrator: do it at the machine running C5. In chat the card
 says _Task not created._ with the reason, and comes back so you can change the folder.
 
+### "The code directory … does not exist"
+
+A folder you name must already be there, so that a mistyped path does not make a new one. Check
+the spelling, connect the disk it is on, or create the folder first. _… is a file, not a folder_
+means the path leads to a file: give the folder it is in.
+
+### "The code directory cannot be changed once the task's run has started"
+
+A task keeps the folder it started with, so that its files do not end up in two places. To use
+another folder, create a new task.
+
 ### My document is not found
 
 Agents find your own documents only in the folders listed under **QMD Data Folders** on
@@ -567,9 +591,8 @@ Agents find your own documents only in the folders listed under **QMD Data Folde
 
 1. **The folder's status.** The card shows a badge for each folder (see
    [below](#a-folder-on-settings-locations-shows-a-problem)).
-2. **The file.** C5 reads text files, PDF, Word, Excel and PowerPoint. It skips pictures, very large
-   files, hidden files, and files named like a password or key. A scan with no text in it cannot be
-   read.
+2. **The file.** C5 reads text files, PDF, Word, Excel, PowerPoint, and the text in pictures and
+   scans. It skips very large files, hidden files, and most files named like a password or key.
 3. **The last sync.** A file added since then is not in the search yet: an administrator can press
    **Sync Now**. If **Auto Sync** is at **Never**, nothing new is read until someone does.
 4. **The task.** **QMD Enabled** must be on. Its activity log says what the search found.
@@ -578,6 +601,45 @@ Agents find your own documents only in the folders listed under **QMD Data Folde
 
 The full list is in
 [When a document is not found](/c5/tools/memory-search#when-a-document-is-not-found).
+
+### The text in an image or scan is not found
+
+Look at the note under the folder on **Settings › Locations**, and check:
+
+- **The format.** C5 reads PNG, JPG, WebP, GIF and scanned PDFs, not HEIC or TIFF. Export the
+  picture as JPG or PNG.
+- **The language and the picture.** C5 recognises English, and printed text far better than
+  handwriting. A straight, sharp scan helps.
+- **The switch.** **Read text in images and scans** must be on.
+- **The computer.** On Windows, and on Linux without a working sandbox, C5 cannot read pictures.
+
+See [When an image or scan is not
+found](/c5/tools/memory-search#when-an-image-or-scan-is-not-found).
+
+### My images are not described
+
+The line under **Describe images with your vision model** on **Settings › Locations** says why.
+Most often no vision model is set up, the app that runs it is not open, the model is not on this
+computer, or it is a cloud model other than the one that was allowed. [Reading the status](/c5/tools/memory-search#reading-the-status) explains each line, and
+[Set up a model to describe images](/c5/tools/memory-search#set-up-a-model-to-describe-images) has
+the steps.
+
+### A folder says "still to be read"
+
+C5 reads large files, scans and images in the background, one at a time, and that can take many
+hours in a big folder. Leave C5 running and the number goes down. What failed for a reason that may
+pass is tried again by itself. If the number does not change for a day, press **Sync Now** and read
+the folder's note again.
+
+### An image was left out
+
+_… left out: they look like they hold passwords or keys_ means C5 found something like a password,
+a WiFi key or a PIN in the picture. It cannot be found by search. If it holds nothing secret, write
+the words you need in a text file next to it.
+
+_… not opened: their names say that they hold passwords or keys_ goes by the file's name, or by a
+folder named `secret`, `secrets` or `credentials`. If that is wrong, rename the file or move it. See
+[Passwords in pictures](/c5/tools/memory-search#passwords-in-pictures).
 
 ### A folder on Settings › Locations shows a problem
 
@@ -594,12 +656,20 @@ Under **QMD Data Folders**, each saved folder has a badge with the reason below 
   macOS is holding it back: allow C5 under **System Settings › Privacy & Security › Files and
   Folders**, then press **Sync Now**.
 - **No files**: nothing in a format C5 reads was found there.
-- _PDF and Office files are not read on this computer_: there is no operating-system sandbox to open
-  them in. Text files in the folder are still read.
+- _PDF and Office files and images are not read on this computer_: there is no operating-system
+  sandbox to open them in, or the program that reads them does not start. The rest of the note says
+  which. In the second case press **Sync Now**; if that does not help, restart C5, and then install
+  the newest version. Text files in the folder are read either way.
 
-If the **Development Folder** card says C5 uses fewer folders than you listed, the others are
-outside the locations C5 allows (they must be inside your home folder) or are listed twice. All the
-badges are in [Reading the status](/c5/tools/memory-search#reading-the-status).
+On the **Development Folder** card, _C5 cannot use this folder now: it does not exist_ means the
+folder was moved or renamed, or its disk is not connected. Create it, connect the disk or correct
+the line; the warning goes away when you come back to the window. Until then new code stays in each
+task's own folder. The warning can also name a file or a broken link in the folder's place: do what
+it says. Administrators see it, at the machine running C5.
+
+If that card says C5 uses fewer folders than you listed, the others are not ones C5 allows (see
+[Locations](/c5/configuration/settings#locations)) or are listed twice. All the badges are in
+[Reading the status](/c5/tools/memory-search#reading-the-status).
 
 ### "Task created, but its pipeline hand-off failed …"
 
@@ -845,6 +915,23 @@ simple work. Set a budget so it cannot happen again.
 > The program on disk is not the one Growther.si signed. Stop using it, reinstall from
 > the official installer, and if it fails again ask for help before running it. See
 > [Verifying releases](/c5/security/verifying-releases).
+
+### "C5 could not finish updating its database"
+
+After an update, C5 brings its databases up to date. This notification, which administrators get,
+means one step did not work. Your data is kept and C5 goes on running, but that step and the ones
+after it are missing, and some of them make C5 more secure, so do not leave it like this. C5 tries
+again at every start.
+
+1. Do what the notification says. Usually that is to install the newest version and restart C5. If
+   the disk is full, free some space on it (see [Running out of disk
+   space](#running-out-of-disk-space)) and restart C5.
+2. When it works, the notification closes by itself.
+3. If it does not, run `growther doctor` on the computer C5 runs on, and send
+   [support](/c5/troubleshooting/getting-help) the line that starts with **Schema**.
+
+For two of its databases C5 does not start when this happens, so there is no notification. Run
+`growther doctor` then: its **Schema** line says which one it is and what to do.
 
 ### An update broke something
 

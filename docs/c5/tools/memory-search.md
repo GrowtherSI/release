@@ -1,6 +1,6 @@
 ---
 title: Memory search
-description: How C5 searches everything your agents have written and the folders of your own you list, which files it reads, the one-time model download it needs, how C5 checks those models, and how to place them by hand.
+description: How C5 searches everything your agents have written and the folders of your own you list, which files it reads (documents, images and scans), the one-time model download it needs, how C5 checks those models, and how to place them by hand.
 order: 5
 ---
 
@@ -113,37 +113,141 @@ list the folder.
 | Web | HTML |
 | Structured data | CSV, TSV, JSON, YAML, TOML, XML |
 | Config | INI, `.cfg`, `.conf` |
+| Images and scans | PNG, JPG, JPEG, WebP and GIF, and PDF pages that are only pictures (see [Images and scans](#images-and-scans)) |
 
-From a PDF or Office file, C5 takes the text and keeps a copy of it for the search (see
-[Where your data lives](../configuration/data-location.md#text-copies-of-your-documents)). It opens
-those files only inside an operating-system sandbox, so on Windows, and on Linux without a
-working one, they are not read and the folder says _PDF and Office files are not read on this
-computer_. Text files are read everywhere. Older Office formats (`.doc`, `.xls`, `.ppt`) are not
-read: save them in the newer format.
+From a PDF, an Office file or an image, C5 takes the text and keeps a copy of it for the search
+(see [Where your data lives](../configuration/data-location.md#text-copies-of-your-documents)). It
+opens those files only inside an operating-system sandbox. So on Windows, on Linux without a
+working one, and while an administrator has the shell sandbox switched off, they are not read and
+the folder says so. Text files are read everywhere. Older
+Office formats (`.doc`, `.xls`, `.ppt`) are not read: save them in the newer format.
 
 ### What is skipped
 
-- Images, audio, video, archives and logs.
-- Text files over 10 MB, PDFs over 25 MB, and Office files over 20 MB.
+- Audio, video, archives and logs, and pictures in other formats, such as HEIC, TIFF and SVG.
+- Text files over 10 MB, PDFs over 25 MB, Office files over 20 MB, and images over 15 MB or
+  50 megapixels. Of a very long PDF or Office document, about the first million characters are kept.
+- Images under 4 KB, which are nearly always icons. In a folder with more than 5,000 images, only
+  the newest 5,000 are read.
 - Hidden files and folders (their names start with a dot, `.env` among them). Symbolic links are
   not followed.
 - Installed packages and build output: `node_modules`, `vendor`, `dist`, `build`, `venv`,
   `site-packages`, `bower_components` and `__pycache__`.
-- Plain text, data, config and Excel files **named** like a secret, such as `credentials.json`,
-  `client_secret.json`, `service-account.json`, `passwords.txt` or a password manager's export,
-  and any such file in a folder named `secret`, `secrets` or `credentials`.
+- Plain text, data, config, Excel and image files **named** like a secret, such as
+  `credentials.json`, `client_secret.json`, `service-account.json`, `passwords.txt` or a password
+  manager's export, and any such file in a folder named `secret`, `secrets` or `credentials`. Of a
+  PDF with such a name, the typed text is read but the scanned pages are not.
 
 > **Warning**
-> The secrets rule goes by a file's **name** only. A password written inside an ordinary note is
-> not detected, and neither is a Markdown, PDF or Word file with a name like `passwords.md`.
-> Both are read, and an agent can find them. Do not list folders that hold passwords, keys or
-> recovery codes.
+> For documents, the secrets rule goes by the file's **name** only. A password written inside an
+> ordinary note is not detected, and neither is a Markdown, PDF or Word file with a name like
+> `passwords.md`. Both are read, and an agent can find them. For images and scans C5 also checks
+> the text it finds, but [that check can miss things](#passwords-in-pictures). Do not list folders
+> that hold passwords, keys or recovery codes.
 
 Some folders cannot be listed at all, and **Save** says why: the top of the startup disk (`/`),
 or of any drive on Windows (`D:\`), your home folder itself or a folder above it, hidden folders in
 a home folder, `Library` on a Mac (iCloud Drive and other cloud drives inside it are fine),
 `AppData` on Windows, system folders, and C5's own data. An external drive or a network share is
-fine; on Windows, list a folder on the drive or share, not the drive or share itself.
+fine; on Windows, list a folder on the drive or share, not the drive or share itself. Each line must
+be a folder: for a file, list the folder it is in.
+
+### Images and scans
+
+A photo of a whiteboard, a screenshot, a scanned letter: C5 can find these by the words in them and
+by what they show. Three switches under **Images and scans** on the **QMD Data Folders** card
+decide how. Only an administrator can change them, at the machine running C5, and they take effect
+when you click **Save**:
+
+| Switch | Starts | What it does |
+| --- | --- | --- |
+| **Read text in images and scans** | On | C5 reads the text in pictures, and in PDF pages that are only pictures, on this computer |
+| **Describe images with your vision model** | On | An AI model that can see images writes a short description, so a photo without words can be found too. It needs the first switch, and a [vision model](#set-up-a-model-to-describe-images) |
+| **Allow a cloud vision model** | Off | Lets that model be one that is not on this computer: [the one you allow, and no other](#where-your-images-go). Shown only when it matters |
+
+What to expect:
+
+- **English only.** Text in other languages comes out wrong or not at all.
+- **Clear print works best.** Handwriting, tilted pages and blurred photos are often misread. Each
+  text copy says that its words were read from a picture and may contain mistakes, or that an AI
+  model wrote the description.
+- **Of an animated GIF**, only the first frame is read.
+- **PDFs with real text are read as they are.** Only the pages without it are read as pictures, up
+  to 200 in one PDF.
+- **It takes time.** Your documents come first, then scanned PDFs, then images one at a time, then
+  descriptions, which wait while a chat or task needs a model. All of this goes on in the
+  background after a sync, and a picture can be found by its text before it is described.
+- **A black box is not always enough.** Text covered by a box that was drawn over a scan can still
+  be read, because the scan under the box is unchanged.
+
+#### Set up a model to describe images
+
+Without one, C5 still reads the text in your pictures. To add one that runs on this computer:
+
+1. Load a model that can see images in Ollama, LM Studio, llama.cpp or Hugging Face's Text
+   Generation Inference (the **Inferencer** card) on this computer.
+2. In **Settings › Integrations**, turn that provider on, with an address that starts with
+   `http://localhost` or `http://127.0.0.1`.
+3. Open the provider's [Config
+   tab](../configuration/model-providers.md#config-tabs-and-optimizers). Under **Vision
+   Capabilities**, C5 has usually ticked the model already (a small sparkle shows beside it).
+   Otherwise tick it and click **Save**.
+4. Go back to **Settings › Locations**. Under **Describe images with your vision model** it now
+   says _Uses …, on this computer._ If it does not, press **Use for images** beside the model on
+   the Config tab, where that button shows, and click **Save**.
+
+**Which model C5 picks.** A model you ticked yourself, or chose with **Use for images**, comes first,
+whichever provider it belongs to; **override** shows beside it. Without one, C5 uses a model it
+detected, but only when the app that runs it has just shown that it runs on this computer. A detected
+model that is in the cloud, on your network, or that C5 cannot confirm is used only after you choose
+it yourself, and one that is not on this computer also needs **Allow a cloud vision model**. A model
+you untick is not used. With several to choose from, C5 follows your [Coordinator
+Priority](../configuration/model-providers.md#what-needs-a-cloud-or-local-model). OpenClaw, Hermes
+Agent and PicoClaw are never used for this.
+
+#### Where your images go
+
+Reading the text never sends anything anywhere. For a description, C5 asks the model's server,
+right before each image, whether it runs the model on this computer. While **Allow a cloud vision
+model** is off, the image is not sent if the answer is no or C5 cannot tell. These count as **not
+on this computer**:
+
+- cloud providers, and Ollama's cloud models;
+- a model server on another computer, on your own network too;
+- a model that LM Studio runs on another device you linked (LM Link).
+
+> **Warning**
+> C5 cannot notice a program on this computer that passes requests on to another one, such as a
+> tunnel, a forwarded port or a proxy, nor a llama.cpp server started with `--rpc`, which shares its
+> work with other computers. If you set one up, your images can leave this computer.
+
+To use a model elsewhere, tick it, or press **Use for images** beside it, on its provider's Config tab
+and click **Save**. Then **Allow a cloud vision model** appears on **Settings › Locations**: turn it
+on, confirm with **Allow cloud model** and click **Save**. It does not appear while C5 has a model on
+this computer to use; untick that one first if you want the other. The model gets a smaller copy of
+the picture, never the file, its name or where it is stored. The provider may charge for each image,
+and C5 stops at your [spending limit](../using-c5/ops.md). Turning off either of the other two
+switches turns this one off as well, so you are asked again before any image is sent to a cloud
+model.
+
+**You allow one model, not every cloud model.** The permission is for the model that is set up at
+that moment, at its provider and address. If another cloud model or another address takes its place,
+C5 sends no images there. It uses a model on this computer if there is one, and otherwise says _Your
+vision model (…) is not the one that was allowed, so no image is sent to it._ To allow the new one,
+turn **Allow a cloud vision model** off, click **Save**, turn it on again and click **Save**.
+
+#### Passwords in pictures
+
+C5 looks for passwords, WiFi keys, PINs, access tokens and recovery codes in the text of a picture,
+before any model sees it. An image that seems to hold one is left out completely and not shown to a
+model. In a PDF, only that page is left out. A description is checked the same way before it is
+kept. The folder's note says how many images were left out. A picture C5 could read only in part,
+or with a word like _Password_ beside something it could not read, keeps its text in the search but
+is not shown to a model either. An image **named** like a secret is not opened at all.
+
+**This check can miss things**, above all when the text is tilted, blurred or handwritten, or when
+nothing in the picture says that it is a password. That matters most when a cloud model is allowed:
+an image the check misses is sent to it. Keep pictures of passwords out of the folders you list.
 
 ### When they are read
 
@@ -182,6 +286,7 @@ the next one is, and gives each saved folder a badge with the reason below it:
 | --- | --- | --- |
 | **12 files** | Read and searchable. A note says what was skipped or could not be read | Nothing |
 | **Waiting** | Not read yet | Wait; it runs in the background, and a large folder takes a while |
+| **Being read** | C5 is reading it for the first time and has no count yet | Wait; the number of files shows when this round is done |
 | **No files** | Nothing in a format C5 reads was found | Check the path and the [formats](#which-files-are-read) |
 | **Not found** | The folder is gone, its drive is not connected, it does not answer, or it is now empty, which looks the same as an unplugged drive | Connect the drive. What was read before is kept, and the folder is picked up when it returns. To drop what was read from a folder you emptied, take it off the list |
 | **Not allowed** | C5 does not read from this location | Read the reason and list another folder |
@@ -190,7 +295,49 @@ the next one is, and gives each saved folder a badge with the reason below it:
 
 _Keyword search works now. Search by meaning starts once C5 has downloaded the embedding
 model._ means what it says; see [The one-time download](#the-one-time-download). _… documents are
-not ready for search by meaning yet. The next sync continues._ clears by itself.
+not ready for search by meaning yet_ clears by itself.
+
+Large files, images and scans are often read after the sync itself has finished. The card says so
+while it lasts, for example _Reading documents, images and scans in the background…_ or _Describing
+images in the background…_. A folder's note counts what is left, such as _120 images still to be
+read_ or _40 images still to be described_. You can go on working; the numbers go down by
+themselves. When something cannot go on, for example because the model's app is closed, C5 comes
+back to it by itself, after a minute at first and then less often. It does so with **Auto Sync** at
+**Never** too.
+
+Under **Describe images with your vision model**, a line says what happens now:
+
+| Line | What to do |
+| --- | --- |
+| _Uses …, on this computer._ | Nothing |
+| _Uses …, which is not on this computer: images are sent to its provider._ | Nothing, if you want that. Otherwise turn off **Allow a cloud vision model** |
+| _Uses …. C5 cannot confirm that it runs on this computer._ | You allowed a cloud model, so images are sent to it. If they must stay here, turn off **Allow a cloud vision model** |
+| _An image could not be described (…). C5 tries it again by itself._ | Nothing. After three failed tries that image stays without a description until you choose another model |
+| _No vision model is set up, so only text is read._ | [Set one up](#set-up-a-model-to-describe-images), or leave it: the text is still found |
+| _Your vision model (…) does not run on this computer, so it is not used._ | Use a model on this computer, or allow a cloud model |
+| _Your vision model (…) is not the one that was allowed, so no image is sent to it._ | The model, its provider or its address changed after you allowed it. To allow this one, turn **Allow a cloud vision model** off, **Save**, turn it on again and **Save** |
+| _Your vision model (…) has the name of a cloud model, so it is not used._ | C5 goes by the name here, for example one that ends in `cloud`. Use a model with another name |
+| _Your vision model (…) is set up at a network address, so it is not used._ | In **Settings › Integrations**, give the model's app the address that the line names |
+| _… is not answering, so no image is described now._ | Start the app that runs the model. C5 tries again by itself, at least every ten minutes |
+| _C5 cannot confirm that … runs on this computer, so no image is sent to it._ | Update the app that runs the model. In LM Studio, also check that the same model is not on a linked device |
+| _… takes more than 5 minutes for an image, so none is described now._ | Use a smaller or faster model |
+| _… fails on the images it is sent, so none is described now._ | Try the model in its own app; it may be too large for the free memory, or unable to see images |
+| _Paused: the spending limit is reached._ | Wait for the next period, or raise the limit in **Settings › Budget**. C5 goes on by itself |
+| _Needs “Read text in images and scans”._ | Turn that switch on first |
+| _Not possible on this computer._ | Look at the line under **Read text in images and scans**, explained below. Text files are still read |
+
+The line under **Read text in images and scans** is usually _Done on this computer. English only: …_.
+Two others mean that PDF and Office files and images are not read now:
+
+- _Not possible on this computer: C5 opens these files only in a sandbox, and none is available
+  here._ That is so on Windows, on Linux without a working sandbox, and while the shell sandbox is
+  switched off. When it is switched on again, C5 reads the files by itself.
+- _Not possible now: the program that opens these files does not work on this computer._ Press
+  **Sync Now** to try again. If the line stays, restart C5, and then install the newest version.
+  Nothing is wrong with your files: C5 reads them at the first sync after the program works again.
+
+_The status above may be out of date_ means the card could not reach C5 for a moment. Press **Check
+again** where it shows.
 
 ### Turning it off
 
@@ -198,8 +345,18 @@ not ready for search by meaning yet. The next sync continues._ clears by itself.
 - **For one folder**, remove its line and **Save**. What C5 had read from it leaves the search,
   the text copies included. Your files stay as they are.
 - **For every task**, empty the list and **Save**. Then **QMD Enabled** starts off again.
+- **For images and scans**, turn off **Read text in images and scans** and **Save**. Their text
+  and descriptions leave the search, and your documents stay in it. Turn off only **Describe
+  images with your vision model** to keep the text and drop the descriptions.
+- **For cloud models only**, turn off **Allow a cloud vision model** and **Save**. No image is sent
+  to one from then on. Descriptions a cloud model has already written stay; to remove them, turn off
+  **Describe images with your vision model**.
 - **To keep the folders but stop the schedule**, set **Auto Sync** to **Never**. What was read stays
   searchable, and new and changed files wait for **Sync Now**.
+
+When you take something out this way, the text copies are deleted at once. The search index follows
+as soon as the search engine has finished what it is doing, which can take a while when it is busy
+with a large folder.
 
 ### When a document is not found
 
@@ -208,8 +365,8 @@ Work through these in order:
 1. Look at the folder's badge on **Settings › Locations**. **Waiting**, **Not found**, **Not
    allowed** and **Failed** each give their reason.
 2. Check that the file is in a format C5 reads, is not too large, and is not named like a secret.
-   A scanned PDF has no text to read unless it was saved with a text layer, and a
-   password-protected one cannot be opened.
+   A password-protected PDF cannot be opened. For a picture or a scan, see
+   [When an image or scan is not found](#when-an-image-or-scan-is-not-found).
 3. If you added or changed the file since the last sync, press **Sync Now**.
 4. Open the task. **QMD Enabled** must be on, and if targets are picked, only those are searched.
    The activity log says what the search did.
@@ -217,6 +374,33 @@ Work through these in order:
    project code. The search before a step looks for words, not for meaning.
 6. To see whether the file is in the index, search for one of its words from a terminal with
    `growther qmd-run search <words>` (see [Searching from a terminal](#searching-from-a-terminal)).
+
+### When an image or scan is not found
+
+Look at the note under the folder on **Settings › Locations**:
+
+- **_… still to be read_** or **_… still to be described_**: C5 has not got to it yet. Thousands of
+  images can take many hours. Leave C5 running.
+- **_… without text C5 can recognise_**: there are no words in it, or they are handwritten,
+  blurred, too small or not in English. A sharper, straight scan helps. A [vision
+  model](#set-up-a-model-to-describe-images) can describe it instead.
+- **_… left out: they look like they hold passwords or keys_**: C5 will not add it. If it holds
+  nothing secret, put the words you need in a text file beside it.
+- **_… not opened: their names say that they hold passwords or keys_**, and the same for the scanned
+  pages of a PDF: rename the file if that is not so, or move it out of a folder named `secret`,
+  `secrets` or `credentials`.
+- **_… could not be read_**: the file is damaged, too large or not really a picture. Save it again
+  as PNG or JPG, or make it smaller. A password-protected PDF gets the same note.
+- **_… not read: C5 reads the newest 5,000 of a folder_**: put the older images you need in a folder
+  of their own and list that one instead.
+- **_… could not be described_**: the model failed on it three times. Its text is still found. C5
+  tries again when you choose another model, which gets three tries of its own.
+- **_… not shown to a model: their text could not be checked in full_**: the text C5 did read is
+  found, but the picture gets no description. A sharper copy helps.
+
+If the note mentions none of these, check the format: photos from an iPhone are often HEIC, which
+C5 does not read. Export them as JPG. Then check that **Read text in images and scans** is on. A
+description comes later than the text.
 
 ## The models
 

@@ -273,7 +273,7 @@ before, on the person's own words only.
 
 Web pages, search results and other outside content can contain text written to steer an
 agent. C5 remembers which work has read such content — a web page or search, a result from an
-extension (MCP server), memory included (so are documents it finds in your own
+extension (MCP server), memory included (so are documents and pictures it finds in your own
 [QMD Data Folders](/c5/tools/memory-search#your-own-folders-qmd-data-folders)), an image from
 the web, a command that fetched anything over the network, or a note, file, task or video that
 such work wrote (a video made from a web picture counts too) — and treats that

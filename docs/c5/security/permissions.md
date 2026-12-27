@@ -387,7 +387,9 @@ With **After untrusted content** at **On**, the default:
   shortcut pointing outside it, or a broken one, is judged by where it would really land: it
   is refused, or asked about like any other write outside the task. This holds for
   `write_file`, a file in an agent's answer, saving an attachment, attaching a file and the
-  picture and video makers. A shortcut that stays inside the folder still works.
+  picture and video makers. A shortcut that stays inside the folder still works, unless an
+  ordinary-looking name leads to a file that runs as code. In another task's folder, or in a
+  Development Folder outside the task's Code Directory, a write through any shortcut is refused.
 - **Refusals stay.** **Always Deny** still refuses, and **Disabled** still blocks.
 - **Unaffected:** reading, writing inside the task's own folder, and the run's own
   deliverables and notes.
@@ -664,6 +666,7 @@ the reason beside them; a few are not shown at all (below).
 | **FFmpeg location** | **Settings › Tools** (see [Pictures and video](/c5/tools/what-tools-do#pictures-and-video)) |
 | **Summarise Untrusted Files Without AI** (on by default) | **Settings › Tools** (see [Tools](/c5/configuration/settings#tools)) |
 | **Agent Working Folder**, the **Development Folder** list and the **QMD Data Folders** list | **Settings › Locations** (see [Locations](/c5/configuration/settings#locations)) |
+| **Read text in images and scans**, **Describe images with your vision model** and **Allow a cloud vision model** | **Settings › Locations**, on the **QMD Data Folders** card (see [Images and scans](/c5/tools/memory-search#images-and-scans)) |
 | **Master Tool Authorizations** | **Settings › Extensions**, on the **Saved Tool Authorizations** card |
 | **Permitted Directory Paths**, read and write | **Settings › Extensions**, on the **Saved Tool Authorizations** card |
 | **After untrusted content** | **Settings › Extensions** (see [How strict it is](#how-strict-it-is)) |
@@ -762,14 +765,17 @@ own folder instead when the task includes untrusted content, when an agent creat
 saying what kind of work it is, and for scheduled tasks unless that folder is a permitted write
 directory. Being the default does not let an agent write there without asking.
 
-When someone who is not an administrator picks a Code Directory for a task or a schedule, it
-must be one of the listed Development Folders, the Agent Working Folder, or a folder inside one
-of them. The same goes for a paired device, an administrator's included. C5 goes by where the
-folder really is, and checks again each time it is used: when an administrator takes the folder
-off the list, or it is replaced by a link to somewhere else, the task has no Code Directory from
-then on, and its source stays in the task's own folder. An administrator at the machine can
-choose any other folder C5 allows, inside the home folder, with **Custom path...**. See
-[Where a task's code goes](/c5/using-c5/productivity#where-a-tasks-code-goes).
+When someone who is not an administrator picks a Code Directory for a task or a schedule, it must
+be one of the listed Development Folders, the Agent Working Folder, or a folder inside one of
+them. The same goes for a paired device, an administrator's included. C5 goes by where the folder
+really is, and checks again each time it is used: when an administrator takes the folder off the
+list, or it is replaced by a link to somewhere else, the task has no Code Directory from then on,
+and its source stays in the task's own folder. Someone who may choose that folder can confirm it
+with **Use this folder again**, when editing the schedule, or the task before its work starts. An
+administrator at the machine can choose any other folder C5 allows, inside the home folder, with
+**Custom path...**. The folder must already exist, and it cannot be one whose programs start when
+you log in (see [Locations](/c5/configuration/settings#locations)). See [Where a task's code
+goes](/c5/using-c5/productivity#where-a-tasks-code-goes).
 
 ## Hard limits
 

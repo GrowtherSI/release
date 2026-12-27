@@ -73,9 +73,12 @@ until you restart.
 ## Text copies of your documents
 
 When you list [QMD Data Folders](/c5/tools/memory-search#your-own-folders-qmd-data-folders), C5
-keeps the text of each PDF, Word, Excel and PowerPoint file in them under
-`imports/documents/` in the C5 folder (`~/.growther/imports/documents/`), because memory search
-can read only text. Your own files stay where they are and are never changed.
+keeps the text of each PDF, Word, Excel and PowerPoint file in them under `imports/documents/` in
+the C5 folder (`~/.growther/imports/documents/`), because memory search can read only text. A few
+text files get a copy too: those saved as UTF-16, and those whose names memory search cannot tell
+apart. For an [image or scan](/c5/tools/memory-search#images-and-scans) it keeps the words read
+from it and the description, if it has one, but not the picture. Your own files stay where they
+are and are never changed.
 
 - They are plain text, outside the encrypted databases. On macOS and Linux only your own account
   can read them.
@@ -85,6 +88,13 @@ can read only text. Your own files stay where they are and are never changed.
   when you take the folder off the list. If the folder's drive is only disconnected, they stay. A
   folder that is now completely empty looks the same to C5, so take it off the list to remove its
   copies.
+- The text of a deleted document is cleared from the search index as well, which needs about as much
+  free disk space as the index takes. Without it, C5 tries again later by itself.
+- Turning off **Read text in images and scans** on **Settings › Locations** removes what was read
+  from images and scans; turning off **Describe images with your vision model** removes the
+  descriptions. The copies go at once, and the text in the search index as soon as the search engine
+  is free. Turning off only **Allow a cloud vision model** keeps the descriptions a cloud model has
+  already written.
 - You do not need to back them up or edit them: C5 makes them again from your documents.
 
 ## Move C5 to another local disk

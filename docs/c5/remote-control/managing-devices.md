@@ -231,8 +231,9 @@ Whatever account it is signed in as, a paired device cannot:
 - change any Remote Control, voice, or security setting (see
   [Settings only an administrator can change](/c5/security/permissions#settings-only-an-administrator-can-change));
 - change which folders agents use on **Settings › Locations**: the **Agent Working Folder**, the
-  **Development Folder** list and the **QMD Data Folders** list; press **Sync Now** there; or give a
-  task a Code Directory outside the Development Folders and the Agent Working Folder;
+  **Development Folder** list and the **QMD Data Folders** list; change the **Images and scans**
+  switches or press **Sync Now** there; or give a task a Code Directory outside the Development
+  Folders and the Agent Working Folder;
 - change where C5's traffic goes: the egress posture (online or offline), the proxy and its
   bypass list, the CA bundle, or the platform certificate pin;
 - change how an account signs in (the sign-in provider settings, including which directory

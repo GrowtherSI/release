@@ -188,6 +188,11 @@ Everything can be downloaded — an attachment from its preview, or several at o
 Attachments tab. There is nothing locking your work inside C5 — files are files, and you
 can take them whenever you like.
 
+If a task's folder holds a shortcut (a symbolic link) to a file somewhere else on your computer,
+that file is not included: PDFs leave it out, and a ZIP holds only the shortcut itself. To hand
+the file over, copy it into the task's folder. A shortcut to another file in the same task's
+folder works as usual.
+
 ## Cleaning up
 
 Over time the Library fills up. To keep it useful:

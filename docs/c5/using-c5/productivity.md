@@ -234,8 +234,8 @@ already chosen.
 
 ### Where a task's code goes
 
-Every task has a folder of its own inside the **Agent Working Folder**. Work that produces code
-can put its source in a **Code Directory** instead: a folder of yours, such as a repository.
+Every task has a folder of its own in the **Agent Working Folder**, named after the task and the start
+of its id, such as `Fix-The-Login-1a2b3c4d`. Work that produces code can put its source in a **Code Directory** instead: a folder of yours, such as a repository.
 
 A task of type **Coding**, **Bug**, **Test**, **DevOps** or **Data Science** uses your first
 **Development Folder** (see [Locations](/c5/configuration/settings#locations)), in a new subfolder
@@ -267,13 +267,32 @@ the task, continues in the same folder as the task it came from.
 - the task was made with `/c5 orch -i` in Chat, which does not record what kind of work it is;
 - it is a scheduled task, and the folder is not a permitted write directory (see
   [Where a schedule's code goes](/c5/using-c5/schedules#where-a-schedules-code-goes));
-- an earlier run of the task already did its work there.
+- an earlier run of the task already did its work there;
+- the folder is not there, or cannot be written to: it was moved, its disk is not connected, or
+  the disk is full. The task's notes say which.
 
-Choose a folder yourself to use one all the same: open the task before its work starts and pick
-it under **Code Directory**. In a task that includes untrusted content, a write there then
-normally asks a person, and files the agent only puts in its answer stay in the task's own folder.
-Once the run has started the folder cannot be changed. An open task shows its folder under **Code
-Directory**, with _(the default for this kind of work)_ when C5 picked it.
+Choose a folder yourself to use one all the same: open the task before its work starts and pick it
+under **Code Directory**. In a task that includes untrusted content, a write there then normally
+asks a person, and files the agent only puts in its answer stay in the task's own folder. Once the
+run has started the folder cannot be changed; to use another one, create a new task. An open task
+shows its folder under **Code Directory**, with _(the default for this kind of work)_ when C5
+picked it.
+
+**The folder must exist.** C5 makes the subfolder for the task, but not the folder you name, so a
+mistyped path is refused: _The code directory … does not exist. Choose a folder that exists, or
+create it first._ If the folder or its disk goes away while the task works, new source is kept in
+the task's own folder, with a note. Create the folder or connect the disk, and C5 uses it again
+from the next file. What was kept in the task's folder meanwhile stays there, so copy it over if
+you need it in the project.
+
+When a listed **Development Folder** is not there, an administrator at the machine is told before the
+work starts: the task window, a schedule and the card in Chat say _C5 does not use this folder. It
+does not exist. Create it or connect its disk._
+
+**If C5 stops using the folder**, because an administrator took it off the list or a link now leads
+somewhere else, new source goes to the task's own folder and the task says so under **Code
+Directory**. Before the work starts you can edit the task: when C5 asks you to confirm the folder,
+check where it leads, press **Use this folder again** and save, or choose another one.
 
 Being the default does not let an agent write there without asking: a write into the Code
 Directory needs an approval, or a grant an administrator gave (see
