@@ -13,18 +13,18 @@ reading between any lines.
 
 Connected or not, these stay on your machine:
 
-- **Your prompts.** What you ask for.
 - **Your files.** Anything you upload or your agents create.
-- **Your results.** The work that comes back.
 - **Your API keys.** Passwords and keys for other services.
 - **Your chats.** Whole conversations and their history.
-- **Your context.** The standing instructions you wrote.
 - **What the classifier does.** Its answers, what it learns from them, and how often it is
   used. (If an administrator chooses a classifier model from your providers, the questions
   it is asked go to that provider, like any other work you send it, never to Growther.si.)
 
-These are stored encrypted in your data folder. Growther.si cannot read them, because
-Growther.si never receives them.
+Growther.si cannot read them, because Growther.si never receives them. Your chats and tasks are in
+encrypted databases in your data folder. Keys in `c5.yaml` and the files your agents make are
+ordinary files: see [Local encryption](/c5/security/encryption).
+
+**Crash reports are not sent either.** Errors stay in C5's own log on your machine.
 
 ## What is shared when you connect
 
@@ -34,11 +34,35 @@ Connecting shares a limited set of operational information:
 - **Your license state**, so your plan works.
 - **Measurements of how well things worked** — how often work succeeded, how long it
   took, how often something failed.
-- **Signals about what is working well**, so the network can improve.
+- **Instructions that worked well**: the wording of the instructions C5 gives its agents, when your
+  results show that a version does better, and review rules that proved right when people here
+  confirmed or rejected what they found.
+- **How the models you use behave**: the name of each model your agents work with, its technical
+  details, and what C5 learned about how to call it.
+- **Mistakes a person confirmed**: when somebody confirms in C5 that a review was wrong, the text of
+  that review and of the corrected one.
 
-The rule of thumb is: **measurements, not your content.** That a task succeeded, how long
-it took, and how the system is performing — not what the task was about or what it
-produced.
+Instructions, rules and reviews are text, not only numbers. C5 checks each of them before it is
+sent, and holds back one in which it finds a password or key, an email address, the path of a home
+folder, or an IP address. The same goes for models: one that is loaded from a file in a home folder
+is not shared. A check like that can miss something: C5 cannot recognize names or what a text is
+about. The text of a review can say what the work was about, and quote it. If you do not want that,
+turn sharing off.
+
+### Turn sharing off
+
+Sharing is on when your licence includes Mothership, until somebody turns it off.
+
+1. Open **Settings › System** and find **Share Improvements**.
+2. Before you decide, an administrator at the machine running C5 can press **Preview**: it lists
+   what would be sent, and sends nothing.
+3. Turn the switch off and confirm. It takes effect at once, without **Save**. C5 then neither
+   sends improvements nor receives them.
+
+If C5 cannot read a switch for sharing or for the Mothership connection, it treats it as off.
+
+Your licence keeps working. An organisation can lock the switch, or turn the whole connection off,
+with a [policy](/c5/configuration/enterprise-policy).
 
 ## An example
 
@@ -47,11 +71,11 @@ Say you ask C5 to summarize a confidential contract.
 **Stays on your machine:** the contract, your request, the summary, the file name, every
 word of the conversation.
 
-**May be shared:** that a summarizing task ran, that it succeeded, that it took 40
-seconds, that it used two retries.
+**May be shared:** that a set of instructions for summarizing was used, how well it scored, and the
+wording of those instructions.
 
-Someone reading the shared data learns that summarizing works well. They learn nothing
-about your contract.
+If a person then confirms that C5's review of the summary was wrong, the text of that review
+may be shared too, after the check above.
 
 ## Models C5 downloads
 
@@ -60,7 +84,7 @@ about your contract.
 downloads each one once, from Hugging Face, when the feature that needs it is on, and
 checks it against a size and fingerprint recorded in C5 before using it. That download is
 a request from your machine to Hugging Face. Growther.si is not part of it, and C5 sends
-Growther.si nothing about the models — not whether you have them — and nothing the
+Growther.si nothing about these models — not whether you have them — and nothing the
 classifier keeps: the questions it was asked, its answers, or how often it ran. This is
 true whether or not you connect to Mothership.
 
@@ -91,7 +115,7 @@ Remote Control gets the same short answer as anyone else.
 
 ## Fully offline
 
-If you never connect to Mothership, nothing about your work leaves your machine. C5 is
+If you never connect to Mothership, Growther.si receives nothing about your work. C5 is
 complete this way. Some people run it with no network access at all, and that is a
 supported way to use it: set the egress posture to **Offline** so C5 makes no downloads
 or check-ins of its own, and place any models you want by hand. Offline also stops licence
@@ -106,10 +130,10 @@ it off.
 
 Whatever you decide:
 
-- You can **export everything** at any time.
+- You can [take your data out](/c5/security/encryption#getting-your-data-out) while C5 runs.
 - You can **decrypt your data** yourself.
 - You can **delete it**, and it is gone.
-- You can **disconnect**, and keep everything.
+- You can **stop sharing**, and keep everything.
 
 There is no version of C5 where your work is held somewhere you cannot reach.
 

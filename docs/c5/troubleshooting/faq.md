@@ -37,8 +37,10 @@ air-gapped licence (see
 
 ### Does my data go to the cloud?
 
-No. Your prompts, files, and results stay on your computer, encrypted. See
-[Privacy](/c5/mothership/privacy).
+C5 keeps your work on your computer. What you ask a model hosted by another company goes to that
+company; a model on your own computer keeps it there. See
+[Local encryption](/c5/security/encryption) for how C5 stores your work, and
+[Privacy](/c5/mothership/privacy) for what Growther.si can receive.
 
 ### What does it cost to run?
 
@@ -315,10 +317,12 @@ BitLocker on Windows, LUKS on Linux. That is the tool that protects a lost lapto
 
 ### Can Growther.si see my work?
 
-No — your prompts, files, and results never leave your computer. If you connect to
-Mothership, what is shared is limited to measurements — the full list is at
-[Privacy](/c5/mothership/privacy).
-Never connect, and nothing leaves at all.
+Your chats and your files are not sent to Growther.si. If your licence includes Mothership and
+**Share Improvements** is on, C5 shares measurements, the names and technical details of the models
+you use, the wording of instructions and rules that worked well, and the text of a review when a
+person confirmed that it was wrong. That text can
+say what the work was about. [Privacy](/c5/mothership/privacy) lists what is shared and how to turn
+it off.
 
 ### Can I get my data out?
 
