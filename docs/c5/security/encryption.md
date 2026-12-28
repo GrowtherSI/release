@@ -1,6 +1,6 @@
 ---
 title: Local encryption
-description: How your data is protected on your own computer.
+description: How your data is protected on your own computer, how to turn encryption on or off, and what to do with unencrypted copies.
 order: 1
 ---
 
@@ -11,15 +11,15 @@ you from — and, just as importantly, what it does not. It applies to everyone 
 
 ## What encrypted means here
 
-Your data lives in a folder on your computer — by default `~/.growther`. The files there
-are scrambled. Opening one without the key shows nothing useful.
+Your data lives in a folder on your computer — by default `~/.growther`. The database files
+there are scrambled. Opening one without the key shows nothing useful.
 
 This covers:
 
 - Chats and their whole history
 - Tasks, plans, and results
 - Files your agents made
-- API keys and integration settings
+- Integration settings
 - Your context and settings
 
 **Some API keys are also kept outside the databases.** Keys in `config/c5.yaml` — any you put
@@ -38,12 +38,66 @@ not encrypted either.
 
 ### Checking it is on
 
-New installs are encrypted from the start. The database that holds your tasks, projects and
-notes has a switch of its own, **Encrypt Repository Database** in **Settings › Storage**, so
-it can be off — on an older install, or because someone turned it off. Open that card to see
-which it is. Changing it takes effect when you press **Save**, and C5 makes a backup of the
-database before converting it. Every change is recorded in the
-[audit trail](/c5/security/audit-trail).
+New installs are encrypted from the start. The database that holds your tasks, projects, notes,
+documents and deliverables has a switch of its own, so it can be off: on an older install, or
+because someone turned it off.
+
+Open **Settings › Storage** and look at **Encrypt Repository Database**. The card reads the file
+itself and says what it is now:
+
+- **Encrypted:** the data is protected with AES-256.
+- **Plaintext:** the data is stored as a standard database, and anybody who has the file can
+  read it.
+
+If the card says C5 is converting the file or could not read it, open the page again in a moment.
+
+### Turn it on or off
+
+Only an administrator at the machine that runs C5 can change it, because this database holds
+everyone's data. Every change is recorded in the [audit trail](/c5/security/audit-trail).
+
+1. In **Settings › Storage**, flip **Encrypt Repository Database**, then click **Save**.
+2. Read the window that opens. To turn encryption off, also tick the box that says you
+   understand your work will be stored unencrypted.
+3. Click **Save and Proceed**. Do not close C5 or shut the computer down until it has finished.
+   A large database takes longer.
+4. Click **Done**.
+
+**After you turn it on**, no readable copy is kept. C5 checks the encrypted database, then
+overwrites and deletes the unencrypted one. If it cannot, the window names the file that is left.
+That file holds all your data in readable form: delete it once C5 works as before.
+
+**After you turn it off**, C5 keeps the encrypted copy beside the database, named
+`repository.db.encrypted.bak.` followed by the time. You may delete it when you no longer need
+it.
+
+**If the power fails or C5 is stopped meanwhile**, nothing is lost. The next start uses either
+the database as it was, and you start the change again, or the finished new one. A file ending in
+`.shredding` is a readable copy C5 was in the middle of deleting; the next start finishes that.
+
+If the change stops with _Repository encryption failed_ or a notification names a copy of your
+data, see [Common issues](/c5/troubleshooting/common-issues#encryption-stopped-or-c5-names-a-copy-of-your-data).
+
+### Unencrypted backups
+
+Backups made before you turned encryption on are still readable by anybody who has the file. When
+there are any, **Settings › Storage** says how many and how large they are, to an administrator at
+the machine.
+
+1. Wait until C5 has made a backup of the encrypted database. It does so every night, and the
+   button stays off until then.
+2. Click **Remove unencrypted backups…**, then **Delete unencrypted backups**.
+
+C5 first opens the newer encrypted backup and checks it. If it does not open, nothing is deleted.
+You can go on using C5 meanwhile. The days those backups covered cannot be restored afterwards.
+This covers the backup folders you used before as well. C5 deletes only its own backups that lie in
+those folders. It leaves alone what is behind a link, and a database of another program that has
+the name of a backup.
+
+The button also stays off while a
+[legal hold](/c5/security/audit-shipping#retention-and-legal-hold) is on, and while one of the
+files may hold more than C5 shows now. In that case a notification names the file and says what
+to do.
 
 ## Where the key lives
 
@@ -103,19 +157,24 @@ is not a safe you can lock and walk away from.
 
 ## Getting your data out
 
-Encryption is not a lock-in. You can decrypt and export your data whenever you want,
-from Settings.
+Encryption is not a lock-in. There is no single export button, but everything can be taken out
+while C5 runs:
 
-Exported data is plain and readable, so put it somewhere sensible. An unencrypted export
-in your Downloads folder undoes the protection.
+- **Files**: download them from the Library.
+- **The audit trail**: an administrator exports it from **Ops › Audit**. See
+  [Audit trail](/c5/security/audit-trail).
+- **Your whole work as a standard database**: turn **Encrypt Repository Database** off, as
+  above. `repository.db` in the data folder can then be opened by any program that reads SQLite.
+
+What you take out is plain and readable, so put it somewhere sensible. An unencrypted copy in
+your Downloads folder undoes the protection.
 
 ## Where your data lives
 
-By default `~/.growther`. You can move it with the `GROWTHER_HOME` setting — see
-[Environment variables](/c5/cli/environment).
-
-Whatever folder you use, that one folder is your entire C5. Back it up and you have
-backed up everything.
+By default in `~/.growther`. On newer Windows installs the databases and the key are in a second
+folder, under `%LOCALAPPDATA%\Growther\C5`. `growther home show` prints every folder your install
+uses: back them all up and you have backed up everything. See
+[Where your data lives](/c5/configuration/data-location).
 
 ## Where to go next
 

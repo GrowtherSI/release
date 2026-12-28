@@ -32,15 +32,12 @@ A variant is retired only when the evidence says, with high confidence, that it 
 than 15% of the time. A newer variant replaces its parent only when it is clearly better
 over at least ten graded trials each.
 
-A new version of an agent's role prompt that C5 writes for itself has to be approved
-first. It starts **switched off**: no task uses it, and it cannot be switched on in Labs,
-until an administrator approves it (see
+New versions of an agent's role prompt are written by the **Prompt Optimizer**, while it is on
+in **Settings › Budget**. A version that C5 writes for itself has to be approved first. It
+starts **switched off**: no task uses it, and it cannot be switched on in Labs, until an
+administrator approves it (see
 [Held until an administrator approves](#held-until-an-administrator-approves)). Its fair
 trial starts from there.
-
-> **From v353**, existing variants start again as unmeasured, because the old
-> averages cannot be honestly turned back into counts. For a short while C5 explores more
-> evenly before it settles. Nothing is lost: the variants themselves are all kept.
 
 ## Two kinds of evidence, kept apart
 
@@ -75,13 +72,14 @@ C5 tracks which skills help which kinds of agent, taking into account which othe
 were used alongside them, so a skill is not credited for a companion's work.
 
 When a skill is clearly helping an agent role, C5 **suggests** adding it to that role.
-Administrators get a notification, and you decide: assigning it is done in Labs › Skills.
-Since v353 it no longer adds skills to roles by itself, because those assignments are
-yours to make.
+Administrators get a notification, and you decide: C5 never adds a skill to a role by itself.
+Labs › Skills shows which agents a skill is assigned to. There is no button for assigning one:
+it is done through the API, and the notification gives the exact request
+(`POST /api/v1/skills/assignments` with `agent_role` and `skill_id`).
 
-Earlier versions did add some skills to roles automatically. On updating to v353 or later, an
-administrator gets one notification listing the assignments that look like they were made
-that way, so you can review them. Nothing is removed for you; keep the ones you want.
+On a computer that has run C5 for a long time, administrators may get one notification that lists
+assignments that look as if C5 made them. Review them, and keep the ones you want: nothing is
+removed for you.
 
 ## Held until an administrator approves
 
@@ -156,13 +154,13 @@ The role prompts that come with C5, and those adopted from the fleet, are not he
 
 ## Merged rules are proposals
 
-C5 regularly looks over the review rules in force for each role and may propose one
-rule that does the work of several (the **Rule Consolidation Sweep** under
-[Settings › Learning](/c5/configuration/settings#learning); an administrator can also
-start it with **Run Sweep Now**). The merged rule is only a proposal. It names the rules
-it would replace, and those rules stay in force until an administrator approves it with
-**Approve & Replace** in [Human review › Rules](/c5/using-c5/hitl#rules). Until then
-nothing changes.
+C5 looks over the review rules in force for each role and may propose one rule that does the
+work of several. This is the **Rule Consolidation Sweep**. It runs at the end of each
+Retrospective Loop, which you turn on in **Settings › Budget**. An administrator at the machine can
+also start it with **Run Sweep Now** in [Settings › Learning](/c5/configuration/settings#learning).
+The merged rule is only a proposal. It names the rules it would replace, and those rules stay
+in force until an administrator approves it with **Approve & Replace** in
+[Human review › Rules](/c5/using-c5/hitl#rules). Until then nothing changes.
 
 A role whose rules have not changed since its last proposal is not looked at again, so a
 merge you reject does not come back unless the rules themselves change.
@@ -193,6 +191,12 @@ apply in both directions:
   confidently positive. The order results arrive in never changes the verdict.
 - Anything that fails C5's privacy screen is never used, and that decision is reported
   back so the fleet stops offering it.
+- C5 also shares review rules that work well, the text of a review that a person confirmed as
+  wrong together with its correction, and the names, technical details and scores of the
+  models you use.
+- Every text is checked before it is sent. One with a key, an email address, a home folder
+  path or an IP address in it stays on your machine. C5 cannot recognize names, or what a
+  text is about. See [Privacy](/c5/mothership/privacy) for what is sent.
 - Prompts offered for a **trial** arrive switched off; you turn them on. A trial you
   never switch on is reported as declined after a week, so the fleet offers it to
   someone else.

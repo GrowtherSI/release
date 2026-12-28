@@ -127,7 +127,7 @@ some appear only when there is something to say.
 | **Mothership** | C5 can reach the platform and read the latest version |
 | **Platform URL** | Which platform address this install is pointed at |
 | **Control-plane hosts** | The list of hosts C5 contacts on its own — the list for a firewall ticket |
-| **Egress posture** | Online or offline, and whether a policy locked it. A posture locked by the device's own policy (Group Policy, macOS managed preferences or `/etc/growther`) wins over the value saved in Settings; doctor does not read a signed policy document — see [Details worth knowing](/c5/configuration/network#details-worth-knowing) |
+| **Egress posture** | `online`, or `offline (C5's own background requests are stopped)`, and whether a policy locked it. Offline does not stop chats or tasks that use a cloud model. A posture locked by the device's own policy (Group Policy, macOS managed preferences or `/etc/growther`) wins over the value saved in Settings; doctor does not read a signed policy document — see [Details worth knowing](/c5/configuration/network#details-worth-knowing) |
 | **Proxy reachability** | When a proxy is configured: whether it carries C5's traffic, host by host |
 | **Served origin** | The address your browser opens C5 at is one where sign-in can work |
 | **Network posture** | A risky way of exposing C5 to other machines (shown only then) |
@@ -143,7 +143,7 @@ some appear only when there is something to say.
 | **Plaintext secrets** | API keys still stored in the clear rather than in a keystore |
 | **Credential-less** | Accounts that sign in with no password, passkey or PIN at all |
 | **Audit sink** | The audit shipping destination, and whether events are piling up |
-| **Legal hold** | Whether a legal hold is suspending audit pruning |
+| **Legal hold** | Whether a legal hold is suspending the clean-up of the audit trail, the system events and the backups |
 
 **Optional features**
 
@@ -380,7 +380,8 @@ The line reads, for example, `growther.db: the database is at schema v<N>, newer
 build knows (v<M>). It was last opened by a newer C5; upgrade, or restore a backup taken
 before the upgrade.` A newer version of C5 opened this data, and you are now running an
 older one — usually after `growther rollback`. C5 still starts, and says the same in its
-start-up output and error log. Update C5 again, or restore a backup taken before that
+start-up output and error log. Update C5 again, or
+[restore a backup](/c5/security/backups#restore-one-of-c5s-own-backups) taken before that
 newer version first ran. Only versions after v322 give this warning: v322 and earlier say
 nothing. See
 [Go back to the older version](/c5/getting-started/updating#go-back-to-the-older-version).

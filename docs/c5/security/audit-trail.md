@@ -21,7 +21,13 @@ You will find it in **Ops › Audit**.
   refused.
 - **Security events** — rate limits hit, blocked attempts to reach outside a permitted folder,
   requests refused because the caller did not own the thing they asked for.
-- **Storage changes** — turning database encryption on or off.
+- **Storage changes** — turning database encryption on or off, and deleting the unencrypted
+  backups left from before it (`PLAINTEXT_BACKUPS_DELETED`).
+- **Stored secrets** — `SECRET_STORED` when an administrator uses **Store a secret**: the name of
+  the secret, never the secret.
+- **Guardrails and the budget cap** — `GUARDRAILS_CHANGED` when somebody saves a change in
+  **Settings › Guardrails**, and every change to the **Hard Budget Cap**, its period or its
+  action: who made it, the old and new value, and the paired device it came from, if any.
 - **Tool and extension permissions** — changes to what an agent is allowed to use, and to
   search providers and integrations.
 - **Untrusted content** — `UNTRUSTED_SCOPE_TAINTED` the first time a run, a task or a chat
@@ -95,8 +101,9 @@ the same length of time. See [How long it is kept](#how-long-it-is-kept).
 Ordinary settings changes are **not** here. Saving a change in most Settings areas does not
 write an audit entry. The exceptions are the security settings: a change to one of the
 [settings only an administrator can change](/c5/security/permissions#settings-only-an-administrator-can-change),
-**After untrusted content** among them, to **Audit Trail Retention** or **Legal hold** (see
-[How long it is kept](#how-long-it-is-kept)), or to Remote Control's restrictions, is recorded with who made it, and so is a paired device's
+**After untrusted content** among them, to the guardrails, to the **Hard Budget Cap**, to
+**Audit Trail Retention** or **Legal hold** (see [How long it is kept](#how-long-it-is-kept)), or
+to Remote Control's restrictions, is recorded with who made it, and so is a paired device's
 refused attempt.
 
 ## Why you can trust it
@@ -127,7 +134,8 @@ telling different stories.
 ## How long it is kept
 
 **Settings › Storage › Audit Trail Retention** sets how many days to keep. Anything from 30 to
-365 days; the default is 365. A shorter window saved earlier is treated as 30 days. The same
+365 days; the default is 365. Your organisation's policy can keep it longer, up to 3,650 days.
+The same
 number appears as **Audit chain, days** under **Settings › Enterprise › Audit shipping**, in
 the **Retention and legal hold** card.
 
@@ -226,14 +234,15 @@ fails rather than quietly doing nothing.
 **Under a preservation obligation, use legal hold instead of exporting.** **Legal hold**, in
 the **Retention and legal hold** card under **Settings › Enterprise › Audit shipping**,
 suspends the clean-ups that delete the record by age: of the audit trail and its tool
-decisions, of the system events, and the rotation that removes old backups, on this machine
-and off it. Nothing in them ages out for as long as it is on, so the record stays complete and in place
-rather than depending on somebody having remembered to export the right days. While it is on,
+decisions, of the system events, of the classifier's records, and the rotation that removes old
+backups, on this machine and off it. Other clean-ups, such as **Agent Activity Log Retention**, go
+on. Nothing that the hold covers ages out for as long as it is on, so the record stays complete and
+in place rather than depending on somebody having remembered to export the right days. While it is on,
 one `LEGAL_HOLD_SUSPENDED_PURGE` entry a day records that a clean-up was held.
 
 Like the retention window, legal hold can be turned on or off only by an administrator at the
 machine running C5, never from a paired device, and every change is recorded. If C5 cannot
-tell whether a hold is on, it treats it as on and deletes nothing that night. No
+tell whether a hold is on, it treats it as on and deletes none of these records that night. No
 `LEGAL_HOLD_SUSPENDED_PURGE` entry is written then, since nobody turned a hold on;
 `growther doctor` reports it instead. It is a lockable policy key, so your organisation can set it centrally and stop it being turned off on the
 device. `growther doctor` reports whether a hold is active, and `growther evidence export`

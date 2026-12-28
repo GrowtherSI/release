@@ -44,31 +44,52 @@ offers, you can pick **Password** or **Pin** instead and save as usual. See
 [Who counts as an administrator](/c5/security/permissions#who-counts-as-an-administrator).
 
 Next, the **Growther.si C5 Onboarding** window walks you through the rest, one step at a
-time: **Introduction**, **LLM Integration** (pick one or more AI providers, on your own
-computer or in the cloud), **Agent** (name your main agent and set its rules), and
-**Review Settings**. Click **Next** to move on, and **Finish** at the end.
+time: **Introduction**, **LLM Integration** (Step 3 below), **Agent** (name your main agent
+and set its rules), and **Review Settings**. If you choose OpenClaw or Hermes Agent, there is
+one more step, **Provisioning Workspaces**. Click **Next** to move on, and **Finish** at the
+end. If C5 cannot save your setup, it says why and stays on the last step.
 
 ## Step 3 — Connect a model
 
 C5 needs a **model** to think with. A model is the SI brain behind your agents. C5 does
-not lock you into one — you choose.
+not lock you into one — you choose. You connect the first one on the **LLM Integration**
+step: **Next** stays greyed out there until C5 finds at least one of the providers you
+ticked.
 
-**Finish** in the onboarding window brings you straight to **Settings › Integrations**.
-You can come back here at any time:
+**With an API key** — a cloud provider such as OpenAI, Anthropic Claude or OpenRouter:
 
-1. Go to **Settings**.
-2. Open the **Integrations** tab.
-3. Pick a provider and paste in your API key.
-4. Click **Save**.
+1. Get an API key from the provider's website. It is usually on a page called **API keys**.
+2. On the **LLM Integration** step, tick the provider. Its card says _No active LLM
+   detected_, because C5 has no key for it yet.
+3. Click **Open Config** on the card. Your key file, `c5.yaml`, opens in a text editor:
+   **TextEdit** on macOS, **Notepad** on Windows, and `nano` in a terminal window on most
+   Linux desktops.
+4. Find the line with your provider's name, such as `OPENAI_API_KEY: ""`. Paste your key
+   between the two quotation marks:
 
-C5 checks the key right away and tells you if it works.
+   ```yaml
+   OPENAI_API_KEY: "paste-your-key-here"
+   ```
+
+5. Save the file. On macOS press **Cmd+S**, on Windows **Ctrl+S**. In `nano`, press
+   **Ctrl+O**, then **Enter**, then **Ctrl+X**.
+6. Go back to C5. Within a few seconds the card says _Key found, not tested_, and **Next**
+   works.
+
+**With a model on your own computer** — LM Studio, Ollama or llama.cpp: start that program
+first, then tick it. No key is needed. See
+[Running models on your own computer](/c5/configuration/model-providers#running-models-on-your-own-computer).
+
+The LLM Integration step only looks whether a key is there. **Finish** brings you to
+**Settings › Integrations**, where C5 tries it. **Connection Failed** on your provider's card
+means that something is wrong, and gives the reason. **Connection Validated** means that the
+provider has not refused your key. To add another provider later, or to change a key, see
+[Adding a provider](/c5/configuration/model-providers#adding-a-provider).
 
 > **Note**
-> Your API keys are stored encrypted on your own computer. They are never sent
-> anywhere except to the provider you chose.
-
-You can also run models on your own machine instead of using a paid service. See
-[Model providers](/c5/configuration/model-providers).
+> `c5.yaml` is a plain text file on your own computer that only your user account can read. It
+> is not encrypted, so treat it like a password. C5 sends a key only to the provider it
+> belongs to.
 
 ## Step 4 — Ask for something
 

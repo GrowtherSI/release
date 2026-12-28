@@ -43,8 +43,10 @@ The **Sidebar: HITL Button & Modal** permission, under **Settings › Access ›
 Locks**, opens the window. **View** opens it and lists what waits there; with **View** off
 the button does nothing. **Edit** is what most decisions in it need: approving or rejecting
 a task, **Run Retrospective Analysis**, and **Mute Noise** and **Unmute**. With **Edit** off
-the window opens read-only. **Chat Pipeline Runner** plays no part. Administrators always
-pass. Three tabs follow other rules, the ones C5 itself applies to their decisions:
+the window opens read-only. Two buttons in a task's own window need **Edit** as well, because
+they answer the open question about that task: **Retry Rework** and **Allow Overage &
+Continue** (**Continue** when the Hard Budget Cap stopped the task). **Chat Pipeline Runner** plays no part in the HITL window itself. Administrators
+always pass. Three tabs follow other rules, the ones C5 itself applies to their decisions:
 
 - **Rules** and **Training**: their buttons are for an administrator at the machine running
   C5. Anyone else, and any device paired through Remote Control, sees the lists without
@@ -170,6 +172,13 @@ outside C5's permissions, so C5 hands a run to it only when nothing stands in th
   then delivers the work already done, with a note of what is missing; with nothing done, the
   task waits in **Blocked**. The same happens when OpenClaw cannot be reached.
 
+### When a task has used up its rework
+
+A task whose work was sent back too often stops in **Blocked** as well, and asks you here what to
+do with it. You can also give it another attempt: open the task and click **Retry Rework (directive
+mode)** (see [When something fails](/c5/using-c5/productivity#when-something-fails)). That answers
+the question here too.
+
 ### What approving does
 
 Approving a task waiting in **Review** moves it to **Done**. Approving one of these requests,
@@ -228,6 +237,10 @@ What asks, and what never does:
   `python3 main.py` still asks when the task itself wrote or changed code that command runs:
   the script, a file beside it, or code in its dependencies (`node_modules`, a Python virtual
   environment) that the task added or changed.
+- **System Control.** In a chat, an action asks unless that agent has an **Always Allow** for the
+  tool. In a task, one that lasts **Forever** does not count: the task asks and waits, and the prompt
+  says so. One limited to **1 hour** or **10 uses** lets it go on. See
+  [Let scheduled work use System Control](/c5/tools/computer-use#let-scheduled-work-use-system-control).
 - **Writing files.** In a task, an agent writes inside the task's own folder without asking
   when the task's autonomy allows it. Writing anywhere else, the task's **Code Directory**
   included, needs a grant like any other, or asks.
@@ -273,9 +286,9 @@ buttons:
   hidden. **Allow these N actions once** (**Allow this action once**, for one) lets exactly
   those actions run, each once, in this run only, within a day. The same action with other
   details is skipped again, and so is anything skipped after you opened the list. An action
-  marked _Needs a person's approval each time (for example, a file that runs as code): it
-  cannot be allowed from here._ (a script, a git hook or another file that runs as code, a
-  hidden file, or anything in a run whose content a safety scan flagged) stays skipped; to
+  marked _Needs a person's approval each time (for example, a file that runs as code, or an
+  action too long to show in full or with part of it hidden): it cannot be allowed from here._
+  (a script, a git hook or another file that runs as code, a hidden file, or anything in a run whose content a safety scan flagged) stays skipped; to
   have it done, do the work as a task you start yourself. An action you cannot see whole —
   too long to show in full, or with any part hidden, such as a secret or something that looks
   like a private key — is listed with what can be shown but cannot be allowed from here,
@@ -404,9 +417,10 @@ reject (see [Review](/c5/using-c5/labs#review)). A rule rejected there is switch
 offered nowhere again: it leaves this tab and its notification, and it cannot be approved.
 
 **A merged rule replaces others only when you approve it so.** When rules in force overlap,
-the **Rule Consolidation Sweep** (in [Settings › Learning](/c5/configuration/settings#learning))
-proposes one rule to merge them. Its description ends _Would replace:_ and the names of the
-rules it would replace, and those stay in force meanwhile. To put it in their place, press
+the **Rule Consolidation Sweep** (in [Settings › Learning](/c5/configuration/settings#learning)),
+which runs at the end of each Retrospective Loop, proposes one rule to merge them. Its
+description ends _Would replace:_ and the names of the rules it would replace, and those stay
+in force meanwhile. To put it in their place, press
 **Compare**, which lists the rules it overlaps (it needs the Retrospective Loop on), tick
 the ones it should replace, and approve it with **Approve & Replace (N)**. A plain
 **Approve** adds it beside them. C5 looks at each agent role's rules in force once: a merged

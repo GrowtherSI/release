@@ -15,7 +15,7 @@ Ops shows what is being spent against them.
 Agents use SI models, and most models cost money per use. An agent working on a big job
 can make many calls. Without a limit, a runaway task could spend more than you meant to.
 
-Budgets stop that. You set a ceiling, and C5 will not go past it.
+Budgets stop that. You set a ceiling, and C5 stops paid work when it is reached.
 
 ## Setting a budget
 
@@ -26,16 +26,15 @@ change it:
 2. In the **Hard Budget Cap** panel, set the **Spend Limit** in US dollars, then choose the
    period — daily, weekly, monthly or yearly — and the day it starts again. **0** means no
    limit. The switch turns the cap off altogether.
-3. Under **Per-Task Budget Guards**, the button beside **Max Cost per Task** reads
-   **Block** or **Notify**. It decides what the Hard Budget Cap does too: **Block** (the
-   default) pauses new work at the cap, and **Notify** only tells you.
+3. Under **At the limit**, choose **Block** (the default), which stops paid work at the cap, or
+   **Notify**, which only tells you.
 4. Click **Save**.
 
-**Ops › Token Budget** then shows what is being used and spent against it.
-
-**Per-Task Budget Guards** also limit each task on its own: **Max Tokens per Task**, **Max
-Duration per Task** and **Max Cost per Task**. A task that passes one is paused (or, set to
-**Notify**, carries on and you get a notification).
+The panel then shows what has been used since the period began, the limit, and when it
+starts again, in the time zone of the machine running C5. The cap is changed by an
+administrator, and every change to its amount, period or action is recorded in
+the [audit trail](/c5/security/audit-trail) with who made it. If your organisation's policy sets
+the cap, the panel is locked and says so.
 
 The Hard Budget Cap counts the whole install, whichever [workspace](/c5/configuration/workspaces)
 the spending came from.
@@ -52,23 +51,43 @@ provider cards in **Settings › Integrations** and the token costs in the
 
 Work a run hands to OpenClaw's swarm, the
 [recovery team](/c5/agents/how-it-works#the-recovery-team), counts as part of that run, and
-what its agents use is filed under the local day too; what earlier versions filed for them
-under the UTC day stays there, so around midnight a day can hold a little of its neighbour's.
+what its agents use is filed under the local day too.
 The swarm's work also counts as work nobody is watching, and as having read
 [untrusted content](/c5/security/permissions#after-work-reads-untrusted-content). C5 never
 hands the swarm a run that has already read untrusted content, unless an administrator has
 marked the run trusted. Every run with a step sent to an OpenClaw agent counts as having read
 some, so in practice the swarm takes over only a run whose steps ran on cloud or local models.
 
-> **Note**
-> Up to v329 the cap counted the wrong days in two ways. The installed app filed each day's
-> use under a date written the American way (`10/22/2026`), which the cap could not put in
-> order: it left out most of that spending, could count some older days in every period,
-> and **Ops › Token Budget** showed nothing for today. And in a time zone ahead of UTC — most
-> of Europe, Asia and Australia — every period began a day early, so a daily cap also counted
-> yesterday's spending. Both are fixed. On the first start after updating, C5 refiles the use earlier
-> versions recorded that way under the right day, so it shows again and counts in the right
-> period.
+### Limits for each task
+
+**Per-Task Budget Guards** and **Retry Overage Thresholds**, also on **Settings › Budget**, limit
+each task on its own:
+
+| Limit | Default | What counts |
+| --- | --- | --- |
+| **Max Tokens per Task** | 500,000 | Every token the task uses, over all its runs and retries |
+| **Max Duration per Task** | 240 minutes | The working time of all its agents, added up. Time spent waiting does not count |
+| **Max Cost per Task** | $5 | What paid models charged for it. Work on local models costs nothing |
+| **Token**, **Duration** and **Cost Retry Overage** | 20% each | How far past those three a task may go once it has been sent back for rework |
+
+Each has its own button. **Block** (the default) stops the task at that limit; **Notify** lets it
+carry on and tells you, once for each limit and task. When a task passes several limits, one set
+to **Block** decides.
+
+What **Block** does is the **Tool Use Overage** choice on the same tab: **Block Task** (the default)
+pauses the task, and **Disable Tools** lets it go on without tools. It applies to the task's own
+limits only, not to the Hard Budget Cap.
+
+A paused task moves to **Blocked** and asks for a decision in
+[Human review](/c5/using-c5/hitl). Approve, or open the task and click **Allow Overage & Continue**
+under **Task Cost**, and it goes on with the same limits again, counted from that moment. For what
+rejecting does, see
+[What rejecting does](/c5/using-c5/hitl#what-rejecting-does).
+
+**To give one task other limits**, open it, click the settings icon beside **Task Cost**, fill in
+**Max Tokens**, **Max Duration (min)**, **Max Cost (cents)** or **Retry Overage %**, and click
+**Save Override**. A field you leave blank keeps the usual limit. This is for administrators. Anyone
+else sees the limits but cannot change them, with the reason.
 
 ### The voice budget is separate
 
@@ -109,11 +128,24 @@ See [Voice](/c5/using-c5/voice) for the providers themselves.
 
 ## What happens at the limit
 
-C5 does not just stop dead. At the limit, it pauses new work and tells you clearly what
-happened (with **Notify** chosen, it only tells you).
+At the Hard Budget Cap, set to **Block**, paid work stops and C5 tells you what happened:
 
-Nothing is lost. Paused work waits. Raise the limit or wait for the next period, and it
-picks up again.
+- **Tasks in To Do wait there.** Administrators get one notification, **New tasks are waiting: Hard
+  Budget Cap reached**, and the tasks start by themselves when the next period begins or you raise
+  the cap.
+- **A task already at work pauses** after the step it is on, and asks for a decision. That step keeps
+  its tools, also with **Disable Tools** chosen. Raise the cap or wait for the next period, then
+  approve it, or open the task and click **Continue** under **Task Cost**. Neither lifts the cap:
+  while it is reached, the task pauses again after its next step.
+- **Chat** answers that it is paused until the period starts again or the cap is raised.
+- **Scheduled runs are put off** until then.
+- **Background work stops too**: background jobs stay in their queue, and the prompt optimizer and
+  the Retrospective Loop do not start.
+
+Nothing is lost. Raise the limit or wait for the next period, and it picks up again.
+
+With **Notify** chosen, nothing stops. You get a notification, such as **Notification Only — Hard
+Budget Cap Reached**, and each task's own limits still apply.
 
 > **Tip**
 > Set your first budget low — lower than you think you need. It is easy to raise later,
@@ -182,11 +214,11 @@ badge is independent — you will see whichever ones you have earned, in any ord
 | Milestone | Unlocks at | Sidebar badge | What it means |
 | --- | --- | --- | --- |
 | **Recipes In Use** | 25 recipe uses | **Gold star** | Recipes have planned 25 tasks. Each one now carries a measured verdict on whether using it beat planning from scratch. |
-| **Retrospective Loop** | 50 completed tasks | **Violet star** | Analyzes failed tasks to suggest new review rules and compare rule similarity. None is used until an administrator approves it in [Human review (HITL)](/c5/using-c5/hitl#rules); one nobody reviews for 30 days expires. |
-| **Reward Model Promotion** | 100 completed tasks | **Blue star** | Lets a role whose learned reward model has matched the rubric closely over its last 50 scored steps use that model for its quality scores. A role that drifts goes back to the rubric automatically. Off until you turn it on in **Settings › Budget**. |
+| **Retrospective Loop** | More than 50 finished tasks | **Violet star** | C5 switches the loop on: it analyzes failed tasks to suggest new review rules and compare rule similarity. None is used until an administrator approves it in [Human review (HITL)](/c5/using-c5/hitl#rules); one nobody reviews for 30 days expires. |
+| **Reward Model Promotion** | More than 100 finished tasks | **Blue star** | C5 switches **Background Analysis** on, which predicts quality scores for a sample of finished steps. You can then turn on **Reward Model Promotion** in **Settings › Budget**: a role starts using its learned scores once people have reviewed at least 50 of its steps, good and bad ones, and the model ranks the good above the bad at least 70% of the time. A role that drifts goes back to the usual scoring by itself. |
 
 Note that the three count different things. The Retrospective Loop and Reward Model
-milestones count **completed tasks**, so they arrive in that order as you work. Recipes
+milestones count **tasks your agents finished**, so they arrive in that order as you work. Recipes
 In Use counts **times a recipe was applied to a task** — something you start doing only
 once you have recipes to apply — so it can arrive before either of the others, or long
 after. Once earned, a badge stays earned.
@@ -197,14 +229,15 @@ The two task-count milestones show their progress in **Settings › Budget**:
 
 1. Go to **Settings**.
 2. Open the **Budget** tab.
-3. Look at the **Retrospective Loop** and **Reward Model Promotion** cards to see your current completed task count (e.g. `34/50` or `82/100`).
+3. Look at the **Retrospective Loop** and **Reward Model Promotion** cards. Until a milestone is reached, its card shows how many tasks your agents have finished (e.g. `34/50` or `82/100`).
 
 For **Recipes In Use**, the count you are watching is in **Analytics › Recipes**, under
 **Blueprint Invocations** — the total number of times a recipe has been applied to a task.
 
 Clicking a star tells you what it unlocked. The Retrospective Loop and Reward Model stars
 take you to **Settings › Budget**, where you can turn either feature on or off to manage
-token usage. The Retrospective Loop's switch there needs **Edit** on **Sidebar: HITL Button &
+token usage. **Reward Model Promotion** can be turned on only while **Background Analysis** is on.
+The Retrospective Loop's switch there needs **Edit** on **Sidebar: HITL Button &
 Modal** in **Settings › Access**. The Recipes In Use star takes you to **Labs › Recipes** instead, because it does
 not switch anything on — it marks the point where there is finally something to look at.
 
@@ -237,8 +270,12 @@ A few habits help:
   Integrations › Coordinator Priority** (by default not on Hermes Agent or PicoClaw; see
   [Agent gateways](/c5/configuration/agent-gateways#hermes-agent-and-picoclaw-are-used-for-chat-only)).
   It waits while chats, tasks or schedules hold the models, and the prompt optimizer waits
-  as well. At a global cost cap set to block, background jobs stay queued, and expire after
-  7 days.
+  as well. The **System-Level Prompting** switches on **Settings › Budget** turn most of it off,
+  one feature at a time, among them **Prompt Optimizer** and **Metacognitive Reviews**; see
+  [Settings › Budget](/c5/configuration/settings#budget).
+- **Auto-Calibration runs once** at the next start and sends up to 36 short test prompts to your
+  main agent's model. A cloud provider bills them. Turn the switch off first if you do not want
+  that.
 
 ## Where to go next
 

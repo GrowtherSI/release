@@ -54,17 +54,16 @@ In chat, with redaction, the agent's request still goes out and still works — 
 sensitive value is replaced with a marker like `«REDACTED:credit_card»` before it
 leaves.
 
+**Scan PII**, on the same card, also looks for personal information. While **Block PII
+Exfiltration** is on it is switched on and cannot be changed there; the card says _Set by
+Guardrails > Block PII_. If your organisation's policy sets the mode, the card shows it greyed
+out with **Managed by your organization**.
+
 **The card shows the mode C5 enforces.** Until an administrator chooses one, that is
 **Redact** while **Block PII Exfiltration** is on in **Settings › Guardrails**, and **Off**
 otherwise. A stored mode C5 does not recognise is enforced, and shown, as **Block**. **Save**
 on **Settings › Tools** stores only the settings you changed there, so saving another switch
 never changes this one.
-
-> **Note**
-> Up to v329 the card showed **Off** for a mode nobody had chosen, and a save of any switch
-> on **Settings › Tools** stored that **Off**, which switched the check off. If an
-> administrator saved that tab on such an install, open the card after updating: it shows
-> what is stored, and **Redact** restores the default.
 
 ### In work nobody is watching
 
@@ -154,11 +153,8 @@ Worth being straight about:
   [Native network tools](/c5/configuration/agent-gateways#native-network-tools).
 - It looks for recognisable formats. A secret with no distinctive shape — a
   password in a sentence, say — will not be spotted.
-- **Logs are plain text.** Before v327, C5 wrote the start of a task's goal to
-  `logs/categorization-debug.log` whenever a categorisation failed. It no longer does, but
-  an existing file is kept; see
-  [Where your data lives](/c5/configuration/data-location#the-four-kinds-of-files) for what to
-  do with it.
+- **Logs are plain text**, outside the encrypted databases. See
+  [Where your data lives](/c5/configuration/data-location#the-four-kinds-of-files).
 - **Prevent Prompt Injection** and **Halt on Hallucinations** in Settings ›
   Guardrails need an external policy engine. With the policy engine set to
   Native they do nothing, and the Guardrails screen marks either one that is

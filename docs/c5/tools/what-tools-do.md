@@ -30,6 +30,11 @@ Nothing is hidden. If an agent read a file, you will see which file.
 
 ## You decide what is allowed
 
+**Tool Use** in **Settings › Tools** turns tools on or off for all agents together. It is **ON** on
+a new installation. While it is **OFF**, C5 gives no agent a tool. The agent gateways also have
+tools of their own: C5 tells them not to use those, but cannot enforce it. Only an administrator
+can change it. See [Settings](/c5/configuration/settings#tools).
+
 An agent can only use a tool its permissions allow. In a task run or a schedule that C5
 started itself, tools that only read — a file, a page, a search — are used without asking,
 and so are file writes inside the task's own folder when the task's autonomy allows it
@@ -46,6 +51,8 @@ in **Settings › Extensions**:
   covered by an **Always** or one of C5's automatic approvals still asks. It is not a block. A tool nobody has set is at
   **Off**.
 - **Disabled** — no agent may use the tool, and nobody is asked. It beats every other rule.
+
+A change takes effect when you press **Save**.
 
 If you answer **Always Allow** for a tool at **Prompt** or **Disabled**, C5 tells you that
 your answer is saved but will not take effect while the tool stays there.
@@ -147,9 +154,12 @@ In a task run, the task's autonomy lets `write_file` and C5's other file-editing
 write without asking only inside the task's own folder. A write anywhere else — the task's
 **Code Directory** included — needs a grant (that agent's **Always Allow**, the tool at
 **On**, or a folder an administrator listed under **Permitted Directory Paths**), or asks
-first. Files an agent writes by putting them in its answer follow the same rules: one it
-may not write is not written, and the task notes why. Source code that may not go into the Code
-Directory is kept in the task's folder instead, and the note says so.
+first. **Permitted Directory Paths** only skips the question. The folder must also be inside the
+**Agent Working Folder** or a **Development Folder** on **Settings › Locations**. Otherwise **Strict
+Path Boundary**, on by default, refuses the write. Files an agent writes by putting them in its
+answer follow the same rules: one it may not write is not written, and the task notes why. Source
+code that may not go into the Code Directory is kept in the task's folder instead, and the note
+says so.
 
 A coding, bug, test, DevOps or data science task uses your first **Development Folder** as its
 Code Directory, in a new subfolder, unless you choose another or turn it off. Source files go
@@ -291,6 +301,8 @@ macOS and Linux:
   worktrees, and setting up or editing hooks from an agent's command do not, so do those
   yourself. On Linux, a command is refused when the folder is too large to check every
   project in it.
+- **It cannot become root.** `sudo` does not work inside the sandbox, even with **Enable Root
+  Level Terminal** on in **Settings › Tools**. The agent is told so.
 - **Nothing runs a command for it.** On a Mac it cannot open apps, files or web addresses
   (`open`), change any app's preferences (`defaults write`) or control other apps with
   AppleScript; on Linux it cannot ask the desktop's message bus or your user's systemd to

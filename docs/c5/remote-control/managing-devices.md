@@ -102,15 +102,14 @@ you put it down.
 Until an administrator at the machine decides otherwise, Remote Control is for
 administrators:
 
-- **Enable Remote Control for non-admin accounts** starts off. An account that is not an
+- **Non-admin accounts**, under **Turn Remote Control on**, starts off. An account that is not an
   administrator cannot pair a device — the pairing window says _Remote Control is disabled
   for non-admin accounts._ — and a device such an account paired earlier is refused.
 - **Read-only restriction for non-admin accounts** starts on. Once an administrator lets
   those accounts in, their devices can look but not change anything, until an administrator
   turns this off too.
 
-Anyone who may change settings can tighten these again; only an administrator at the
-machine can loosen them. See
+Only an administrator at the machine can change these. See
 [Who can change these switches](/c5/remote-control/setup#who-can-change-these-switches).
 If C5 cannot read these switches at the moment a paired device tries to change something,
 the change is refused with _This install could not read its Remote Control restrictions,
@@ -144,12 +143,12 @@ moment, everything on this machine is still torn down and the tab says the porta
 could not be confirmed; use **Sign out everywhere** on the portal to end them.
 
 Use it when you are not sure which device to distrust, when a machine changes hands, or
-when you simply want a clean slate. Anyone who may change settings can press it at the
-machine, because it only switches things off. It is not offered on a paired device.
+when you simply want a clean slate. An administrator can press it at the machine. It is
+not offered on a paired device.
 
 ## What turning off does
 
-Anyone who may change settings can turn Remote Control off at the machine. Before saving,
+An administrator can turn Remote Control off at the machine. Before saving,
 C5 asks you to confirm:
 
 > Turning Remote Control off signs out every paired device, gives back any address Growther.si
@@ -190,9 +189,7 @@ The same teardown happens on its own when:
 
 ## Turning it back on, and re-pairing
 
-Only an administrator at the machine can turn Remote Control back on; for anyone else who may
-change settings, the switch is greyed out, with _Only an administrator can turn Remote Control
-on._ An administrator account without a sign-in credential cannot turn it on either; see
+Only an administrator at the machine can turn Remote Control back on. An administrator account without a sign-in credential cannot turn it on either; see
 [Who counts as an administrator](/c5/security/permissions#who-counts-as-an-administrator). Turn the
 switch on again and press **Save**. The acceptance dialog is not shown again unless C5 now
 brings newer terms than the ones accepted; if it is, agreeing — which is also for an
@@ -234,6 +231,17 @@ Whatever account it is signed in as, a paired device cannot:
   **Development Folder** list and the **QMD Data Folders** list; change the **Images and scans**
   switches or press **Sync Now** there; or give a task a Code Directory outside the Development
   Folders and the Agent Working Folder;
+- change where backups go, how often they are made or how long they are kept, turn the encryption
+  of the repository on or off, or move C5's data;
+- connect or change the GitHub account, or push a backup to GitHub;
+- change the address that alerts are mailed to;
+- change what teammates may see and do on **Settings › Access**, or anything on **Settings ›
+  Enterprise**;
+- raise an agent above Level 3 when a step was blocked;
+- retry, stop or delete jobs in **Monitor › Queueing**;
+- change the address, start options or **Auto-Start** of a local model server, or the host and port
+  of a gateway;
+- store a secret or move API keys between keystores;
 - change where C5's traffic goes: the egress posture (online or offline), the proxy and its
   bypass list, the CA bundle, or the platform certificate pin;
 - change how an account signs in (the sign-in provider settings, including which directory
@@ -242,9 +250,13 @@ Whatever account it is signed in as, a paired device cannot:
 
 These are refused by the install, not merely hidden in its screens.
 
+**Restart and Quit** work from a paired device only while **Remote Control: Restart, Quit** is given
+on the **Access** tab. That holds for administrators too; at the machine itself administrators
+always have both. Anyone else also needs **Sidebar: Restart, Quit, Start C5**.
+
 ## Where to go next
 
 - [Troubleshooting](/c5/remote-control/troubleshooting) — expired leases, unreachable
   addresses, certificate warnings.
 - [Access & user permissions](/c5/configuration/settings#access-user-permissions-rbac) —
-  who may change settings at all.
+  what teammates may see and do.

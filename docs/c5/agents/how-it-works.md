@@ -96,6 +96,10 @@ Things do go wrong: a website is down, a file moved, a model has a bad moment. C
 built to expect this.
 
 - A step that fails is retried.
+- Work that does not pass its review goes back for rework, up to **Task Max Rework Attempts** in
+  **Settings › General**. After that C5 reviews it one last time and, if it still does not pass,
+  asks you to decide. **Retry Rework**, in the task's window, gives it at least one more attempt
+  (see [the Tasks panel](/c5/configuration/settings#general-the-tasks-panel)).
 - If it keeps failing, what happens next depends on the run's autonomy level:
   - **Levels 1 to 3** (a person stays in the loop): the task stops in **Blocked** and a
     sign-off asks you what to do. C5 never hands it to an unsupervised team behind your
@@ -130,6 +134,8 @@ does, so C5 hands a run to it only when nothing stands in the way:
   data-loss check. Otherwise the team could get done another way what C5 refused, so the
   run is never handed over: its task waits in **Blocked** with the sign-off, as at levels
   1 to 3.
+- **Tool Use is on**: for all agents, for the OpenClaw agent the team runs as, and for the task.
+  With any of them off, the task waits in **Blocked** with the sign-off.
 - **The run has read nothing untrusted**: no web page, search results or other outside
   content. Every run with a step sent to an OpenClaw agent counts as having read some (see
   [Agent gateways](/c5/configuration/agent-gateways#work-sent-to-a-gateway-counts-as-untrusted)),
@@ -147,8 +153,11 @@ does, so C5 hands a run to it only when nothing stands in the way:
   administrator has turned off **Deny providers' native network tools**, the team is not
   used at all (see
   [Agent gateways](/c5/configuration/agent-gateways#turning-it-off)).
+- **Your organisation's policy allows it**, if you have one: OpenClaw, and the model the team works
+  with, must be on the policy's lists (see
+  [Allowed providers and models](/c5/configuration/enterprise-policy#allowed-providers-and-models)).
 
-When the hand-off is refused for one of these last two reasons, or OpenClaw cannot be
+When the hand-off is refused for one of the last three reasons, or OpenClaw cannot be
 reached, C5 delivers the work already done, with a note of what is missing, for you to
 review; with nothing done, the task waits in **Blocked**.
 

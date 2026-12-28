@@ -57,12 +57,6 @@ If you edit a **Use Recipe** schedule whose recipe has since been deleted, the p
 **No Recipe**, but **Save Schedule** still works. Its tasks go on being planned from scratch
 until you pick another recipe.
 
-Up to v341, a **Use Recipe** schedule made nothing when it ran. A repeating one made in one of
-those versions needs nothing from you: it makes its first task at its next run (once you
-resume it, if it is paused). A one-off that one of those versions marked **Completed** made
-nothing either. Editing it will not make it run, so if you still want it, make a new one with
-**New Schedule**.
-
 ## Who a schedule belongs to
 
 Every schedule belongs to the person who made it. The tasks and runs it makes, and its
@@ -71,9 +65,10 @@ its work, such as the actions a run had to skip, go to them.
 
 - **You see your own schedules.** A colleague's schedules, and an administrator's, are not
   on your Schedules page, and their runs are not on your board.
-- **An administrator sees every schedule in the workspace**, including the two examples a
-  new install comes with, _Friendly Morning Greeting_ and _Vegetarian family dinner_ (both
-  paused). Those, and the [ROI Trackers](#roi-trackers-system-audits), belong to the first
+- **An administrator sees every schedule in the workspace**, including the four examples a
+  new install comes with: _Friendly Morning Greeting_, _Vegetarian family dinner_, _News: Top 5
+  AI Headlines_ and _Adaptive home workout program_. All four are paused until somebody resumes
+  them. Those, and the [ROI Trackers](#roi-trackers-system-audits), belong to the first
   administrator from the moment that account is created.
 - **Only a schedule's owner or an administrator can change it**: edit, pause, resume or
   delete it. An administrator who edits someone else's schedule leaves it with its owner.
@@ -145,8 +140,8 @@ way; see [After a run reads untrusted content](#after-a-run-reads-untrusted-cont
 
 ### Send Request answers are kept
 
-A **Send Request** answer still arrives as a notification, and it is now also saved on the
-run. Open the run and its **Result** section shows the answer and when it was delivered.
+A **Send Request** answer arrives as a notification, and it is also saved on the run. Open the
+run and its **Result** section shows the answer and when it was delivered.
 That saved answer is what later runs read, so deleting the notification does not take it
 out of the schedule's history. An answer longer than 20,000 characters is saved up to that
 length.
@@ -163,11 +158,10 @@ you removed every category from the run you corrected most recently, the new run
 Failing that, it gets a category whose exact name you wrote in the schedule's instructions,
 never one named only in an attached file, or none, and its card says _No categories yet_.
 
-### Schedules made before this
+### Schedules without a project
 
-A schedule made in v355 or earlier gets its project the next time you save it or it runs.
-The runs it already made are filed under the project then, apart from any that were
-deleted.
+An older schedule may have no project yet. It gets one the next time you save it or it runs, and
+the runs it already made are filed there then, apart from any that were deleted.
 
 ## Attaching files to a schedule
 
@@ -284,6 +278,19 @@ Click any run to open it like a normal task and see every step.
 The schedule's project in the [Library](/c5/using-c5/library#a-schedules-project) lists
 every run it has made, newest first, with the date and time of each.
 
+**Finished cards are cleared from the board.** Once a week, on Sunday at 11:59 PM, C5 moves the
+finished cards of your schedules from **Done** to **Archived**. To change how often, or to have them
+deleted instead:
+
+1. Go to **Settings › General** and find **Pruning** under **Schedules**.
+2. For **Scheduled Requests** and for **Scheduled Tasks**, choose **Never**, **Daily**, **Weekly** or
+   **Monthly**, and **Archive** or **Delete**. A deleted card can be restored from the **Deleted**
+   column.
+3. Click **Save**. Nothing is cleared at that moment: the cards go at the next time shown.
+
+A locked card and one still being worked on stay where they are, and so does work that no schedule
+made. If C5 is not running at that time, it clears the cards when it is running again.
+
 ## Pausing and stopping
 
 You can pause a schedule and turn it back on later. Pausing keeps the setup and the
@@ -334,12 +341,12 @@ failed one. The same goes for an ordinary answer: one that comes back after you 
 request in any of those ways is neither delivered nor saved on the run, and the attempt
 does not count as a failure. When you resume the card, the request runs again.
 
-**Each occurrence starts one run.** A scheduled task is started once for each time it is
-due; versions before v327 could start two or three runs of the same occurrence.
+**Each occurrence starts one run.** A scheduled task is started once for each time it is due.
 
-> **Tip**
-> Set up an alert so you hear about failures right away instead of finding out later.
-> See [Settings](/c5/configuration/settings).
+**How you hear about it.** A failure is in the notification list in the sidebar, as **Schedule
+Failed:** or **Scheduled Request Failed:** with the schedule's title. There is nothing to turn on.
+It is not sent by email, even when email alerts are set up. A new notification plays the **Sidebar
+Notifications** sound; see [Alerts](/c5/configuration/settings#alerts).
 
 ## What a schedule may do on its own
 
@@ -423,6 +430,11 @@ not need your documents, switch **QMD Enabled** off in its options.
 Schedule** and **Edit Schedule** stays greyed out until an administrator turns **System
 Control** on in **Settings › Tools**, and a run uses it only while both are on. A run that
 has read untrusted content cannot use it at all.
+
+An **Always Allow** that lasts **Forever** does not count for System Control in any schedule. Only one
+limited to **1 hour** or **10 uses** does. Without one, a **Create Task** or **Use Recipe** schedule
+asks and its task waits for your answer; a **Send Request** schedule is refused. To give one, see
+[Let scheduled work use System Control](/c5/tools/computer-use#let-scheduled-work-use-system-control).
 
 ### Web pages and documents
 
@@ -564,7 +576,8 @@ headed _Not run after untrusted content:_ with how many actions were skipped and
   as **Allow for this run** says **Allowed for this run** once its actions are allowed.
 
 Some actions are listed with _Needs a person's approval each time (for example, a file that
-runs as code): it cannot be allowed from here._ These are writes to a file that runs as code
+runs as code, or an action too long to show in full or with part of it hidden): it cannot be
+allowed from here._ These are writes to a file that runs as code
 or a hidden file (a script, a git hook, a build or CI pipeline file, an editor's or SSH
 settings), a request for a tool or web access the agent does not have (**Tool & Web
 Escalation**), and every action of a run where a safety scan flagged what it read. An action
@@ -605,9 +618,9 @@ task, does not mark it again.
 Beside your schedules, in the **ROI Trackers & System Audits** panel, C5 includes built-in
 **ROI Trackers**. These run automated audits of your system's productivity, agent
 performance, and cost savings over regular intervals. The trackers belong to the first
-administrator, so only an administrator can switch one on or off, here or in **Settings ›
-General**, under **Schedules**. Everyone who can open the Schedules page sees the panel, with
-the numbers for their own workspace.
+administrator. Only the tracker's owner or an administrator can pause or resume one, here or in
+**Settings › General**, under **Schedules**. Everyone who can open the Schedules page sees the
+panel, with the numbers for their own workspace.
 
 ### Cadences
 
@@ -620,7 +633,7 @@ the numbers for their own workspace.
 
 ### How to use them
 
-- **Pause or Resume** — An administrator clicks **Pause** on any tracker not needed right now. Pausing keeps your historical numbers intact. Anyone else's click is refused and the tracker keeps running, even if the button shows **Resume** until the page reloads.
+- **Pause or Resume** — Click **Pause** on any tracker not needed right now. Pausing keeps your historical numbers intact. If you may not do this, the panel says why. The trackers are schedules of the **Default** workspace, so they can be paused or resumed only there.
 - **Run & Notify** — Anyone with **Edit** on **Schedules** can click **Run & Notify** to run an audit immediately and send an executive summary to your in-app notifications.
 - **View Output** — Click **View Notification Output** on any card to read the latest audit payload directly in the panel.
 

@@ -37,20 +37,15 @@ the next time it logs an error. They are plain text,
 outside the encrypted databases, so on macOS and Linux C5 narrows the folder to your own
 account at every start.
 
-**An older `logs/categorization-debug.log`.** Before C5 v327, every failed task
-categorisation wrote the first 80 characters of the task's goal to this file, in plain text,
-on every install. C5 no longer does: it writes the file only while the
-`GROWTHER_DEBUG_CATEGORIZATION` variable is on (`1`, `true`, `yes` or `on`), names a goal
-there only by a fingerprint and its length, and, on macOS and Linux, keeps it readable only
-by your account; an existing file is narrowed that way at every start, but never deleted. If
-yours has one from an earlier version, an administrator may delete it: nothing reads it.
+**`logs/categorization-debug.log`** is written only while the `GROWTHER_DEBUG_CATEGORIZATION`
+variable is on (`1`, `true`, `yes` or `on`). It names a task's goal only by a fingerprint and its
+length. On macOS and Linux only your account can read it. If you have the file and do not use
+that variable, an administrator may delete it: nothing reads it.
 
 **The model's replies stay out of the other logs.** `errors.log` never holds a model's reply
-to a categorisation or to a task's title, only its length, and C5's own output shows one
-only while `GROWTHER_DEBUG_CATEGORIZATION` is on, masked and cut to 300 characters. Up to
-v329, C5's output carried the start of every such reply (in `service.out.log` on macOS), and
-`errors.log` the start of a reply that would not parse or read as an error; an administrator
-may delete older copies of those files.
+to a categorisation or to a task's title, only its length. C5's own output (in
+`service.out.log` on macOS) shows one only while `GROWTHER_DEBUG_CATEGORIZATION` is on, masked
+and cut to 300 characters.
 
 ## See it in Settings
 
@@ -64,8 +59,10 @@ Open **Settings › Storage › Configuration & Data**. The card shows:
 - **Where things live**: one row per kind of file, with the path, a badge that says
   whether it is on this device, on a network folder, or in a synced folder, and a dot
   that goes amber when something is not where it should be.
-- **Actions**: change the local folder, verify the layout, roll back a move, or remove a
-  retired copy after a move.
+- **Actions**: **Change local folder…**, **Verify now**, **Roll back** a move, or **Remove
+  retired copy** after a move. Moving, rolling back and removing are for an administrator at the
+  machine that runs C5, because a move takes everyone's data with it. A paired phone or tablet
+  cannot do them.
 
 If C5 is running from an older location than the one now configured, a banner says so
 until you restart.
@@ -99,7 +96,7 @@ are and are never changed.
 
 ## Move C5 to another local disk
 
-Use the card's **Change local folder** button, or the command line:
+Use the card's **Change local folder…** button, or the command line:
 
 ```bash
 growther home migrate --to /Volumes/Work/growther
@@ -145,7 +142,7 @@ The move itself takes options worth knowing before you run it:
 | `--yes` | Skip the confirmation. **Required** when stdin is not a terminal |
 | `--include-imports` | Carry the imports folder across as well |
 | `--include-backups` | Carry the newest set of database backups across (often the bulk of the size). Older sets stay with the retired copy |
-| `--prune-baks` | Delete the old encrypted database backups (`repository.db.encrypted.bak…`) |
+| `--prune-baks` | Delete the encrypted copies C5 kept when somebody turned **Encrypt Repository Database** off (`repository.db.encrypted.bak…`) |
 | `--prune-old` | Delete the old data folder, `data/old` |
 | `--prune-env` | Delete the legacy `config/.env` file |
 
@@ -203,12 +200,46 @@ growther lock break --confirm
 Network storage is welcome for what belongs there: encrypted backups, exported audit
 evidence, and the policy file your organisation may publish.
 
-The backup folder under **Settings › Storage** is for a folder **on this computer** — it
-must sit inside your home directory, and a UNC or network path is refused there. Anything
-off this machine is set under **Settings › Enterprise › Enterprise storage**, which takes
-a network folder, an Azure Blob container or an S3 bucket. A network folder is accepted
-only if an administrator has first added its parent to the allowed enterprise roots on
-that same screen; with no roots listed, every network target is refused.
+There are two places to set it, and both can be used together:
+
+- **Settings › Storage › Custom Backup Location** is where C5 *writes* its backups. It can be
+  another drive, or a network folder. See
+  [Choose where backups go](/c5/security/backups#choose-where-backups-go).
+- **Settings › Enterprise › Enterprise storage** *copies* each finished backup to a second
+  place. Under **Copy backups to**, choose **Local folder**, **Network folder**, **Azure Blob**
+  or **S3**.
+
+**Allow a network folder first.** An administrator adds the folder above it under **Allowed
+enterprise roots** on the **Enterprise storage** card and clicks **Add**. While that list is
+empty, C5 refuses every network folder, for both settings.
+
+### Copy backups to a second place
+
+This is for an administrator, at the machine that runs C5. If C5 has several workspaces, it must be
+an administrator of the **Default** workspace, because the copy holds the data of every workspace.
+
+1. In **Settings › Enterprise › Enterprise storage**, choose the kind of place under **Copy
+   backups to**.
+2. Enter the **Folder path**, or for Azure Blob and S3 the **Container or bucket URI**, for
+   example `s3://bucket/prefix`.
+3. For Azure Blob and S3, enter a **Credential reference**. It names a secret and is never the
+   secret itself: see [Store one secret](/c5/security/secrets-and-keys#store-one-secret).
+4. Click **Validate** to check what you entered. For Azure Blob and S3, **Test** also tries to
+   reach the place.
+5. Click **Save**.
+
+C5 copies each nightly backup, and each hourly one if those are on. It keeps as many there as
+**Rolling Daily Backups** and **Hourly Retention** say, and deletes older ones, except while a
+[legal hold](/c5/security/audit-shipping#retention-and-legal-hold) is on. The card shows when the
+last copy was made and the last error.
+
+**An unencrypted database is not copied off this machine.** If **Encrypt Repository Database**
+is off, the card says so, and C5 skips that database for a network folder, Azure Blob and S3.
+Turn the encryption on in **Settings › Storage**: see
+[Local encryption](/c5/security/encryption#checking-it-is-on).
+
+**To stop**, click **Remove destination** and confirm. Copies that are already there are not
+deleted.
 
 ## Downloaded models
 

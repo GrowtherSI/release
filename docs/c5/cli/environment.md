@@ -1,6 +1,6 @@
 ---
 title: Environment variables
-description: Change where C5 stores data, which port it uses, which releases it gets, which models it downloads on its own, where it finds your local model servers and gateways, and which libvips it runs on.
+description: Change where C5 stores data, which port it uses, which releases it gets, which models it downloads on its own, which mail server it uses, where it finds your local model servers and gateways, and which libvips it runs on.
 order: 2
 ---
 
@@ -69,7 +69,7 @@ use C5 on another machine without exposing it, use
 | Variable                               | What it does                                                     | Default |
 | -------------------------------------- | ---------------------------------------------------------------- | ------- |
 | `GROWTHER_QMD_NO_AUTO_DOWNLOAD`        | Set to `1` so C5 never downloads the memory-search models on its own. | off |
-| `GROWTHER_VOICE_NO_AUTO_DOWNLOAD`      | Set to `1` so C5 never downloads the offline speech model on its own. | off |
+| `GROWTHER_VOICE_NO_AUTO_DOWNLOAD`      | Set to `1` so C5 never downloads the offline speech model on its own. An administrator can still press **Download** in **Settings › Voice**. | off |
 | `GROWTHER_CLASSIFIER_NO_AUTO_DOWNLOAD` | Set to `1` so C5 never downloads the local classifier's model on its own. | off |
 
 **Network**
@@ -85,18 +85,32 @@ These four are explained in [Network and egress](/c5/configuration/network). C5 
 **not** read `HTTPS_PROXY`, `HTTP_PROXY` or `NO_PROXY`; set `GROWTHER_PROXY_URL` to the
 same value if that is the proxy you want.
 
+**Email**
+
+| Variable    | What it does                                                       | Default     |
+| ----------- | ------------------------------------------------------------------ | ----------- |
+| `SMTP_HOST` | Your mail server. Without it C5 sends no email.                    | none        |
+| `SMTP_PORT` | The mail server's port. `465` uses an encrypted connection from the start. | `587` |
+| `SMTP_USER` | The user name. Leave it out for a server that needs no sign-in.    | none        |
+| `SMTP_PASS` | The password, or a reference to it.                                | none        |
+| `SMTP_FROM` | The address C5's mail comes from.                                  | `SMTP_USER` |
+
+See [Set up email](#set-up-email) below.
+
 **Local model servers and gateways**
 
 | Variable               | What it does                                     |
 | ---------------------- | ------------------------------------------------ |
 | `LMSTUDIO_BASE_URL`    | Where LM Studio is.                              |
-| `OLLAMA_BASE_URL`      | Where Ollama is.                                 |
+| `OLLAMA_BASE_URL`      | Where Ollama is. `OLLAMA_HOST` is read as well.  |
 | `LLAMACPP_BASE_URL`    | Where llama.cpp's server is.                     |
 | `INFERENCER_BASE_URL`  | Where the Inferencer (Hugging Face) endpoint is. |
 | `OPENCLAW_GATEWAY_URL` | Where the OpenClaw gateway is.                   |
 | `HERMES_GATEWAY_URL`   | Where the Hermes gateway is.                     |
 | `HERMES_DASHBOARD_URL` | Where the Hermes dashboard is.                   |
 | `PICOCLAW_GATEWAY_URL` | Where the PicoClaw gateway is.                   |
+| `LMSTUDIO_API_KEY`     | The token LM Studio asks for, if you turned that on in LM Studio. |
+| `LMSTUDIO_BIN`, `OLLAMA_BIN`, `LLAMACPP_BIN`, `INFERENCER_BIN` | The program **Auto-Start** runs. See [Programs C5 starts for you](#programs-c5-starts-for-you). |
 
 See [Local model servers and gateways](#local-model-servers-and-gateways) below.
 
@@ -221,6 +235,81 @@ classifier, the switch is already on and outranks it, and it never refuses `pull
 [Managed configuration](/c5/configuration/enterprise-policy) and
 [Local classifier](/c5/tools/local-classifier#for-administrators).
 
+### Set up email
+
+C5 can mail you its own warnings and errors, incident reports and a summary of stopped steps. It
+needs a mail server to send through, such as the one of your email provider. There is no field for
+it in Settings: the five values go in `c5.yaml`, or in the environment C5 starts with.
+
+1. Get the mail server's name, its port, a user name and a password from your email provider. Look
+   for "SMTP". Many providers want an **app password**, made only for this, instead of your normal
+   one. That is also safer: you can withdraw it without changing your own password.
+2. Open `c5.yaml`. An administrator, at the computer running C5, can press **Open Config** in
+   **Settings › Integrations**.
+3. Add these lines with your own values:
+
+   ```yaml
+   SMTP_HOST: "smtp.example.com"
+   SMTP_PORT: "587"
+   SMTP_USER: "you@example.com"
+   SMTP_PASS: "your-app-password"
+   SMTP_FROM: "you@example.com"
+   ```
+
+4. Save the file and restart C5.
+5. In **Settings › Alerts**, enter the address that should get the mail under **Notification
+   Email**, and save. Only an administrator at the computer running C5 can change it. Empty means
+   no mail.
+6. Press **Send test email**, then look in that inbox. You can send one test a minute.
+
+`SMTP_PASS` can hold the password itself or a reference to it, such as
+`ref:keychain:c5/stored/NAME`, `ref:file:/full/path` or `ref:env:NAME`. Only your user account can
+read `c5.yaml`, but the file is not encrypted, so a reference is safer. To make one, see
+[Store one secret](/c5/security/secrets-and-keys#store-one-secret). C5 reads the password each time
+it sends a mail. If it cannot, it sends nothing.
+
+**What C5 mails.** Warnings and errors about C5 itself, such as a gateway that did not start: at
+most one mail for warnings and one for errors in five minutes. Things that belong to one workspace,
+such as a task that failed, are not mailed. A mail that could not be sent is not sent again, but the
+notification is always in C5. The **Autonomy Alert** summary of stopped steps is different: C5 tries
+it again every five minutes, up to 12 times. The settings are in
+[Alerts](/c5/configuration/settings#alerts).
+
+### If the test email is not sent
+
+| C5 says | What to do |
+| --- | --- |
+| _Save first. The test goes to the saved address._ | Save the tab, then press the button again |
+| _The mail server did not accept the user name or password._ | Check `SMTP_USER` and `SMTP_PASS`. Your provider may want an app password |
+| _The place that SMTP_PASS names holds no password that C5 can read._ | Check the reference in `SMTP_PASS`, and that the secret is stored under that name |
+| _The mail server's name could not be found._ | Check the spelling of `SMTP_HOST` |
+| _The mail server refused the connection. Check SMTP_PORT._ | Try `587` or `465`, whichever your provider names |
+| _The mail server could not be reached._ | Check the network. Some networks block mail ports |
+| _A secure connection to the mail server could not be made._ | Check that the port fits: `465` for a connection that is encrypted from the start, `587` for the usual one |
+| _The mail server refused the sender or the recipient address._ | Set `SMTP_FROM` to an address your provider lets you send from, and check **Notification Email** |
+| _This installation of C5 is missing its mail library._ | Install C5 again |
+| _The mail server refused the message (code …)._ | Ask your email provider what the code means |
+| _The mail server did not take the message._ | Try again later. If it stays so, ask your email provider |
+
+Restart C5 after each change to `c5.yaml`.
+
+### Programs C5 starts for you
+
+With **Auto-Start** on, on the card of a local model server in **Settings › Integrations**, C5
+starts that server's program when C5 itself starts. It is off until somebody turns it on. On macOS
+and Linux C5 looks for the program on your PATH and then in the usual folders, on Windows on the
+PATH only. If yours is somewhere else, give its full path:
+
+| Variable | Program C5 looks for without it |
+| --- | --- |
+| `LMSTUDIO_BIN` | `lms` |
+| `OLLAMA_BIN` | `ollama` |
+| `LLAMACPP_BIN` | `llama-server` |
+| `INFERENCER_BIN` | `text-generation-launcher` |
+
+Set it in `c5.yaml` or in the environment, then restart C5. If C5 does not find the program,
+administrators get the notification _Auto-Start did not find …_.
+
 ### Local model servers and gateways
 
 C5 looks for each model server and agent gateway at its usual address. If one runs
@@ -242,14 +331,22 @@ environment C5 starts with; the environment wins over `c5.yaml`. Every connectio
 to that service follows the value in force. A value you remove from `c5.yaml` can stay in
 use until C5 next starts, because C5 keeps what it read when it started.
 
-**The model servers.** Their addresses are full URLs, such as
-`http://192.168.1.20:1234/v1`. A value C5 cannot read as a URL, or one pointing at a
-link-local or cloud-metadata address, is ignored and the default used. Their cards in
-**Settings › Integrations** show the value in force. Pressing **Save** in Settings stores
-the address each model server's card shows, both in `c5.yaml` under these same names and in
-Settings. So once anyone has saved there, removing the variable leaves C5 on the same
-address. To go back to the default, clear the address on the card and save (and remove the
-variable from the environment, if it is set there).
+**The model servers.** For LM Studio, Ollama and llama.cpp, write the address with or without
+`/v1` and with or without a slash at the end: `http://192.168.1.20:1234` and
+`http://192.168.1.20:1234/v1` are the same to C5. Without `http://`, as in `192.168.1.20:1234`, C5
+uses `http`, and without a port it uses the usual one of that server. `:9000` means port 9000 on this
+machine. The Inferencer address is used exactly as you write it.
+
+A value C5 cannot read as an address, or one pointing at a link-local or cloud-metadata address,
+is ignored and the default used. Ollama's own variable `OLLAMA_HOST` is read as another name for
+`OLLAMA_BASE_URL`.
+
+The cards in **Settings › Integrations** show the address in force. In the **Base URL** field there, an
+address must start with `http://` or `https://`; otherwise C5 says so and saves nothing. When you
+change an address on a card and click **Save**, C5 stores it both in `c5.yaml` under the name above
+and in Settings. Addresses you did not change stay as they were. To go back to the default, clear
+the address on the card and save (and remove the variable from the environment, if it is set
+there).
 
 **The gateway variables** set a gateway's address and win over the **Host** and **Port** on
 its card. Give a host and a port only — `10.0.0.4:18789`, `http://10.0.0.4:18789` or
@@ -278,8 +375,7 @@ is on the Hermes gateway's host — the one `HERMES_GATEWAY_URL` gives, when tha
 **If you already set `OPENCLAW_GATEWAY_URL` for OpenClaw.** It is also what OpenClaw's own
 command-line tool reads to find its gateway, so the two agree when it is set. But C5 started
 from a shell that exports it uses it too, and the OpenClaw card's **Host** and **Port** lock
-(or, for a `wss://` address, C5 ignores it as above). This is new after v322: v322 and
-earlier set a gateway's address only on its card. If that is not the gateway C5 should use,
+(or, for a `wss://` address, C5 ignores it as above). If that is not the gateway C5 should use,
 start C5 without the variable.
 
 ### Try early versions
@@ -433,7 +529,8 @@ Everything C5 knows lives in `GROWTHER_HOME` (by default `~/.growther`):
 - Your settings and API keys — see [Config files](/c5/configuration/config-files)
 - Backups
 
-The databases are encrypted, and on macOS and Linux the key file lives in this same folder
+The databases are encrypted (see [Checking it is on](/c5/security/encryption#checking-it-is-on)),
+and on macOS and Linux the key file lives in this same folder
 — so a copy of the folder is a copy of everything, key included. See
 [Local encryption](/c5/security/encryption) before you back it up anywhere shared.
 

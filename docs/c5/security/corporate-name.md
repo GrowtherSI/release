@@ -87,7 +87,9 @@ so do not run it early.
 
 You can do the same thing from **Settings › Enterprise › Access from other machines**. It
 performs exactly the same checks, so nothing you can do in a browser is anything the command
-would have refused.
+would have refused. There, turning off **Accept the previous name too** closes the window. The text
+under the switch says how many passkeys would stop working. Only an administrator at the machine can use
+it; on a paired device C5 says _You can close the enrolment window only on the machine running C5._
 
 ## When C5 refuses, and why
 

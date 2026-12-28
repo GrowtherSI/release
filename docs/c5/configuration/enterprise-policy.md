@@ -37,17 +37,26 @@ under **Settings › Enterprise › Policy** on any C5. In short:
   error reports (the key exists, but this version sends no error reports — see
   [Network and egress](network.md)), GitHub backups, automatic updates and the
   release channel.
-- **Models**: which providers and models agents may use, whether C5 runs its
-  local classifier (`classifier_enabled`), how far away a classifier model from your
-  providers may run (`classifier_external_allowed`), and whether the built-in model
-  answers in its place when it cannot be reached (`classifier_builtin_fallback`). All three
-  are described below.
-- **Security**: elevated exec, workspace-only edits, autonomy ceilings, the global cost
-  cap, the voice spending limit (`globalVoiceCapUsd`), allowed domains.
-- **Retention and audit**: audit and event retention, legal hold, the audit shipping
-  endpoint.
+- **Models**: which providers and models C5 may send anything to
+  ([below](#allowed-providers-and-models)), whether C5 runs its local classifier
+  (`classifier_enabled`), how far away a classifier model from your providers may run
+  (`classifier_external_allowed`), whether the built-in model answers in its place when it cannot
+  be reached (`classifier_builtin_fallback`), and whether
+  images in the QMD Data Folders may go to a cloud vision model (`qmdCloudVision`). The three
+  classifier keys are described below.
+- **Security**: elevated exec, workspace-only edits, System Control, the shell sandbox, the
+  egress data-loss prevention mode, the egress gateway, the autonomy level needed to change files
+  without asking, the global cost cap, the voice spending limit (`globalVoiceCapUsd`), allowed
+  domains. See [Security keys](#security-keys).
+- **Retention and audit**: audit retention (`auditRetentionDays`, 30 to 3,650 days; in C5
+  itself the most is 365), event retention (`systemEventsRetentionDays`, 31 to 365 days), legal
+  hold, the audit shipping endpoint.
+- **Backups**: the backup folder, the second destination and its credential reference, and the
+  allowed network roots.
 - **Identity**: the sign-in provider, the administrator role or group, whether a person
   gets an account the first time they sign in, and whether single sign-on is required.
+
+Remote Control is not among them: no key turns it on or off or sets its restrictions.
 
 Secrets are never part of a policy. API keys and tokens live in the keystore; a policy
 refers to them, it never carries them.
@@ -169,8 +178,9 @@ stands in for the signature, and a signature is verified when present.
 2. The signature is checked against the pinned key, and the version must be higher
    than the last one applied. An older document is refused as a replay.
 3. Every key is checked on its own. An unknown key, a secret, or a value of the wrong
-   type is reported and skipped. A locked key with a bad value falls to its safest
-   default and raises a critical audit event. One typo never unlocks a fleet.
+   type is reported and skipped. A locked key with a bad value stays locked at a safe value
+   and raises a critical audit event. One typo never unlocks a fleet. See
+   [When a locked value cannot be used](#when-a-locked-value-cannot-be-used).
 4. Locked keys shadow whatever the user had set. Lifting the policy restores the
    user's value. A save that changes a locked setting is refused from anyone C5 does not
    count as an [administrator](/c5/security/permissions#who-counts-as-an-administrator) — a
@@ -181,11 +191,34 @@ stands in for the signature, and a signature is verified when present.
    policy._ An administrator's save goes through without the locked settings, and on
    **Settings › Budget** and **Settings › Remote Control** a message names the ones left out
    as the tab does: _Not saved — managed by your organisation's policy: Hard Budget Cap spend
-   limit._, or _Policy on this machine refused: Read-only for remote devices._
+   limit._ On the other tabs it reads _Not saved: Allowed Domains. A policy or C5's own
+   configuration decides this._, with _Your other changes were saved._ when there were any. The
+   fields it names keep what was typed and stay unsaved: **Discard** shows the values in force.
 5. If the source becomes unreachable, the last verified policy holds for the grace
-   window (default fourteen days). After that, locked keys fall to their safest
-   defaults and C5 says so. It never quietly runs unmanaged.
+   window (default fourteen days). After that, every locked key stays locked, at your value or at a
+   safe one ([which](#when-a-locked-value-cannot-be-used)), and C5 says so. It never quietly runs
+   unmanaged.
 6. To stop managing on purpose, publish a signed document with `managed: false`.
+
+### When a locked value cannot be used
+
+Two things can go wrong with a locked key: its value cannot be read (a typo, a number out of
+range), or the source has been away for longer than the grace window. The key stays locked in both
+cases.
+
+| Key | A value C5 cannot read becomes | After the grace window |
+| --- | --- | --- |
+| `networkPosture` | `offline` | Your value stays |
+| `allowedProviders`, `allowedModels` | Nothing is allowed | Your value stays |
+| `tool_dlp_mode` | `block` | Your value stays |
+| `egress_gateway_mode` | `on` | Your value stays |
+| `globalCostCapUsd` | 1 dollar | Your value stays |
+| `globalVoiceCapUsd` | 0 dollars | Your value stays |
+| `auditRetentionDays` | 3,650 days | Your value stays |
+| `systemEventsRetentionDays` | 365 days | Your value stays |
+| `legal_hold` | On | Your value stays |
+| `auditSinkUrl` | Empty | Your value stays |
+| Every other key | Its safe default | Its safe default |
 
 ### How a policy sets the proxy
 
@@ -210,7 +243,59 @@ locked setting see which settings were set aside; nothing else on the page is lo
 
 **Settings › Enterprise › Policy** shows the source, the policy id and version, the
 signature state, when it was fetched and applied, the locked settings, the defaults it
-applied, and any keys it rejected with the reason.
+applied, and any keys it rejected with the reason. Only an administrator at the machine running C5
+can change anything on **Settings › Enterprise**; for anyone else, and on a paired phone, the tab is
+read-only and says why.
+
+## Allowed providers and models
+
+`allowedProviders` and `allowedModels` are lists. C5 sends nothing to a provider or model that is
+not on them, also when it was chosen before the policy arrived. That covers chats, tasks and
+schedules, runs handed to OpenClaw's own multi-agent mode (the
+[recovery team](/c5/agents/how-it-works#the-recovery-team)), generated images, cloud transcription
+and read-aloud, and web search through Grok. An empty or missing list means no restriction.
+
+- **Providers** are named by their id, for example `anthropic`, `openai`, `xai` or `ollama`.
+  ElevenLabs is `elevenlabs`.
+- **Models** are named by their id, by provider and model (`anthropic/claude-sonnet-5`), or with a
+  star for all of a provider's models (`anthropic/*`).
+- Speech made on the computer itself, and the browser's own voice, are not limited.
+- **OpenClaw, Hermes and PicoClaw choose their model themselves.** C5 checks the model it reads in
+  their configuration, and cannot check one it does not find there.
+
+When the policy stops something, C5 names it, for example _The policy on this computer does not
+allow the model gpt-5 on openai: it is not in Allowed models. C5 did not send the request._ If the
+list names models and C5 cannot tell which one an agent would use, it refuses as well and asks for
+a model to be chosen for that agent.
+
+**If you use `allowedModels`, list the speech models too**, or cloud speech stops:
+
+| Provider | Transcription | Read-aloud |
+| --- | --- | --- |
+| `openai` | `gpt-4o-mini-transcribe` | `gpt-4o-mini-tts` |
+| `groq` | `whisper-large-v3-turbo` | `canopylabs/orpheus-v1-english`, or the model set in `GROQ_TTS_MODEL` |
+| `openrouter` | `openai/whisper-large-v3-turbo` | `hexgrad/kokoro-82m` |
+| `elevenlabs` | `scribe_v1` | `eleven_flash_v2_5` |
+| `xai` | `xai/stt` | `xai/tts` |
+
+Web search through Grok uses `grok-4.5`: list that as well if your people use it.
+
+## Security keys
+
+These can be delivered through Group Policy or Intune, macOS managed preferences,
+`/etc/growther/policy.d`, or a signed policy document. They apply live, with no restart.
+
+| Key | In C5 | Values |
+| --- | --- | --- |
+| `enable_computer_use` | **System Control**, in **Settings › Tools** | `true` or `false`. A change starts or stops the System Control servers on the running C5 |
+| `terminal_sandbox_enabled` | The shell sandbox, which confines the commands agents run. No screen has a switch for it | `true` or `false` |
+| `tool_dlp_mode` | **Egress Data-Loss Prevention**, in **Settings › Tools** | `off`, `warn`, `redact` or `block` |
+| `egress_gateway_mode` | The egress gateway, in **Settings › Tools** | `off`, `auto` or `on` |
+| `filesystemAutonomyLevel` | The lowest autonomy level at which agents may change files in their task's own folder without asking | `0` to `5`. A higher number is stricter: `0` lets every run do it, `5` only the most autonomous ones |
+| `qmdCloudVision` | **Allow a cloud vision model**, in **Settings › Locations** | `true` or `false` |
+
+`qmdCloudVision` set to `true` does not choose a model. An administrator confirms one in C5 first;
+lock the key after that.
 
 ## Keep the local classifier on or off
 
@@ -220,7 +305,7 @@ default**: the first time a version of C5 with the classifier starts, it turns t
 switch on wherever nothing has set it, and then downloads the model. While it is on,
 every kind of decision starts in Shadow, where it only records its answers. Passing its
 measurement changes nothing by itself: only Task categories can be raised to act, and only
-when someone with permission to change settings chooses to. No policy key does it. On a
+when an administrator chooses to. No policy key does it. On a
 machine where it runs on the CPU, Step quality records one question in four; every other
 kind is recorded every time.
 What it does, and what users see, is described in [Classifier](../tools/local-classifier.md) and
@@ -419,10 +504,9 @@ The key matters only while a model from your providers is chosen and turned on, 
 built-in model is on. Builds that ship Terms of Service earlier than v1.10 ignore it, and
 the built-in model answers in the chosen model's place there.
 
-Without a policy, anyone who may change settings in C5 can turn **Use as fallback** off,
-from a paired device too unless Remote Control keeps that device read-only (see
+Without a policy, an administrator can turn **Use as fallback** off, from a paired device too unless Remote Control keeps that device read-only (see
 [The other switches](/c5/remote-control/setup#the-other-switches)); turning it back on is
-for an administrator at the machine. Locked, the switch is greyed out, with *Your
+possible only at the machine itself. Locked, the switch is greyed out, with *Your
 organisation's policy sets this. The policy is set by …* under it.
 
 In the generated templates it is the **Classifier built-in model as fallback** policy in

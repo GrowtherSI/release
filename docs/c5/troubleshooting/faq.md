@@ -212,8 +212,8 @@ In **Settings › Classifier**, switch off **Built-in model**. C5 asks first. **
 leaves the model on disk, so turning it back on costs no download; then select **Save** to
 turn it off. **Turn off and delete the model** turns it off and frees the space at once,
 without **Save**; it is offered only to an administrator signed in at the
-machine itself (not from a paired phone). Anyone with permission to change settings can
-turn the classifier off. With it off, an administrator at the machine can still press
+machine itself (not from a paired phone). An administrator can also turn the
+classifier off from a paired phone. With it off, an administrator at the machine can still press
 **Delete the model (… MB)** on the card later. Step by step:
 [Turn the classifier off](/c5/tools/local-classifier#turn-the-classifier-off) and
 [Delete the model](/c5/tools/local-classifier#delete-the-model).
@@ -301,8 +301,11 @@ your account for each question, and C5 shows what a test costs before it sends a
 
 ### What if I lose my computer?
 
-Getting your work back depends on whether you kept a backup — see
-[Backups and recovery](/c5/security/backups).
+Getting your work back depends on whether you kept a backup somewhere else. With a copy of the
+whole C5 folder, put it on the new computer: see
+[Moving to a new computer](/c5/security/backups#moving-to-a-new-computer). With only C5's own backups,
+you also need the escrow file and its private key: see
+[On another or a rebuilt computer](/c5/security/backups#on-another-or-a-rebuilt-computer).
 
 Keeping it *private* is a separate question, and the honest answer is that C5's own
 encryption does not cover this case: your key file sits on the same drive as your data,
@@ -319,16 +322,22 @@ Never connect, and nothing leaves at all.
 
 ### Can I get my data out?
 
-Yes, at any time, from Settings. It is yours.
+Yes, at any time. It is yours. There is no single export button:
+
+- **Files** your agents made: download them from the Library.
+- **The audit trail**: an administrator exports it from **Ops › Audit**.
+- **Everything else**: turn off **Encrypt Repository Database** in **Settings › Storage**, and your
+  work is a standard SQLite database that other programs can open.
+
+See [Getting your data out](/c5/security/encryption#getting-your-data-out).
 
 ### What happens if I stop paying?
 
-Your data stays on your computer and you can still export it. You own it — that does not
-change.
+Your data stays on your computer. You own it — that does not change.
 
-C5 itself is licensed software, so an inactive license means the app stops running. Your
-work is not held hostage: export what you need from the Library, or from Settings, at any
-time.
+C5 itself is licensed software, so an inactive license means the app stops running. Take out what
+you want to keep while it still runs: see [Can I get my data out?](#can-i-get-my-data-out). Files
+your agents saved in your own folders stay ordinary files.
 
 ### How do I get a license?
 

@@ -27,6 +27,10 @@ changed or escalated. You see those of the workspace you are working in; adminis
 see the ones that belong to no workspace, such as calls C5's tools ran for Hermes Agent or
 PicoClaw.
 
+When no notification email address is set, administrators at the machine running C5 see a reminder
+here, _No notification email configured_, with a box to fill it in. It is the same address as in
+**Settings › Alerts**; see [Alerts](/c5/configuration/settings#alerts).
+
 The full record of blocked actions and anything unusual is on the **Security** page.
 
 ## Reading the health view
@@ -56,14 +60,16 @@ Open **Queueing**. It shows the jobs waiting and how fast they are moving, in th
   description or the self-improvement work that runs in the gaps between real work. These
   show **Pending**, **Success** (a check mark) or **Expired** (a muted timer): a background
   job still waiting 7 days after it was queued expires without running, and is kept in the
-  list (a request to improve a task's description never expires). After an update, a System
-  Jobs list where everything is **Expired** is normal: those jobs had been waiting since
-  before the update.
+  list (a request to improve a task's description never expires).
 
 Each table's filter starts at **All Statuses** and offers that table's own statuses: Task
 Jobs **Pending**, **Active**, **Completed**, **Failed**, **Suspended** and **Cancelled**;
 LLM Leases **Active**, **Completed** and **Failed** (a lease is never pending); System Jobs
 **Pending**, **Success** and **Expired**. Rows come newest first.
+
+Click a row for its details. An administrator at the machine running C5 can also tick rows and
+delete them, and use **Force Retry** and **Force Fail** in the details of a task job. Anyone else
+sees the tables without these.
 
 A queue that is long but shrinking is fine — it is just busy. A queue that is not moving
 at all points at something blocking, usually a missing API key, a

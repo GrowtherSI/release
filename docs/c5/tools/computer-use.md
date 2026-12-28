@@ -27,7 +27,8 @@ If a tool or integration can do the job instead, use that. It is faster and safe
 The agent takes a picture of your screen, decides what to do, then moves the mouse or
 types. Then it looks again to see what happened, and repeats.
 
-You can watch it happen: it works on your real screen, not hidden away in the background.
+You can watch it happen: it works on the real screen of the computer C5 runs on, not in a separate
+virtual machine and not hidden away in the background.
 
 ## Turning it on
 
@@ -37,16 +38,17 @@ Computer use is **off** until an administrator turns it on. Even then, tasks, th
 
 1. Go to **Settings › Tools**.
 2. Turn on **System Control** (_Permits agents to interact with the OS and GUI visually via
-   MCP._) and press **Save**. It needs global **Tool Use** on; while that is off the switch
-   is greyed out. Only an administrator at the machine running C5 can turn it on or off: for
-   a teammate who may change other settings, or on a paired phone, the whole tab is greyed
+   MCP._) and press **Save**. It can be turned on only while **Tool Use**, on the same tab, is
+   not **OFF**; it can be turned off at any time. Only an administrator at the machine running
+   C5 can turn it on or off: for anyone else, and on a paired phone, the whole tab is greyed
    out with the reason under its heading (see
    [Settings only an administrator can change](/c5/security/permissions#settings-only-an-administrator-can-change)).
-   The panel under the switch shows how System Control stands; its safeguards are set on the
-   **Guardrails** tab, under **Computer Use (System Control)**. The switch, and the System
-   Control options on tasks, schedules and the chat's task card, always show it the way C5
-   enforces it, even for a setting saved long ago in an unusual form.
-3. In **Settings › Extensions**, under **Master Tool Authorizations**, leave the **System
+   If your organisation's policy decides it, nobody can change it here.
+3. In the panel that opens under the switch, press **Install & Verify**. C5 checks what System
+   Control needs, and the button then reads **Installed & verified**. The panel also shows how
+   System Control stands and which policy engine is used. The safeguards are set on the
+   **Guardrails** tab, under **Computer Use (System Control)**.
+4. In **Settings › Extensions**, under **Master Tool Authorizations**, leave the **System
    Control** tools at **Off**, so an action asks you unless you gave that agent an **Always
    Allow** for it, or set them to **Prompt** so they ask every time, even where you once
    chose **Always Allow**. **Disabled** blocks them for every agent. Avoid **On**: it lets
@@ -98,7 +100,9 @@ change them, the **Chat** choices, or the master switch.
 ## Staying in control
 
 - **Approve each action.** An action asks you first, with a screenshot of what the agent is
-  about to act on, unless you gave that agent an **Always Allow** for it.
+  about to act on, unless you gave that agent an **Always Allow** for it. An **Always Allow**
+  that lasts **Forever** counts only in a chat. In a task or a schedule, only one limited to
+  **1 hour** or **10 uses** counts.
 - **Watch it work.** You see every action as it happens.
 - **Stop any time.** Click **Stop** and it ends. Note that moving your own mouse does
   *not* interrupt it — the agent and you share one pointer, so use the Stop button rather
@@ -115,10 +119,13 @@ change them, the **Chat** choices, or the master switch.
   host, or type it another way. C5 sees only addresses written into the action itself, not
   where a click takes a program, so treat this as a backstop, not a fence. See
   [Guardrails](/c5/security/guardrails#3-system-control-guardrails).
-- **When nobody can answer.** In a task run, an action that needs your approval waits for
-  it. A **Send Request** schedule cannot wait, so an action is refused unless it is already
-  approved, and an **Always Allow** for the whole tool counts there only if it was set to
-  last **1 hour** or **10 uses** (**Require a budgeted grant**, on by default).
+- **When nobody is watching.** Every task counts as work nobody is watching, whether you, a
+  schedule or an agent started it. An action that needs your approval waits for it there. A **Send
+  Request** schedule cannot wait, so an action is refused unless it is already approved. In
+  both, an **Always Allow** for the whole tool counts only if it was set to last **1 hour**
+  or **10 uses**. That is **Require a budgeted grant** on the **Guardrails** tab, on by
+  default. See
+  [Let scheduled work use System Control](#let-scheduled-work-use-system-control).
 - **After untrusted content.** With **After untrusted content** in **Settings › Extensions**
   at its default, **On**, once a chat has read a web page, search results or other outside
   content, every System Control action asks you, even one you gave an **Always Allow**. A
@@ -129,6 +136,31 @@ change them, the **Chat** choices, or the master switch.
 > Never let an agent type a password, a card number, or a security code on your behalf.
 > If a task needs those, do that part yourself. C5 is built to ask you rather than
 > handle them, but the safest habit is to keep credentials out of any automated flow.
+
+### Let scheduled work use System Control
+
+An **Always Allow** that lasts **Forever** does not count when nobody is watching. This is true for
+every task and every schedule, while **Require a budgeted grant** on the **Guardrails** tab is on, as it
+is by default. Give a limited one instead. It takes the place of the one that lasts forever.
+
+**In a task**, a scheduled one too, the agent asks and the task waits for your answer. If the agent has
+an **Always Allow** without a limit, the question says so. Choose **Always Allow** and set **“Always”
+lasts** to **1 hour** or **10 uses**. The agent can then use that tool without asking until the time
+or the uses run out.
+
+**A Send Request schedule** cannot ask. Give the limited one beforehand, in a chat:
+
+1. If you gave the agent an **Always Allow** for the tool before, remove it: open **Settings ›
+   Extensions**, find it under **Per-Agent Tool Authorizations** and choose **Remove Rule**. While it
+   is there, C5 does not ask you in a chat.
+2. In a chat, ask the agent for a System Control action. When C5 asks for your approval, choose
+   **Always Allow** and set **“Always” lasts** to **1 hour** or **10 uses**.
+
+The schedule can use System Control until that runs out. Its own **System Control** box must be on
+too, and work that has read untrusted content still cannot use it.
+
+A System Control tool set to **On** under **Master Tool Authorizations** runs without asking here
+too, for every agent. Leave it at **Off** if you want to be asked.
 
 ## Good habits
 

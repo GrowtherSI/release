@@ -7,7 +7,7 @@ order: 10
 # Voice
 
 You can talk to C5 instead of typing, and you can have it read replies out loud. Both
-are optional. Neither does anything until you turn it on.
+are optional. Nothing listens until you press the microphone.
 
 Look for the small microphone at the left of the box where you type. It appears wherever you
 would write something in your own words:
@@ -41,8 +41,8 @@ indicator goes out at that point, and the next time you click, C5 picks it up ag
 
 ## You do not have to turn it on
 
-The two built-in options are **already on**. You only need the **Voice** tab if you want a paid
-provider, or if you want to turn the built-in ones off.
+The two built-in options are **already on**. You only need the **Voice** tab, in **Settings ›
+Voice**, if you want a paid provider, or if you want to turn the built-in ones off.
 
 Nothing listens until you press a microphone. Being switched on only means the built-in option is
 there when you do.
@@ -61,7 +61,8 @@ says when the model is ready. How the model is
 fetched, checked and placed by hand is in
 [The offline speech model](#the-offline-speech-model) below.
 
-If you would rather fetch it yourself, or the automatic download could not reach the network:
+If the model is missing, the row also has a **Download (about 60 MB)** button. An administrator
+at the computer running C5 can press it to fetch the model at once. The same from a terminal:
 
 ```bash
 growther voice pull
@@ -81,6 +82,11 @@ that answers, so the arrows beside each row decide what happens when one is unav
 provider that is down, out of credit, or simply switched off is skipped rather than being an
 error you have to deal with.
 
+**A provider whose key is set goes first.** C5 puts it ahead of the built-in option without being
+asked, and it sends you its own bill. A key you added for chat counts too: with an OpenAI key set,
+what you say goes to OpenAI unless you switch **OpenAI** off here or move the built-in option to
+the top. Then click **Save**.
+
 Put the built-in option last and you have a free fallback that works with no internet. Put it
 first and nothing you say ever leaves the machine unless Built-in (on-device) fails outright.
 
@@ -90,7 +96,13 @@ OpenAI, Groq, xAI (Grok), OpenRouter and ElevenLabs all do a better job than the
 built-in option, and all of them handle many languages. They are more accurate, and the
 voices sound far more natural.
 
-They work by sending your audio to that company. You will need an account with them.
+They work by sending your audio to that company. You will need an account with them, and its key
+in C5: see [Adding a key for a paid provider](#adding-a-key-for-a-paid-provider).
+
+Your organisation can limit which of them may be used. The row of one it leaves out says _The
+policy on this computer does not allow this provider or its speech model, so C5 does not use it._
+If none is left, dictation and reading aloud say _The policy on this computer does not allow the
+speech providers that are set up here._
 
 ## The offline speech model
 
@@ -135,9 +147,10 @@ The automatic download does not run when any of these is true:
 
 - Built-in (on-device) is switched off on the **Voice** tab;
 - the **Egress posture** is **Offline** under **Settings › Enterprise › Network** —
-  `growther voice pull` is refused too, and tells you where to place the file;
+  `growther voice pull` and the **Download** button are refused too, and the command tells you
+  where to place the file;
 - C5 was started with `GROWTHER_VOICE_NO_AUTO_DOWNLOAD=1` (exactly `1`) — `growther voice
-  pull` still works, because you asked for it. See
+  pull` and the **Download** button still work, because you asked for it. See
   [Stop C5 downloading models on its own](../cli/environment.md#stop-c5-downloading-models-on-its-own)
   for where to set it when C5 starts at sign-in;
 - C5 is running on a CI server (the `CI` environment variable is set).
@@ -240,9 +253,8 @@ A phone or tablet you have paired through [Remote Control](/c5/remote-control/ov
 shows the same microphone, but it is **off until you turn it on**: **Voice on remote
 devices**, under **Settings › Voice**. A paired device cannot switch it on for itself.
 
-**Only an administrator, at the machine, can turn it on.** Anyone who may change settings
-can turn it off. For anyone else, once it is off, the switch is greyed out with _Only an
-administrator can turn on voice for remote devices._ If a save turning it on is refused all
+**Only an administrator, at the machine, can turn it on.** For anyone else the switch
+is greyed out, with the reason. If a save turning it on is refused all
 the same, the tab says the reason in full: _Could not save: Forbidden: only an administrator
 can turn on Voice on remote devices. Turning it off is allowed._ Every change to it, an
 administrator's included, is recorded in the audit log.
@@ -263,11 +275,28 @@ Voice keys live in your configuration file rather than being typed into the app:
 
 1. Open **Settings › Voice** and find the provider. Its row tells you the exact name to use
    for its key, and shows whether it is set yet.
-2. Open `c5.yaml` in a text editor and add the key under that name.
-3. Save the file. The **Voice** tab updates on its own; you do not need to restart C5 or
+2. Open the file: on the computer running C5, click **Open Config** at the top of **Settings ›
+   Integrations**. (Only an administrator can use that button; you can also open the file in any
+   text editor.)
+3. Find the line with that name and put the key between the two quotation marks. If there is no
+   such line, add one at the end, for example `ELEVENLABS_TOKEN: "your-key"`.
+4. Save the file. The **Voice** tab updates on its own; you do not need to restart C5 or
    reload the page.
 
-See [Configuration files](/c5/configuration/config-files) for more about `c5.yaml`.
+| Provider | Name of its key |
+| --- | --- |
+| **OpenAI** | `OPENAI_API_KEY` |
+| **Groq** | `GROQ_API_KEY` |
+| **xAI (Grok)** | `XAI_API_KEY` |
+| **OpenRouter** | `OPENROUTER_API_KEY` |
+| **ElevenLabs** | `ELEVENLABS_TOKEN` |
+
+These are the same names chat uses, so a key you already added for chat works here too. A
+provider's switch stays greyed out until its key is set. See
+[Config files](/c5/configuration/config-files) for more about `c5.yaml`.
+
+**Who may change these settings.** Voice settings are changed by an administrator, at the computer
+running C5. A phone or tablet paired through Remote Control shows them read-only.
 
 > **Warning**
 > Treat an API key like a password. Anyone who has it can spend money on your account.
@@ -365,14 +394,17 @@ computer. A paid provider sounds far more natural and charges per character.
 > Think about where you are before you turn auto-speak on. A long reply narrating itself in an
 > open-plan office is the reason this is off by default.
 
-## Voice notes from Slack, Discord and Teams
+## Voice notes from Discord
 
-If someone sends C5 a voice note on a chat platform you have connected, it is
-transcribed the same way, using the same providers and the same budget. There is nothing
-extra to set up.
+When someone sends a voice note to a Discord bot you connected, C5 can write it down the same
+way, using the same providers and the same budget. This is off for a new bot:
 
-You can turn this off for a specific platform in **Settings › Communications**, using the
-**Voice/Audio** switch. When it is off, C5 does not download the voice note at all.
+1. Go to **Settings › Communications**. Only an administrator at the computer running C5 can.
+2. On the bot's card, tick **Voice/Audio**. It is saved at once.
+
+While it is off, C5 does not download the voice note at all. **Images** is on for a new bot, and
+**Video** is off. The bot answers only the people whose Discord user IDs are on its card. Other
+chat platforms, such as Slack, Teams and Telegram, are not supported yet.
 
 > **Note**
 > A voice note has nobody to check it. When you dictate, you see the text and can fix it
@@ -390,9 +422,8 @@ it. Connect through an SSH tunnel and open `http://localhost` instead.
 
 **C5 says no speech-to-text provider is set up.**
 
-If you have just updated, Built-in (on-device) is probably still downloading — it is switched on,
-but its model has not arrived yet. C5 will say so rather than this if it knows a download is in
-flight; check the **Voice** tab, which shows the progress. Wait for it to finish and try again.
+Built-in (on-device) may be switched on while its model has not arrived yet. The **Voice** tab
+shows the progress of a download. Wait for it to finish and try again.
 
 Otherwise you have turned the built-in option off and have not added a key. Turn it back on in
 **Settings › Voice**, run `growther voice pull`, or add a key to `c5.yaml`.

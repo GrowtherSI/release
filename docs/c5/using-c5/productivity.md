@@ -117,8 +117,8 @@ The **Intent Wizard** under the description of a new task helps you turn a short
 description into a clear brief: what to do, how and why, what to leave out, and what a good
 result looks like. It works the same way as on the
 [Create Task card in Chat](/c5/using-c5/chat#sharpening-a-request-with-the-intent-wizard).
-The button can be clicked once the description has some text in it, while **Intent
-Wizard** is on in **Settings › Budget** (it is to begin with).
+The button can be clicked once the description has some text in it. It is there only while
+**Intent Wizard** is on in **Settings › Budget** (it is to begin with).
 
 1. Click **Intent Wizard**. C5 fills in **Depth (What/How/Why)** and **Exclusions (What
    to avoid)** from what you wrote. Change anything you like.
@@ -147,6 +147,11 @@ If something goes wrong:
 - **The rewrite fails.** The wizard says why, with **Retry** and **Abort**.
 - **A budget cap is holding it.** The wizard says _Held by the budget cap — Abort to create
   the task without enhancement_. Click **Abort**, then **Create Task**.
+- **The Intent Wizard is switched off while you use it.** The wizard goes back to your answers and
+  says _The Intent Wizard is switched off. Your text is kept._ Click **Use this text** to put them
+  into the description. If a budget cap was holding the rewrite, it says _The Intent Wizard is
+  switched off, so this will not run — Abort to go back to your text_: click **Abort** first. If the
+  wizard is switched on again, your answers are still there and so is **Next**.
 
 ### The readiness check
 
@@ -532,6 +537,12 @@ LinkedIn two hours later, then drafting a newsletter — you can save the whole 
 3. On any future task, open **Recipe Bundles** and click **Apply** next to a saved bundle
    to load the entire chain right away.
 
+Your bundles are listed under **Saved Recipe Chain Bundles**, for everyone in the workspace. The trash
+button beside one deletes it. If you save under a name that is already there, the new list replaces
+the old one. Only the bundle's owner or an administrator can replace or delete it, and saving needs
+**Edit** on **Productivity**. A workspace holds up to 50. When it is full, C5 says _This workspace has
+as many bundles as it can hold. Delete one, then save again._
+
 ### One after another, or all at once
 
 Choose how the recipes run with the **Serial** and **Parallel** buttons at the top of the
@@ -614,7 +625,8 @@ As you use C5 more, the board fills up. A few ways to keep it under control:
 - **Scheduled** work is hidden until you ask for it: _Show scheduled tasks & requests_ puts it on
   the board. A scheduled card that is running, waiting on you, or that you paused with
   `/c5 pause` shows either way, so you can always drag a paused one to **In Progress** to
-  resume it.
+  resume it. C5 clears finished scheduled cards off the board once a week, unless you
+  [change that](/c5/using-c5/schedules#watching-them-run).
 - **Tag** related work so you can pull it up together later. See
   [Tags](/c5/configuration/tags).
 - **Put tasks in a project** so client work stays separate from your own. See
@@ -753,6 +765,32 @@ wrong in plain words.
 
 Most failures are simple: a missing API key, a file that moved, a spending limit reached.
 Fix the cause and click **Retry**.
+
+**When a task has used up its rework attempts.** Its window shows **Max Rework Cycles Exhausted**. To
+give the agent at least one more attempt, with stricter instructions:
+
+1. Open the task and read what the last review found.
+2. Click **Retry Rework (directive mode)**.
+
+If the retry cannot start, C5 says why, and the task stays **Blocked** with its question open. The
+number of attempts is **Task Max Rework Attempts** in
+[Settings › General](/c5/configuration/settings#general-the-tasks-panel).
+
+**When a task is paused at a limit.** The **Task Cost** panel says which limit was exceeded, for
+example _Cost Limit Exceeded — Task Paused_, with the figures. The message goes away by itself once
+somebody has decided, here or in the HITL window.
+
+- **At one of the task's own limits**, click **Allow Overage & Continue** to let it go on at once. It
+  gets the same limits again, counted from that moment. To give it a higher limit instead, see
+  [Limits for each task](/c5/using-c5/ops#limits-for-each-task).
+- **At the Hard Budget Cap**, the button reads **Continue**. It does not lift the cap. Raise the cap in
+  **Settings › Budget** first, or wait for the next period. While the cap is reached, the task pauses
+  again after its next step.
+
+These buttons are for the task's owner or an administrator. A teammate also needs **Edit** on **Sidebar:
+HITL Button & Modal** and on **Chat Pipeline Runner** in **Settings › Access**, because each also
+answers the open question about the task in the [HITL window](/c5/using-c5/hitl). Anyone else sees the
+reason in place of the button that lets a paused task go on.
 
 If a task keeps failing, see [Common issues](/c5/troubleshooting/common-issues).
 

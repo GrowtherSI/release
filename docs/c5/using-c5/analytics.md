@@ -27,7 +27,7 @@ angle:
 | **Accountability** | Each agent's penalties, autopsies and quality over the last day, as a leaderboard. |
 | **Autonomy**       | How much work finished without needing you.                     |
 | **Quality**        | How often work comes out right the first time.                  |
-| **Classifier**     | How the [classifier](/c5/tools/local-classifier) does against the usual model, its gate's history and its calibration, for the built-in model or a model chosen from your providers. Needs permission to view Settings; see [Analytics › Classifier and Labs › Classifier](/c5/tools/local-classifier#analytics-classifier-and-labs-classifier). |
+| **Classifier**     | How the [classifier](/c5/tools/local-classifier) does against the usual model, its gate's history and its calibration, for the built-in model or a model chosen from your providers. For administrators; see [Analytics › Classifier and Labs › Classifier](/c5/tools/local-classifier#analytics-classifier-and-labs-classifier). |
 | **Resilience**     | How well the system recovers when something goes wrong.         |
 | **Retro**          | What the Retrospective Loop found and proposed.                 |
 | **Rework**         | How often work had to be done twice.                            |
@@ -102,7 +102,7 @@ The success rates and outcomes in Analytics, and the result shown for each run i
   it, deleting it, pausing its task with [`/c5 pause`](/c5/using-c5/chat#commands), or C5's
   own background tidying of archived and deleted tasks never relabels a failed run as
   cancelled, so it still counts as a failure wherever failed runs are counted. A run that is
-  still working is cancelled by the move, as before.
+  still working is cancelled by the move.
 - **Background clean-ups keep the outcome too.** C5 stops leftover runs on its own — for a
   task already marked done, for a run whose task is gone, for a task whose work is being
   stopped as it starts a step, and for a duplicate run made when a task is created. A run
@@ -111,9 +111,6 @@ The success rates and outcomes in Analytics, and the result shown for each run i
 - **A task that stopped too early and is sent back to the queue** starts again on a fresh
   run. Its previous run, which had failed, stays failed, and is not restarted beside the new
   one: the same task is never worked twice at once.
-
-Before this, a run whose work the Team Lead rejected was counted as a success when it was
-closed from the board. Runs closed before the change keep the outcome recorded for them then.
 
 ## Reading the charts
 
@@ -124,19 +121,17 @@ Most charts show a line over time. What matters is the **direction**, not any on
 - **A sudden jump** usually points at a change you made — a new model, a new setting, a
   new kind of task — but it can also be a change in C5 itself.
 
-If you spot a change, look at what you did around that date, and at what C5 changed. For
-example, from v327 analyst steps are graded on a checklist of their own (quality rubric
-v4) instead of the researcher's, whose markers the analyst is never asked for. On the one
-install measured, the analyst's average score rose from about 20 to about 40: many outputs
-scored the same and some rose a lot. The analyst's prompt-variant scores and running
-average started again on the new scale. **Rework › Improvement Timeline** records the change
-as a _rubric cutover_; no other chart marks it.
+If you spot a change, look at what you did around that date, and at what C5 changed. When an
+update changes the checklist a role is graded on, that role's average and its prompt-variant
+scores start again on the new scale, so its line can jump although the work is the same.
+**Rework › Improvement Timeline** records such a change as a _rubric cutover_; no other chart
+marks it.
 
 ## When one check fails almost every step
 
 Each graded step is scored against a checklist (the role's quality rubric). When nearly
 every step of a role fails the same check, the check may not fit what that role is asked to
-do — which is how the analyst came to score F on every step before it had its own rubric.
+do.
 
 So every night at 23:55 C5 looks at each role scored in the last 30 days: at its last 20
 scored steps on its current rubric. When at least 10 of them are scored on one check and at

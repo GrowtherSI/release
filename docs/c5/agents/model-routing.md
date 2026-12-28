@@ -108,6 +108,12 @@ connections and a dead gateway (see
 
 Cancelling a task is not a failure: C5 stops there and tries no other model.
 
+**Fast Failover**, under **Coordinator Priority**, sets how long C5 keeps retrying one provider or
+gateway before it uses the next one in the list: **6m**, **15m** (the default), **1h** or **2h**. It
+covers tasks, background work, and chat replies that C5 has to try again. It does not stop a call
+that is already running. It is on by default; off, C5 still moves on, but only after every retry
+has failed. It needs a second provider or gateway turned on.
+
 **Hermes Agent and PicoClaw are used for chat only.** They run shell, code and web tools of
 their own that C5 can neither turn off nor check, so by default C5 sends them nothing but
 chat. They still appear in every column, but under **Task Priority** and **System
@@ -136,7 +142,7 @@ This is worth setting up if you rely on schedules that run while you are not wat
 
 ## Watching the cost
 
-The [Ops](/c5/using-c5/ops) charts break spending down by model. If one line dominates,
+The [Ops](/c5/using-c5/ops) charts break use down by provider, agent and task. If one line dominates,
 that is where to look first — often a job is using a stronger model than it needs.
 
 > **Tip**

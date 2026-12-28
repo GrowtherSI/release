@@ -80,7 +80,7 @@ See [Log filtering](/c5/cli/log-filtering) for the full list of hotkeys and conf
 | `growther remote`     | Say whether Remote Control is on, and list the paired devices.        |
 | `growther secrets`    | Move API keys into a keystore, and check what is stored where.        |
 | `growther key`        | Escrow, reseal or disable the device key. See below.                  |
-| `growther restore`    | Restore from an encrypted backup.                                     |
+| `growther restore`    | Put the databases of a backup back, on this computer or a new one. See below. |
 | `growther evidence`   | Export audit evidence for an auditor or a legal hold.                 |
 | `growther cache`      | Show the downloaded models and caches, or move them. See below.       |
 | `growther reset-auth` | Clear a user's sign-in credentials so they can enrol again.           |
@@ -930,6 +930,10 @@ growther key unwrap                          # move it back to a file
 growther key recover --escrow key-escrow.blob --private-key ./kek/kek.pem
 ```
 
+`growther key recover` refuses when the computer already has other keys. `--force` replaces them and
+keeps the old ones in a folder of their own; see
+[Recover a rebuilt machine](/c5/security/secrets-and-keys#recover-a-rebuilt-machine).
+
 `growther key escrow disable` removes the escrow blob. It is refused while the device key is
 kept in a keystore, for the reason below.
 
@@ -1008,7 +1012,7 @@ target, or the subcommand is not `show` or `relocate`.
 growther secrets status                # what is stored where, and what is still in the clear
 growther secrets migrate               # move API keys out of the config file into a keystore
 growther secrets revert                # move them back into the config file
-growther restore --from <backup-set-folder> --escrow key-escrow.blob --private-key ./kek/kek.pem
+growther restore --from <backups>      # put the databases of a backup back
 ```
 
 `migrate` uses this computer's preferred keystore unless you name another with
@@ -1016,17 +1020,38 @@ growther restore --from <backup-set-folder> --escrow key-escrow.blob --private-k
 `--keys A,B` limits `migrate` or `revert` to those keys, and `--json` prints a machine
 report.
 
-`revert` copies the secrets back into `c5.yaml` in plain text and removes them from the
-keystore. You need it before rolling back to a version older than the keystore support
-(see [`growther rollback`](#growther-rollback)). `migrate` and `revert` both ask before
+`revert` copies the secrets back into `c5.yaml` in plain text and removes the entries that
+`migrate` made from the keystore. A secret you stored under **Store a secret** in Settings stays
+there, because other forms may use it. You need `revert` before rolling back to a version older
+than the keystore support (see [`growther rollback`](#growther-rollback)). `migrate` and `revert` both ask before
 they change anything; `--yes` skips the question. See
 [Secrets and keys](/c5/security/secrets-and-keys).
 
-`restore` rebuilds this machine from a backup set and the escrow blob, so it needs the
-escrow's private key (`--private-key`) or a key vault (`--keyvault <vault>/<key>`). Stop C5
-first: it refuses while C5 is running. It checks the backup set, keeps a copy of the
-databases it replaces, and checks every restored database with the recovered key before it
-finishes.
+`restore` puts C5's databases back from a backup. Stop C5 first: it refuses while C5 is running.
+
+```bash
+growther restore --from ~/.growther/data/backups                      # the newest complete date
+growther restore --from ~/.growther/data/backups --set 2026-12-24     # another date
+growther restore --from ./2026-12-26 --escrow ./key-escrow.blob --private-key ./c5-escrow/escrow-kek.key
+                                                                      # on a new or rebuilt computer
+```
+
+| Option | What it does |
+| --- | --- |
+| `--from <backups>` | Where the backup is: C5's backup folder, the folder of one date from a second place, or one backup file. Or a `.pre-restore-` folder, to go back to before an earlier restore |
+| `--set <date>` | Which date to take from a backup folder, such as `2026-01-31`, or `2026-01-31-14` for an hourly one. Without it, the newest date with every database |
+| `--yes` | Do not ask. A script needs it |
+| `--partial` | With `--yes`: go on although `growther.db` or `repository.db` is neither in the backup nor on this computer. C5 then starts with an empty one |
+| `--escrow <file>` | On another or a rebuilt computer: put the key back from this escrow file. Needs `--private-key` or `--keyvault` |
+| `--private-key <file>` | The private key that opens the escrow file |
+| `--keyvault <vault>/<key>` | The same, for a private key in Azure Key Vault |
+| `--force` | With `--escrow`: replace a different key that is already on this computer. The replaced one is kept. With a `.pre-restore-` folder: put the replaced keys back too |
+| `--into <folder>`, `--data-dir <folder>` | Put the keys, or the databases, in another folder than C5's own |
+
+It checks every file before it replaces anything, asks once, and keeps the databases you have now in
+a folder whose name starts with `.pre-restore-`. Which backup to choose, what to do on a new computer
+and how to go back are in
+[Restore one of C5's own backups](/c5/security/backups#restore-one-of-c5s-own-backups).
 
 ### `growther evidence`
 
@@ -1186,6 +1211,7 @@ likely to script:
 | `growther licenses` | Printed | No notices in this build, or an unknown option | — |
 | `growther cache relocate` | Moved (or `--dry-run` done) | Refused, cancelled or failed | Target missing, or unknown subcommand |
 | `growther evidence export` | Written, every chain verified | Written, but a chain is broken or a part missing | Refused |
+| `growther restore` | Databases put back | Refused, cancelled or failed; the output says why | An option is missing, or the private key file cannot be read |
 | `growther stop` | Stopped, or was not running | Still shutting down after 10 seconds | — |
 | An unknown command | — | Always | — |
 

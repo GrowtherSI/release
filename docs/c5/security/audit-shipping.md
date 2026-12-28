@@ -20,24 +20,25 @@ Set it up under **Settings › Enterprise › Audit shipping**.
 
 | Destination | What to provide |
 | --- | --- |
-| OpenTelemetry (OTLP over HTTP) | The collector endpoint |
-| Microsoft Sentinel / Azure Monitor | The ingestion endpoint, the rule id and the stream name |
-| Splunk | The HTTP Event Collector URL, plus the index and sourcetype you want |
-| Syslog | A `tls://host:port` collector. Plain `tcp://` is accepted only to a loopback forwarder on this machine, where the cleartext hop never reaches a wire. Records are written in CEF |
+| **OpenTelemetry** (OTLP over HTTP) | The collector endpoint |
+| Microsoft Sentinel (**Azure Monitor**) | The ingestion endpoint, the **Data collection rule id** and the **Stream name**. With a client secret, also the **Tenant id** and **Client id** it belongs to. Leave the credential and both ids empty to use this machine's managed identity |
+| **Splunk HEC** | The HTTP Event Collector URL and a token, plus the **Index** and **Sourcetype** you want |
+| **Syslog CEF** | A `tls://host:port` collector. Plain `tcp://` is accepted only to a loopback forwarder on this machine, where the cleartext hop never reaches a wire. Records are written in CEF. **Facility** is _Log audit (13, the default)_ or one of local0 to local7. **CA bundle path** is only for a certificate the system does not already trust |
 
 The token or key is a keystore reference, never a value typed into a settings field.
 
 To set up a destination:
 
-1. Put the token or key in a keystore and copy its reference, a value beginning `ref:`. One
-   way: add it to `config/c5.yaml` under a name ending in `_TOKEN`, then move it into the
-   keystore under **Settings › Enterprise › Secrets custody**. C5 leaves the reference in the
-   file in its place, for example `ref:keychain:c5/SPLUNK_TOKEN`. See
-   [Secrets and keys](/c5/security/secrets-and-keys).
+1. If the destination needs a token, make a reference for it: in **Settings › Enterprise ›
+   Secrets custody**, use **Store a secret** and copy the **Reference**. See
+   [Store one secret](/c5/security/secrets-and-keys#store-one-secret).
 2. In **Audit shipping**, choose the destination under **Ship to** and fill in its fields,
    with the reference in **Credential reference**.
 3. Press **Test**. It sends one synthetic record so you can confirm it arrives.
 4. Press **Save**.
+
+To stop shipping, press **Remove**. If you leave the tab with changes you have not saved, C5 asks
+what to do with them.
 
 ## What happens when the destination is down
 
@@ -70,29 +71,40 @@ own system keeps it.
 | **System events, days** | C5's operational event log | 31–365 days | 90 days |
 
 They are the same numbers as **Audit Trail Retention** and **System Events Retention** under
-**Settings › Storage**, so changing one place changes the other. A number outside the range
-is saved as the nearer end of it, and an audit window shorter than 30 days saved earlier is
-treated as 30. See [How long C5 keeps things](/c5/configuration/settings#how-long-c5-keeps-things).
+**Settings › Storage**, so changing one place changes the other. Each saves as you leave the
+field. A number outside the range is not saved, and C5 says which numbers it takes. Your
+organisation's policy can keep the audit trail longer, up to 3,650 days. See [How long C5 keeps things](/c5/configuration/settings#how-long-c5-keeps-things).
 
 Only an administrator can change the audit window or legal hold, and only at the machine
-running C5: a paired phone or tablet is refused, even when it is signed in as an
-administrator. Anyone else sees the card greyed out. Every change to either is recorded in
+running C5: a paired phone or tablet cannot, even when it is signed in as an administrator.
+Anyone else sees the card greyed out. Every change to either is recorded in
 the audit trail, with who made it, and is shipped like any other entry. Your organisation
 can also lock all three through
 [policy](/c5/configuration/enterprise-policy#what-you-can-manage).
 
-**Legal hold** suspends every clean-up that deletes records by age, until you turn it off:
-the audit trail and its tool decisions, the system events, and the rotation that removes old
-backups, on this machine and off it. While it is on, nothing is deleted by age, whatever the
-day counts say, so disk use grows until the hold is lifted. One `LEGAL_HOLD_SUSPENDED_PURGE`
-entry a day records that a clean-up was held. Turn it on the moment you are told to
+**Legal hold** keeps these records until you turn it off, whatever the day counts say:
+
+- the audit trail and its tool decisions
+- the system events
+- the classifier's records
+- the backups, on this machine and off it, the unencrypted ones included
+
+Disk use grows until the hold is lifted. Other clean-ups go on, among them **Durable Queue
+Retention**, **Hardware Telemetry Retention**, **Signal Retention** and **Agent Activity Log
+Retention**. If you must keep those records too, set those to a longer time in **Settings**: see
+[How long C5 keeps things](/c5/configuration/settings#how-long-c5-keeps-things).
+
+Turning the hold off asks first, **Lift the legal hold?**, and names the day counts that apply
+again: the next clean-up deletes what is older, and that cannot be undone. One
+`LEGAL_HOLD_SUSPENDED_PURGE` entry a day records that a clean-up was held. Turn it on the moment you are told to
 preserve, not after.
 
 Legal hold is on or off, nothing in between. If C5 cannot tell which — it cannot read the
-setting, or finds a value that is neither — it treats the hold as on and deletes nothing
-that night. No `LEGAL_HOLD_SUSPENDED_PURGE` entry is written then, since nobody declared a
+setting, or finds a value that is neither — it treats the hold as on and deletes none of the
+records listed above that night. No `LEGAL_HOLD_SUSPENDED_PURGE` entry is written then, since nobody declared a
 hold, so look to [`growther doctor`](/c5/cli/doctor): its **Legal hold** check fails,
-saying every clean-up is suspended until the setting can be read. A script that sets legal
+saying that audit retention, system-events retention and the backup rotation are suspended until
+the setting can be read. A script that sets legal
 hold must send on or off (true or false); anything else is refused rather than read as off.
 
 ## Evidence bundles

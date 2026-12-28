@@ -72,6 +72,22 @@ growther update --check
 
 It tells you your version, the latest version, and whether you should update.
 
+## Checking from the app
+
+**Settings › System**, under **Software Updates**, does the same without a terminal:
+
+- **Automatic update checks** (on by default): C5 looks for a newer version by itself and tells you.
+  It never installs one without your confirmation. It looks only while C5 is open in a browser.
+- **Check frequency**: how often it looks, from every hour to every 7 days. The default is once a
+  day.
+- **Check for updates**: looks now, and shows the result as a notification.
+
+The first two apply as soon as you change them. They are changed by an administrator, and your
+organisation can lock the automatic checks.
+
+**If a page holds changes you have not saved**, it does not reload by itself after an update. It
+says _Save or discard your changes, and the page reloads_, and reloads once you have done so.
+
 ## Update and restart
 
 When C5 is already running, `growther update` restarts it for you once the new version is in place:
@@ -199,6 +215,33 @@ database"](/c5/troubleshooting/common-issues#c5-could-not-finish-updating-its-da
 If C5 does not start at all after an update, run `growther doctor` on the computer it runs on. The
 **Schema** line names the database that could not be updated and says what to do.
 
+### Updating to v372
+
+Look at these after the update. Each needs an administrator at the computer running C5.
+
+- **Discord bots answer only the people you name.** A bot without user IDs answers nobody, and
+  administrators get the notification _A Discord bot answers nobody_. Open **Settings ›
+  Communications** and enter the Discord user IDs of the people the bot may answer, or pause it.
+- **Auto-Start is off for local model servers.** To have LM Studio, Ollama, llama.cpp or the
+  Inferencer start together with C5, turn on **Auto-Start Gateway** on its card in **Settings ›
+  Integrations**. See
+  [Options on a local provider's card](/c5/configuration/model-providers#options-on-a-local-providers-card).
+- **Tool Use may be off.** If administrators get the notification _Tool Use is OFF for all agents_,
+  agents work without tools until you turn **Tool Use** on in **Settings › Tools**.
+- **Tasks that use System Control ask you again.** In a task, an **Always Allow** that lasts **Forever**
+  no longer counts for System Control: the task asks, and waits for your answer. To let it go on
+  without asking, choose **Always Allow** and set **“Always” lasts** to **1 hour** or **10 uses**. In a
+  chat, the one that lasts **Forever** still counts. See
+  [Let scheduled work use System Control](/c5/tools/computer-use#let-scheduled-work-use-system-control).
+- **Automated Review sends weak work back.** On tasks with **Automated Review** on, work that scores
+  below **Automated Review Threshold** goes back for rework, so some tasks take longer. It is 90%
+  unless you changed it. To let more through, lower it in **Settings › General**. See
+  [The Tasks panel](/c5/configuration/settings#general-the-tasks-panel).
+- **Backups to GitHub check who can read the repository.** The OpenClaw and Hermes backups, and C5's
+  databases, go to a private repository only. If yours is public, or open to your whole company, make
+  it private or connect another one. The OpenClaw and Hermes backups also leave out sign-ins and
+  keys. See [Backing up to GitHub](/c5/security/backups#backing-up-to-github).
+
 ### Updating to the release that keeps your document folders up to date
 
 - **QMD Data Folders are read on a schedule.** If you had folders listed on **Settings ›
@@ -297,7 +340,7 @@ and [Skill safety](/c5/security/skill-safety#what-is-checked).
 **Some switches move to the strict side**, including where they had been saved the other
 way:
 
-- **Enable Remote Control for non-admin accounts** is off and **Read-only restriction for
+- **Non-admin accounts**, under **Turn Remote Control on**, is off and **Read-only restriction for
   non-admin accounts** on, so a phone or tablet paired by someone who is not an
   administrator is refused until an administrator at the machine lets those accounts in
   again. See [The other switches](/c5/remote-control/setup#the-other-switches).
@@ -424,7 +467,7 @@ See [When it starts to act](/c5/tools/local-classifier#when-it-starts-to-act) an
 administrator at the machine running C5 can change it from now on: **Tool & Web
 Escalation**, **System Control**, **Egress Data-Loss Prevention**, the read and write
 **Permitted Directory Paths**, **Master Tool Authorizations**, the **State Machine HITL
-Decay Threshold**, **Guardian Vetting** and **Back up secret files** for the GitHub backup.
+Decay Threshold**, **Guardian Vetting**, and what is backed up to GitHub and when.
 Before, anyone who may change settings could change some of them, from a paired device too;
 now Settings shows them greyed out to a teammate and a paired device, saying why, and a
 refusal names the setting as Settings does. The same goes for answering a tool request and
@@ -433,11 +476,11 @@ for the HITL window's **Rules** and **Training** buttons. See
 
 **Remote Control's restrictions are loosened only by an administrator.** A teammate can
 still turn **Read-only for remote devices** or **Read-only restriction for non-admin
-accounts** on, or **Enable Remote Control for non-admin accounts** off, but only an
+accounts** on, or **Non-admin accounts**, under **Turn Remote Control on**, off, but only an
 administrator can undo them. A teammate can now save the tab on an install no administrator
 has saved yet, which was refused before, and **Voice on remote devices** is turned on only
 by an administrator now, though anyone who may change settings can still turn it off.
-Turning **Enable Remote Control for non-admin accounts** off now takes effect as soon as it
+Turning **Non-admin accounts** off now takes effect as soon as it
 is saved: before, a non-administrator's paired device kept working until C5 restarted. See
 [Who can change these switches](/c5/remote-control/setup#who-can-change-these-switches).
 

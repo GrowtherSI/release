@@ -114,12 +114,12 @@ folders, and read nothing that holds your secrets.
   them yourself. On Linux, a command is refused when the folder holds too many projects to
   check them all.
 - Using your gpg-agent or ssh-agent, in every network setting, confinement off included. A
-  command could already not read your key files, but it could still ask the running agent to
-  sign or decrypt with them. Now the agents' sockets are blocked on macOS and Linux: the
+  command that reached one could sign or decrypt with your keys without reading them. The
+  agents' sockets are blocked on macOS and Linux: the
   default GnuPG folder, a moved `GNUPGHOME`, GnuPG's folder under the Linux runtime folder
   (an agent started after the command included), the agent `SSH_AUTH_SOCK` names, and common
   agents such as GNOME Keyring and 1Password. So is any socket inside a credential folder,
-  such as an ssh connection-sharing socket in `~/.ssh`. `SSH_AUTH_SOCK` is no longer passed to
+  such as an ssh connection-sharing socket in `~/.ssh`. `SSH_AUTH_SOCK` is not passed to
   commands. Git over HTTPS is unaffected. The same holds for extensions (MCP servers) running
   in the sandbox.
 - Reading C5's own settings and secrets — its configuration file with your provider keys, the
@@ -178,6 +178,8 @@ folders, and read nothing that holds your secrets.
   settings.
 - Connecting to the agent gateways on this machine (OpenClaw, Hermes Agent, PicoClaw) or to
   C5's own services. A gateway runs what it is asked outside any sandbox.
+- Becoming root. `sudo` cannot run inside the sandbox, on a Mac or on Linux with bubblewrap, even
+  with **Enable Root Level Terminal** on in **Settings › Tools**; the agent is told so.
 - Docker's socket and those of other container engines (Podman, containerd, Colima, Lima,
   OrbStack, Rancher Desktop), in every network setting, confinement off included: control of
   a container engine is control of the machine. Work that needs a container engine must run
@@ -248,6 +250,13 @@ secrets, and still cannot reach your gpg-agent or ssh-agent, container engines o
 gateways (OpenClaw, Hermes Agent with its gateways and dashboard, PicoClaw), which run
 commands outside the sandbox for whoever reaches them.
 
+1. Open **Settings › Tools** and find **Command network confinement**.
+2. Turn the switch off. The card says what that exposes.
+3. Choose **Turn off confinement**, or **Keep it on** to leave it as it was.
+
+It takes effect at once, without **Save**. If the card says _This setting could not be read, so it
+is not known whether commands are confined_, press **Retry**.
+
 Two Linux cases are refused outright with confinement off, since the sandbox there cannot
 close single ports or that kind of bus: a command, or an extension in the **Sandboxed**
 sandbox, is not run while one of the agent gateways is installed or running, or on a
@@ -314,7 +323,11 @@ and every gateway's tools once an administrator turns that default off.
 
 When routing starts, C5 configures each gateway to use the egress gateway for its outgoing
 connections and records exactly what it changed, so when routing stops each gateway is
-restored as it was. C5 asks before any change that would start or stop routing.
+restored as it was. C5 asks before any change that would start or stop routing, because
+OpenClaw restarts and its running turns are interrupted: press **Route and restart** or **Go
+direct and restart**, or **Cancel**. **Auto** follows changes made elsewhere too: a data-loss mode,
+**System Control** or **Zero-Trust Default** saved in Settings can start or stop routing, and a line
+under the heading of that tab says so before you save.
 
 - **OpenClaw** is restarted to pick up the change.
 - **Hermes Agent**: C5 changes the Hermes settings file and notifies you to restart the
@@ -377,6 +390,21 @@ In **Settings › Tools**, **Command network confinement** has its own card, and
 gateway** card holds routing, the gateway itself, TLS inspection, the private destinations
 and C5's tools over MCP (with who owns their tasks and which agent each one acts as). The
 others have no control in Settings; they are stored settings an administrator changes.
+
+The top of the **Egress gateway** card shows whether the gateway runs and how each agent gateway is
+connected; **Refresh status** reads it again. The choices on the card save as you make them, except
+two that you save yourself:
+
+- **Private destinations allowed**: type one destination per line, then press **Save allowlist**.
+  An entry C5 cannot use is named under the box.
+- **Which C5 agent each gateway profile acts as**: choose a profile and an agent, press **Add**, then
+  **Save mapping**. **Remove** takes one out, again with **Save mapping**. The gateways pick it up
+  when they next start.
+
+If you leave the tab with an allowlist or a mapping you have not saved, C5 asks first. An
+organisation's policy can decide the **Gateway** setting, the **Shell sandbox** and the data-loss
+mode; **Gateway** and the data-loss mode then show **Managed** and cannot be changed (see
+[Managed configuration](/c5/configuration/enterprise-policy)).
 
 | Setting | Values | Default | What it does |
 | --- | --- | --- | --- |

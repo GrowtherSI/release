@@ -26,16 +26,15 @@ Each server adds a set of abilities. There are servers for things like:
 
 Only an administrator, using C5 on the machine itself, can add an extension, turn one on or
 off, choose its sandbox, or remove one. For anyone else the on/off switch and the sandbox
-menu are held back (pointing at one says why), and an install or removal is refused (see
+menu are held back (pointing at one says why), and nothing can be added or removed (see
 [Settings only an administrator can change](/c5/security/permissions#settings-only-an-administrator-can-change)).
 
 1. Go to **Settings**.
 2. Open the **Extensions** tab.
 3. Select **Add Extension**. The **Install MCP Server** card opens.
-4. Pick a server from **Curated Marketplace**, fill in any keys it asks for, and select
-   **Install Server**. Or choose **Custom Config** and fill in **Server Name**, **Command**
-   (such as `npx`, `python` or `docker`), **Arguments** and any **Environment Variables**,
-   then select **Install Custom Server**.
+4. Under **Curated Marketplace**, pick one from the list, fill in what it asks for, and select
+   **Install Server**. For a server that is not on the list, use
+   [**Custom Config**](#a-server-that-is-not-on-the-list).
 
 C5 saves the new extension **paused**: it is not started, and its row says _Paused. A new
 extension does not start until an administrator turns it on._ Adding a server and letting it
@@ -44,21 +43,94 @@ it and lists the abilities it offers, and you then choose which ones your agents
 (below). If you want it to run in the operating system's sandbox, choose that before turning
 it on (see [Running an extension in the OS sandbox](#running-an-extension-in-the-os-sandbox)).
 
-**Brave Search** from **Curated Marketplace** is the exception: it is listed in the
-**Web Search** panel instead of as a row of its own, and the switch there turns C5's own
-Brave search on or off, using the key you entered. The extension itself stays paused.
+### What is on the list
+
+| Name | What it does | What it asks for |
+| --- | --- | --- |
+| **GitHub API** | Reads and acts on GitHub repositories, issues and pull requests | `GITHUB_PERSONAL_ACCESS_TOKEN` |
+| **Puppeteer Web Scraper** | Opens web pages in a browser of its own | Nothing |
+| **PostgreSQL Database** | Queries a PostgreSQL database | **Database address**, and `PGPASSWORD` if the database has a password |
+| **Knowledge Graph Memory** | Keeps notes as a graph | Nothing |
+| **Slack Integration** | Reads channels and posts messages in Slack | `SLACK_BOT_TOKEN`, `SLACK_TEAM_ID` |
+| **Google Maps API** | Finds places and directions | `GOOGLE_MAPS_API_KEY` |
+
+One you have already installed is not on the list. Remove it, and it comes back. The list also
+holds the [search services](#adding-a-search-service) you have not added yet.
+
+For PostgreSQL, enter the address as `postgresql://user@host:5432/database`. Leave the password
+out, because everyone who can open this tab can read the address: an address that holds one is
+refused. Put the password in the `PGPASSWORD` box.
+
+**Keys you have already stored.** The key boxes start empty. If C5 has a key for one, the box says
+_Stored:_ with the first four characters of the key; for `PGPASSWORD` it shows none of the password.
+Leave the box empty to keep that key, or type a new one to replace it. C5 also tries a stored GitHub,
+Slack or Google Maps key and says whether it works.
+
+### A server that is not on the list
+
+Choose **Custom Config** and fill in:
+
+- **Server Name**: any name you like.
+- **Command**: the program that starts it, such as `npx`, `python` or `docker`.
+- **Arguments**: separated by spaces. If one contains a space, write them all as a list, such as
+  `["-y", "my server"]`.
+- **Environment Variables**: the names and values the server needs, such as its key. Leave a value
+  empty to use the one already stored in `~/.growther/config/c5.yaml` under that name.
+
+Then select **Install Custom Server**.
+
+### Adding a search service
+
+Agents search the web with the services in the **Web Search** panel. The panel appears once you
+have added one; until then C5's own web search does not work. C5 knows three:
+
+| Name | Key |
+| --- | --- |
+| **Keyless (DuckDuckGo)** | None. Lower quality, limited, and sometimes unavailable |
+| **Brave Search** | `BRAVE_API_KEY` |
+| **xAI Grok Web Search** | `XAI_API_KEY` |
+
+**DuckDuckGo:** select **Add Extension**, pick **Keyless (DuckDuckGo)** and select **Add**.
+
+**Brave or xAI:**
+
+1. Open `~/.growther/config/c5.yaml` in a text editor and add your key on a line of its own, for
+   example `BRAVE_API_KEY: "your key"`. Save the file. The key is not entered in C5.
+2. Select **Add Extension**, pick the service and select **Check and add**. C5 need not restart.
+
+In the panel, C5 tries the services from top to bottom until one gives results. The arrows change
+the order. The switch turns a service off without removing it; with all of them off, web search
+does not work. To remove DuckDuckGo, use its delete button. To remove Brave or xAI, take
+its key out of `c5.yaml`. These changes act at once.
+
+### Installing again, and where keys are kept
 
 Every install adds a separate extension, paused, even when you already have one running the
 same server. The one you had is not replaced: it keeps running, or stays paused, as it was.
 To change an extension's command, arguments or keys, remove it and add it again; the new one
 waits for an administrator like any other.
 
-The keys and settings a server needs are kept in C5's configuration file, `c5.yaml`, and
-removed with the server unless another extension, or C5 itself, still uses them. A server
+The keys and settings a server needs are kept in C5's configuration file, `c5.yaml`. A server
 cannot use that to change how C5 itself is run: C5 refuses any key that would change its
 network settings (the proxy, certificate authorities, the platform address) or who may sign
 in (the identity provider, which group becomes an administrator, whether single sign-on is
-required, the SCIM token). Removing a server never removes your own values for those keys.
+required, the SCIM token).
+
+### When a server starts without its key
+
+C5 gives a stored GitHub, Slack, Brave or Google Maps key only to that service's own extension from
+the list, or to an extension that names the key. Another program for the same service, for example
+one that runs in Docker, starts without it. Administrators then get the notification _"…" starts
+without a stored key_. If the extension needs the key:
+
+1. In **Settings › Extensions**, add the extension again under **Custom Config**, with the same
+   command and arguments.
+2. Under **Environment Variables**, add the name from the notification, such as
+   `GITHUB_PERSONAL_ACCESS_TOKEN`, and leave its value empty. C5 uses the key it has stored.
+3. Switch the new extension on, and delete the old one.
+
+If it does not need the key, dismiss the notification. C5 does not repeat it for the same extension
+and the same keys.
 
 ## Checking it worked
 
@@ -80,16 +152,25 @@ System Control decides when its own servers run (see [Computer use](/c5/tools/co
 If an extension is offline, the usual causes are a wrong command, a missing key, the server
 needing something installed first, or a sandbox this computer cannot provide (below).
 
+## Memory search is built in
+
+**QMD**, C5's own [memory search](/c5/tools/memory-search), is on the tab as **BUILT IN**. It cannot
+be turned off or removed. Beside **MEMORY SOURCES** is a switch for each agent gateway you use. While
+one is on, as each is at first, C5 also searches that gateway's memory files. Off takes them out of
+the search at once.
+
 ## Turning individual abilities on and off
 
 A server might offer ten abilities when you only want two. Each ability is a tool with its
 own switch under **Master Tool Authorizations**, on the same **Extensions** tab. Its tools
 appear there once the extension has connected, and stay listed, marked **offline — last
 known**, if it later goes offline. Set a tool to **Disabled** to block it for every agent, or
-to **Prompt** to be asked every time it is used. Only an administrator can change these
-switches. On a narrow screen, such as a phone, each tool's four-position switch (**Disabled**,
-**Off**, **Prompt**, **On**) sits on its own line under the tool's name and description. You can also answer **Always Deny** when an agent asks for one you never want it
-to use. See [Permissions](/c5/security/permissions#setting-the-level).
+to **Prompt** to be asked every time it is used, then press **Save**. Only an administrator can
+change these switches. On a narrow screen, such as a phone, each tool's four-position switch
+(**Disabled**, **Off**, **Prompt**, **On**) sits on its own line under the tool's name and
+description. You can also answer **Always Deny** when an agent asks for one you never want it to
+use. Such answers are listed under **Per-Agent Tool Authorizations**, where **Remove Rule** takes
+one back. See [Permissions](/c5/security/permissions#setting-the-level).
 
 Start with less. Turn on more when you find you need it.
 
@@ -171,6 +252,12 @@ Open **Settings › Extensions**, find the server, select its delete button and 
 abilities disappear right away. Work that already finished is unaffected. To stop using a
 server for a while without removing it, switch its toggle off instead; it then stays paused
 until an administrator turns it on again. Only an administrator can do either.
+
+The keys you entered when you installed it are removed from `c5.yaml` too, unless another extension
+or C5 itself uses them. A key that was there before, for which you left the box empty, stays.
+
+System Control's own servers cannot be removed for good: a deleted one is back when C5 next starts.
+Turn **System Control** off in **Settings › Tools** instead.
 
 ## Where to go next
 

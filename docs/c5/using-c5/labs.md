@@ -130,10 +130,9 @@ differences are hard to see by eye but easy to see in a comparison.
 > **Note**
 > Comparisons need a few runs before they mean anything. One good result can be luck.
 
-A variant's scores start again when the way its role is graded changes. From v327 the
-analyst is graded on a rubric of its own, so after updating, the analyst's variants show
-**—** under **Avg Score** and **Win Rate** until steps graded the new way score them; their
-**Runs** are kept. See [Analytics](/c5/using-c5/analytics#reading-the-charts).
+A variant's scores start again when the way its role is graded changes. Until steps graded the
+new way score them, its variants show **—** under **Avg Score** and **Win Rate**; their **Runs**
+are kept. See [Analytics](/c5/using-c5/analytics#reading-the-charts).
 
 C5 also writes new versions of an agent's role prompt for itself, from past work. That work
 may have read text written to steer an agent, so every such version starts switched off: no
@@ -142,7 +141,8 @@ task uses it, and it cannot be switched on, until an administrator approves it u
 already has five versions switched on; one that was in use before it was held, or that C5
 had already retired, is approved but left off. A rejected version stays off. The versions
 that come with C5, and those from the [Mothership](/c5/mothership/overview) fleet, are not
-held.
+held. The **Prompt Optimizer** switch in **Settings › Budget** turns off the regular rewriting
+of prompts whose work scores poorly.
 
 ## Evolution
 
@@ -167,12 +167,6 @@ While a model from your providers is chosen, **Whose answers** beside the kind o
 switches between **Built-in model** and that model, so you can try a threshold on either
 one's record. See
 [What you see in Ops › Classifier](/c5/tools/local-classifier#what-you-see-in-ops-classifier).
-
-### Automated promotion
-
-Once your system reaches 100 completed tasks, C5 can automatically promote top-performing
-prompt variants into production using learned reward models. See
-[Self-improvement milestones](/c5/using-c5/ops) for how this milestone unlocks.
 
 ## Review
 
@@ -215,7 +209,7 @@ its findings, and still needs an administrator's approval under
 [Comparing options](#comparing-options). A held rule is approved only here: the **Rules**
 tab of [Human review](/c5/using-c5/hitl#rules) and the rulebook in
 [Analytics](/c5/using-c5/analytics) show **Review in Labs** for it instead. Once it is
-released, a rule that is switched off is switched on from the **Rules** tab as before. Held
+released, a rule that is switched off is switched on from the **Rules** tab. Held
 skills can also be approved from the Skills tab.
 
 While a new rule learned from a failed run waits here, the agent role keeps the feedback

@@ -73,16 +73,13 @@ directory, not a relay.
 ## Who can use it
 
 - **Turning it on is for an administrator.** Only an administrator, at the machine, can
-  turn Remote Control on and accept the terms that come with it. Anyone else who may change
-  settings finds the switch greyed out while it is off, with _Only an administrator can turn
-  Remote Control on._ Anyone who may change settings can turn it off.
+  turn Remote Control on, accept the terms that come with it, and turn it off again.
 - **Other accounts are kept out until an administrator lets them in.** An account that is
   not an administrator cannot pair a device, and a device it already paired is refused,
-  until an administrator turns on **Enable Remote Control for non-admin accounts**. Even
-  then, its devices can look but not change anything until an administrator also turns off
-  **Read-only restriction for non-admin accounts**. Both switches start that way. Anyone who
-  may change settings can tighten them again; only an administrator at the machine can
-  loosen them. See [The other switches](/c5/remote-control/setup#the-other-switches).
+  until an administrator turns on **Non-admin accounts**, under **Turn Remote Control on**.
+  Even then, its devices can look but not change anything until an administrator also turns off
+  **Read-only restriction for non-admin accounts**. Both switches start that way, and
+  only an administrator at the machine can change them. See [The other switches](/c5/remote-control/setup#the-other-switches).
 - **An administrator's devices can make changes.** A phone paired to an administrator's
   account can change ordinary preferences in Settings, such as the theme or an option on the
   **General** tab; administrative settings and permissions stay refused from any paired

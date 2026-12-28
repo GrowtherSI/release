@@ -1,6 +1,6 @@
 ---
 title: Secrets and keys
-description: Move API keys out of the config file into your keystore or vault, and escrow the device key so a rebuilt machine can be recovered.
+description: Move API keys out of the config file into your keystore or vault, store one secret and get its reference, and escrow the device key so a rebuilt machine can be recovered.
 order: 9
 ---
 
@@ -46,8 +46,16 @@ OPENAI_API_KEY: "ref:keychain:c5/OPENAI_API_KEY"
 ```
 
 Each key is written to the keystore, read back, and only then replaced in the file. If the
-read-back does not return exactly what was written, nothing is changed. `growther secrets
-revert` brings the plaintext values back.
+read-back does not return exactly what was written, that key stays in the file and is listed as
+skipped. `growther secrets revert` brings the plaintext values back and removes the entries that
+`migrate` made. A secret you stored under [Store a secret](#store-one-secret) stays in the
+keystore, because other forms may use it.
+
+In Settings, an administrator at the machine does the same. Under **Store secrets in**, choose **OS
+keystore** or **Vault**, click **Migrate secrets to keystore** (or **to vault**), and confirm with
+**Migrate**. To go back, choose **File**, click **Revert secrets to c5.yaml** and confirm with
+**Revert**. When it has finished, C5 says how many were moved, for example _Secrets: 3 moved, 2
+skipped._, and lists the reason for each one it skipped.
 
 **The SCIM token moves too.** When you generate a SCIM token on a machine with no keystore,
 C5 keeps it in `c5.yaml` in plain text (the **Provisioning** panel says where it went).
@@ -56,7 +64,38 @@ brings it back. Sign-in *settings* are not secrets, so they stay in the file: na
 `--keys` (an issuer, an administrator role) and it is skipped with *an identity setting, not
 a secret: an administrator sets it in Settings › Enterprise › Identity*.
 
-On a locked-down Windows fleet there is a second route to the keystore. See below.
+On a locked-down Windows fleet there is a second route to the keystore. See
+[Locked-down Windows fleets](#locked-down-windows-fleets).
+
+## Store one secret
+
+Several forms ask for a **reference** to a secret instead of the secret: the sign-in provider's
+client secret, the directory password, the audit shipping token, the key of a cloud backup
+destination. This is how to make one.
+
+You must be an administrator, at the machine that runs C5.
+
+1. Open **Settings › Enterprise › Secrets custody** and find **Store a secret**.
+2. Enter a **Name** for it. It starts with a letter and may hold letters, digits, dots, dashes
+   and underscores, 64 at most.
+3. Enter the **Secret**, up to 2,048 characters on one line, and click **Store secret**. If the
+   name is taken, C5 asks before it replaces the old secret.
+4. Copy the **Reference** C5 shows, for example `ref:keychain:c5/stored/NAME` on macOS or
+   `ref:dpapi:c5/stored/NAME` on Windows.
+5. Paste the reference into the form that needs it.
+
+The secret goes into this machine's own keystore and nowhere else, and C5 does not show it again.
+To change it later, store the new one under the same name: whatever uses the reference follows.
+
+**A key or certificate of several lines**, such as the SAML service-provider key, cannot be stored
+this way. Keep it in a file only C5's account can read, and use `ref:file:/full/path`.
+
+**With no keystore on the machine**, C5 stores nothing and says so. Use `ref:env:NAME` or
+`ref:file:/full/path` instead, as in
+[Pointing at a secret you already manage](#pointing-at-a-secret-you-already-manage).
+
+If a form answers that a field _must be a reference_, _never the secret itself_, you pasted the
+secret. Store it as above and paste the reference.
 
 ## Locked-down Windows fleets
 
@@ -173,19 +212,44 @@ That is what the escrow is for, and why C5 will not let you wrap without one.
 
 ## Recover a rebuilt machine
 
-On the new machine, after installing C5, and with C5 stopped:
+You need the escrow file, its private key, and a set of C5's backup files.
 
-```bash
-growther key recover --escrow ./key-escrow.blob --private-key ./c5-escrow/escrow-kek.key
-growther restore --from /backups/growther/2026-09-06T02-00-00 \
-                 --escrow ./key-escrow.blob --private-key ./c5-escrow/escrow-kek.key
-```
+1. Install C5 on the new machine, then stop it: `growther stop`
+2. Put the device key and the databases back with one command:
 
-Generate the pair off the C5 machine: the private key must never sit beside the blob it
-opens. `key recover` puts the key set back in the right order. `restore` verifies every backup
-file against its recorded hash, snapshots whatever is already there, restores the
-databases, checks each one opens and passes an integrity check with the recovered key, and
-reports whether the licence still recognises this deployment.
+   ```bash
+   growther restore --from ./2026-12-26 \
+     --escrow ./key-escrow.blob --private-key ./c5-escrow/escrow-kek.key
+   ```
+
+   `--from` takes the folder of a date that C5 copied to a network folder, Azure Blob or S3, a
+   backup folder, or one backup file. If the private key is in Azure Key Vault, use
+   `--keyvault <vault>/<key>` instead of `--private-key`. If C5 has already started on this machine,
+   it made a key of its own: add `--force` to replace it.
+3. Start C5 and check that your work is there: `growther`
+
+[Restore one of C5's own backups](/c5/security/backups#restore-one-of-c5s-own-backups) explains
+each step, how to choose a date and what is kept. If you need only the key and not the databases,
+use `growther key recover` with the same `--escrow` and `--private-key`.
+
+**When the computer already has other keys**, `growther key recover` refuses and names what differs.
+`--force` replaces them. C5 first copies the old ones to a folder in its secrets folder, whose name
+starts with `.pre-restore-` and ends with `-keys`. If it cannot copy them, it changes nothing. Stop C5
+before you do this.
+
+- Keep that folder as safe as the keys themselves: databases and backups from before open only with
+  what is in it.
+- A key in your system's keystore stays there, and the command names the entry. Do not remove it while
+  you may still need the databases or backups from before.
+- `growther key recover` does not touch the databases. To move them to the escrowed keys as well, use
+  `growther restore` with `--escrow` and `--force`.
+- If C5 cannot open a database afterwards, stop it and do what the command printed: copy the listed
+  files back and remove the listed ones.
+- If the command stops half-way, give it again. It finishes, and names the folder with the old keys.
+- A damaged key file is replaced and kept in the same way, without `--force`.
+
+Generate the escrow pair off the C5 machine: the private key must never sit beside the blob it
+opens.
 
 ## What `growther doctor` tells you
 
@@ -206,4 +270,4 @@ growther doctor
 - A secret never travels in a policy. Your organisation's policy can say *which* keystore
   to use; it can never carry a key.
 - The device key is never written to a network folder, a roaming profile, or a synced
-  folder, and never leaves the machine except inside an escrow blob sealed to your key.
+  folder. C5 sends it off the machine only inside an escrow blob sealed to your key.

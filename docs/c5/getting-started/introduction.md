@@ -54,11 +54,17 @@ One more star is yours alone: a teal one for watching every video tutorial.
 
 ## Your data stays yours
 
-Everything C5 knows lives in a folder on your computer called `~/.growther`. It is
-encrypted, which means the files are scrambled and unreadable without your key. Your
-prompts, your files, and your API keys never have to leave your machine.
+Everything C5 knows lives in a folder on your computer called `~/.growther`. Its databases,
+which hold your chats, tasks and results, are encrypted on a new install: scrambled and
+unreadable without the key. A few files in the folder are not, such as `c5.yaml`, which holds
+your API keys; only your user account can read it. See
+[Local encryption](/c5/security/encryption) for exactly what is covered.
 
-If you ever want your data out, you can unlock and export it with one click. You own it.
+You own your data, and you can take it with you. Files can be downloaded from the
+[Library](/c5/using-c5/library), and **Ops › Audit › Export CSV** saves the audit trail as a
+spreadsheet file. For a copy of the main database that other database programs can open, an
+administrator turns off **Encrypt Repository Database** in **Settings › Storage** and presses
+**Save**.
 
 ## C5 and Mothership
 

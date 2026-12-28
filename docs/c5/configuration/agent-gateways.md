@@ -14,6 +14,61 @@ Each gateway you turn on also adds a **Config** tab with its icon (hover it to r
 such as _OpenClaw Config_ or _Hermes Config_) for its own settings file; how its optimizers
 work is in [Config tabs and optimizers](/c5/configuration/model-providers#config-tabs-and-optimizers).
 
+## Connecting a gateway
+
+1. Install the gateway and set it up with its own instructions, a model included, and start it.
+2. In **Settings › Integrations**, turn on the switch on its card. The card shows whether C5
+   reaches it.
+3. If the Hermes card says _Hermes API Server is not enabled_, click **Enable & Start Gateway**.
+   C5 cannot talk to Hermes without it. Only an administrator at the computer running C5 can.
+4. If the gateway is not at its usual address, enter its **Host** and **Port** and click **Save**.
+
+**The gateway's token.** On the same computer you normally enter nothing: C5 reads the token from
+OpenClaw's or Hermes's own settings. If yours is kept elsewhere, put it in `c5.yaml` as
+`OPENCLAW_GATEWAY_TOKEN` or `HERMES_GATEWAY_TOKEN`; see
+[Changing the file](/c5/configuration/config-files#changing-the-file).
+
+These are the options on the cards:
+
+| Option | Cards | Default | What it does |
+| --- | --- | --- | --- |
+| **Host** and **Port** | All three | `127.0.0.1`, and port `18789` for OpenClaw, `8642` for Hermes Agent, `18790` for PicoClaw | Where C5 finds the gateway. Keep it on this computer (loopback) unless you have a reason not to |
+| **Auto-Start Gateway** | All three | OpenClaw: off. PicoClaw: on. Hermes Agent: on if Hermes was on this computer when C5 first started | Starts the gateway when C5 starts, while its card is on |
+| **LLM Idle Timeout** | OpenClaw | Empty | How many seconds a model may stay silent before OpenClaw gives up on it. At least 1; 510 is recommended |
+| **Agent Timeout** | OpenClaw | Empty, which is 48 hours | The longest OpenClaw waits for an answer, in seconds. 1770 is recommended; 0 means no limit |
+| **Clarify Timeout** | Hermes Agent | Empty, which is 600 seconds | How long Hermes waits for an answer to a question it asked |
+| **Agent Timeout** | Hermes Agent | Empty, which is 1800 seconds | The longest Hermes waits for one turn of an agent |
+
+The OpenClaw and Hermes cards also open the gateway's own dashboard in the browser: **Launch** on
+the OpenClaw card, and **Launch** or **Open** on the Hermes card while Hermes is connected. The arrow
+beside the Hermes button has **Start Service** and **Stop Service** for that dashboard, for an
+administrator. The Hermes button opens the address C5 uses for the dashboard: the one in
+`HERMES_DASHBOARD_URL`, if you set it, and otherwise usually port `9119` on the gateway's **Host**.
+
+Click **Save** at the top of the tab when you are done. The card's own switch works at once,
+without **Save**.
+
+- **A new address is used at once**, without a restart. On OpenClaw, model calls that are already
+  running finish on the old gateway; other requests in progress stop with _The gateway address
+  changed_.
+- **OpenClaw's two timeouts belong below C5's own**, so that OpenClaw gives up first and C5 can try
+  again. **LLM Idle Timeout** must be less than C5's **Body Timeout** (540 seconds by default), and
+  **Agent Timeout** less than C5's **Abort Signal** (1800 seconds by default). Those two are in
+  **Settings › General**. The card warns in red when a number you entered is too high. An empty
+  field is not an error: the card only says what OpenClaw does then. Left empty, the idle timeout is
+  OpenClaw's own: none for a model on this computer, 5 minutes for a server of your own and 2
+  minutes for a cloud model.
+- **Who may change them.** Only an administrator at the computer running C5 can change the
+  address, Auto-Start and the timeouts. Others see them read-only. When a variable such as
+  `OPENCLAW_GATEWAY_URL` sets the address, the card names it and **Host** and **Port** cannot be
+  edited; see
+  [Local model servers and gateways](/c5/cli/environment#local-model-servers-and-gateways).
+
+**If the gateway does not come up.** When C5 starts OpenClaw or Hermes and it is still not running
+about three minutes later, administrators get the notification _The OpenClaw gateway did not
+start_ or _The Hermes gateway did not start_, and an email if email is set up. Start the gateway by
+hand, or look in the log for the cause. The notification closes when C5 sees the gateway running.
+
 ## Which tools your agents use
 
 <a id="your-agents-own-tools-come-first"></a>A gateway gives its agents tools of their own,
@@ -125,13 +180,7 @@ about how it works with C5:
 `c5-ping` and `c5-reader` are C5's own agents. They do not appear in your agent lists or in
 chat.
 
-**Suggestions that were removed.** Several older suggestions wrote settings that newer
-versions of OpenClaw no longer accept, and OpenClaw refuses a settings file with even one
-unknown setting in it. They are gone, and every remaining suggestion is checked against
-OpenClaw's own list of accepted settings. **Enable Loop Detection**, **Enable Auto-Update**
-and **Enable Channel Bot-Loop Protection** now change only the one setting OpenClaw still
-accepts. If OpenClaw stopped loading its settings after you applied a suggestion in an
-earlier version, see
+If OpenClaw does not load its settings file, see
 [OpenClaw ignores its settings file](/c5/troubleshooting/common-issues#openclaw-ignores-its-settings-file).
 
 ## When a gateway stops answering
@@ -170,7 +219,9 @@ sign-in, the message says so.
 
 If Hermes Agent is turned on as a coordinator and has not answered for **10 minutes**, C5
 sends the administrators a notification, _Hermes has not answered for 10 minutes_. It closes
-on its own when Hermes answers again.
+on its own when Hermes answers again. To look into it: restart Hermes on its card in **Settings ›
+Integrations**, open the Hermes **Config** tab and its **Reliability** button, and read Hermes's own
+log, `~/.hermes/logs/gateway.log`.
 
 The most common cause is a crash loop at startup caused by cached media files from earlier
 conversations. When C5 sees that pattern, it clears those files for you, at most once every

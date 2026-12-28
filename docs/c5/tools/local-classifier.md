@@ -25,11 +25,10 @@ fixed answers directly instead of writing a reply. It can use two kinds of model
 
 The built-in model runs in a process of its own, apart from C5's server, so if it crashes C5
 carries on. C5 never depends on the classifier: whenever it is off, busy, slow, unsure or
-broken, C5 asks the usual model, exactly as before.
+broken, C5 asks the usual model.
 
 Its controls are in **Settings › Classifier**, a tab of its own right after **Learning**.
-(Older versions kept them in **Settings › Learning**, as **Local Classifier**.) The tab's
-settings wait for its **Save** button — see [Saving your changes](#saving-your-changes).
+The tab's settings wait for its **Save** button — see [Saving your changes](#saving-your-changes).
 Outside the section on [a model from your providers](#a-model-from-your-providers),
 **the classifier** on this page means the built-in model.
 
@@ -167,7 +166,7 @@ To check the training mixture, see the publisher's page for the model:
 
 ## Turn the classifier off
 
-Anyone with permission to change settings can turn it off.
+An administrator can turn it off.
 
 1. Go to **Settings › Classifier**.
 2. Flip the **Enabled** switch on the **Built-in model** panel off. It is under
@@ -314,19 +313,19 @@ decision, beside the answers C5 already uses. Nothing C5 does changes. Recording
 earns the evidence its promotion gate measures (see
 [When it starts to act](#when-it-starts-to-act)); a kind left off never could. In this
 version only Task categories can act on that evidence. The other four are recorded so their
-gate line shows how well the classifier does at them. Each one's note says why it offers
-only Off and Shadow: for Tool-call safety, _Phase 0 could not tell how well it does,
-because the guardian verdicts it was scored against contradicted themselves_; Skill routing
-and Alert triage were never measured in Phase 0, C5's first measurement of the classifier.
+gate line shows how well the classifier does at them. The notes of three of them say why they
+offer only Off and Shadow. For Tool-call safety: _its accuracy could not be measured, because
+the guardian verdicts it was compared with contradicted themselves_. For Skill routing and
+Alert triage: _how well it does here was never tested_.
 If you do not want a kind recorded, set it to **Off**, and that choice is kept.
 
 **Step quality reads the step, not its grade.** It is given the agent's role, the task's
 title and the step's name, and the start and end of the step's own instruction and of its
 output — never the rubric's score it is compared with. (The instruction is what the step was
 asked to do, before C5 adds the tools to use, the quality rules learned from past reviews
-and the like, which are much the same for every step of a role.) Older versions also showed
-it the rubric's breakdown, so the gate counts only steps recorded since your install updated;
-a rating you gave an older step still counts for the reward model.
+and the like, which are much the same for every step of a role.) The gate counts only steps
+recorded this way. A rating you gave a step that an older version of C5 recorded still counts for
+the reward model.
 
 **A mode someone chose is kept.** The defaults apply only to a kind of decision nobody has
 set. If you set a kind to **Off**, it stays off. Nothing ever raises a kind into **Assisted**
@@ -497,7 +496,7 @@ gave a task, fixes that.
   way, against the answers the classifier gives now. If it fails, the kind cannot be raised
   on it, and a kind already acting on it stops acting at its next fit (nightly, or
   **Fit calibration now**) and is fitted again.
-- Nothing raises the classifier for you. Someone with permission to change settings chooses the
+- Nothing raises the classifier for you. An administrator chooses the
   mode. A raise is measured first, ahead of the measurements C5 makes in the background, and
   no other change on the card waits for it. It is judged on the newest measurement there
   is, the nightly re-check's included, so a kind the night just moved back is judged on the
@@ -573,7 +572,7 @@ account needs a sign-in method of its own. What
 counts is the administrator role, not where the browser runs: on an install bound beyond
 this machine (`GROWTHER_BIND_HOST`), an administrator signed in from another computer sees
 it too. It shows a task's categories to confirm, or a step's output to rate, with the task
-and the step it belongs to (a step recorded before this version shows neither, and the start
+and the step it belongs to (a step recorded by an older version shows neither, and the start
 and end of the whole prompt instead). It never shows what the classifier answered, so your
 answer cannot lean towards it.
 
@@ -1026,9 +1025,9 @@ records, and asks it nothing until it is turned on again._, followed by what ans
 meanwhile. The header's badge is then the built-in model's own, and the **Primary** tag and
 **Use as fallback** are not shown.
 
-**Who can.** Turning it off is open to anyone who may change settings, from a paired device
-too. Turning it on is for an administrator at the machine running C5, with a sign-in method
-of their own, as for choosing a model; anyone else sees why beside the switch, for example _Only an
+**Who can.** An administrator can turn it off, from a paired device too. Turning it on is for an
+administrator at the machine running C5, with a sign-in method of their own, as for choosing a
+model; anyone else sees why beside the switch, for example _Only an
 administrator can turn on the classifier's model._
 
 **Turning it on checks it again.** Flip the switch on and select **Save**, and C5 first judges it as it would
@@ -1085,10 +1084,9 @@ asked or has no record of its own. Turn the built-in model off to never use it._
 sentence is left out while your organisation's policy decides the built-in model's switch.)
 The last step of choosing a model shows the same line, before anything is tested.
 
-**Who can change it.** Turning it off is open to anyone who may change settings, from a
-paired device too. Turning it back on is for an administrator at the machine running C5,
-with a sign-in method of their own; anyone else sees why under the switch, for example _Only an
-administrator can use the built-in model as a fallback._ or _You can use the built-in model
+**Who can change it.** An administrator can turn it off, from a paired device too. Turning it back on
+is for an administrator at the machine running C5, with a sign-in method of their own; anyone
+else sees why under the switch, for example _Only an administrator can use the built-in model as a fallback._ or _You can use the built-in model
 as a fallback only on the machine running C5._ A change takes effect when you select
 **Save** at the top of the tab, and each one is recorded in the audit log.
 
@@ -1105,8 +1103,8 @@ built-in model need not answer in the chosen model's place (see
 
 - **Remove**, on the chosen model's panel, clears the choice at once, without **Save**, and
   drops any unsaved change about that model (its switch, **Use as fallback**, a raise judged
-  on its record). It is open to anyone who may
-  change settings, from a paired device too, whatever your organisation's policy says:
+  on its record). An administrator can do it, from a
+  paired device too, whatever your organisation's policy says:
   removing is always the safe direction. Where a kind of decision acts on the model's
   answers, C5 asks first (**Remove M?**) and says what acts there afterwards, for example
   _Task categories acts on its answers now. Removed, the built-in model acts there on its
@@ -1224,6 +1222,10 @@ Some changes go without being saved:
   rest of the visit, drops the changes it covers.
 - Setting the built-in model's switch back to off, while nothing else answers, also drops the
   mode changes made after you set it on.
+
+If somebody chooses another provider model before you save, what you set for the earlier one is
+not saved, and the card says so: _M is chosen now. What you set for the model chosen before was not
+saved: …_
 
 Leave the tab with changes unsaved, and C5 asks first, with **Save** and **Discard**, as it
 does on the other tabs.
@@ -1520,7 +1522,7 @@ blocks. The rest are never asked._
 
 ### Analytics › Classifier and Labs › Classifier
 
-Two more tabs show the classifier's record in detail. Both need permission to view Settings,
+Two more tabs show the classifier's record in detail. Both are for administrators,
 and both show the built-in model's record, with the same **Whose answers** choice as Ops
 while a model from your providers is chosen.
 
@@ -1578,7 +1580,7 @@ At the bottom are **Full Terms of Service**
 ([growther.si/t=models](https://growther.si/t=models)), **Third-party notices** (the licences of
 everything C5 ships or downloads), **Turn off the local classifier…** (**Turn off the built-in
 model…** while a model from your providers is chosen) and **Close**. That button is offered to
-someone who may change settings, while the built-in model is on and not locked by policy.
+an administrator, while the built-in model is on and not locked by policy.
 Reading the Terms asks you to accept nothing.
 
 In short, section 14 says: C5 downloads these models from Hugging Face only while the feature
@@ -2208,8 +2210,7 @@ classifier** off there and v319 leaves it alone. See
 [Going straight back to v319](../getting-started/updating.md#going-straight-back-to-v319).
 
 **The switch is greyed out.**
-Hover or tap it. _Changing this needs permission to edit settings._ means you need that
-permission. _This machine cannot run the local classifier._ means the machine is unsupported.
+Hover or tap it. _To change this, ask an administrator._ means that only an administrator can. _This machine cannot run the local classifier._ means the machine is unsupported.
 A **Managed** lock means your organisation's policy decides.
 
 **There is no Delete button.**
@@ -2286,8 +2287,8 @@ paired device, or as an account that is not an administrator, it cannot be turne
 
 **There is no Use as fallback switch, or it is greyed out.**
 It is shown only while a model from your providers is chosen and turned on and the built-in
-model is on. Greyed out, the line under it says why: your organisation's policy sets it, you
-need permission to edit settings, or turning it on needs an administrator at the machine.
+model is on. Greyed out, the line under it says why: your organisation's policy sets it, an
+administrator has to change it, or turning it on needs an administrator at the machine.
 See [Use as fallback](#use-as-fallback).
 
 ## Related

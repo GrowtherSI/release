@@ -15,39 +15,67 @@ You do not need to change most of these. C5 works sensibly out of the box.
 
 | Area              | What it controls                                             |
 | ----------------- | ------------------------------------------------------------- |
-| **General**       | Basic behavior and appearance, and how tasks are run.         |
-| **Tools**         | Which tools agents may use, and the limits on them. Only an administrator can change it. |
+| **General**       | How agents run: motion on the screen, how tasks are reviewed and reworked, schedules, the job queue, how many agents work at once, and timeouts. |
+| **Tools**         | Whether and how agents use tools: computer control, sandboxing and data-loss limits. Only an administrator can change it. |
 | **Extensions**    | MCP servers, web search, which tools agents may run without asking, and what changes once work has read untrusted content. |
-| **Guardrails**    | Hard limits agents cannot cross.                              |
-| **Autonomy**      | How much your agents may do without asking you.               |
-| **Budget**        | Spending caps and warnings.                                   |
-| **Learning**      | How much C5 adapts from your usage.                           |
+| **Guardrails**    | Content safety, which websites agents may open, and limits on computer control. Only an administrator can change it. |
+| **Autonomy**      | When agents act alone and when they ask a person: thresholds, overrides and escalations. |
+| **Budget**        | Spending caps, limits for each task, and which background features may use tokens. |
+| **Learning**      | How C5 tunes itself: experiments, prompt improvement and the retrospective loop. |
 | **Classifier**    | The small model that answers C5's routine questions (its built-in model is on by default). |
-| **Alerts**        | When and how C5 tells you something happened.                 |
+| **Alerts**        | Where alerts go (the notification email address is here), which events notify you, and sounds. |
 | **Voice**         | Speech-to-text and text-to-speech providers, including the built-in ones. |
-| **Communications**| How C5 reaches you — email and other channels.                |
+| **Communications**| Letting people you name talk to an agent from Discord.        |
 | **Access**        | Who can use this C5, UI feature & page locks (RBAC), and gateway restrictions. |
 | **Remote Control**| Reaching this C5 from a phone or another computer, and the paired devices. |
-| **Enterprise**    | Managed policy, directory sign-in, secrets custody, audit shipping, storage. |
+| **Enterprise**    | Managed policy, directory sign-in, secrets custody, audit shipping, retention and storage. |
 | **Locations**     | The folders agents work in, your code folders, and the folders memory search reads. |
-| **Storage**       | Your data, its encryption, and export.                        |
-| **System**        | Ports, paths, and how C5 runs on this machine.                |
-| **Integrations**  | Model providers, agent gateways and GitHub backups, and their keys. |
+| **Storage**       | Where C5 keeps its data, its encryption, its backups, and how long records are kept. |
+| **System**        | Updates, starting with your computer, restart and quit, what you share, and running setup again. |
+| **Integrations**  | Turning model providers and agent gateways on, the order C5 tries them in, and GitHub backups. |
 | **Config**        | One tab for each gateway or model provider you turn on, with that provider's icon. Hover it to read its name, such as _OpenClaw Config_. |
 
 The tabs appear in this order. The **Config** tabs come last, and only for providers that
 are turned on in **Integrations**; see
 [Config tabs and optimizers](/c5/configuration/model-providers#config-tabs-and-optimizers).
 
+**Who can change them.** Settings is for administrators. **Settings › Access** has no switch that
+opens it to anyone else. An administrator at the machine running C5 can change every area.
+
+On a phone or tablet paired through Remote Control, an administrator can change the everyday
+settings. The ones that can be changed only at the machine are greyed out there, with the reason, or not
+shown; see [Settings only an administrator can change](/c5/security/permissions#settings-only-an-administrator-can-change).
+
+If a tab says _You can view these settings. To change one, ask an administrator._, your account may
+only look. Menus, searches, links and explanations still work.
+
 ## The ones worth setting early
 
 ### Integrations
 
-You have to set this up before anything works. Add at least one model and its key. See
-[Model providers](/c5/configuration/model-providers).
+You have to set this up before anything works. Add at least one model provider:
 
-A gateway's **Host** and **Port** on the **OpenClaw**, **Hermes Agent** and **PicoClaw**
-cards can also be set in `c5.yaml` or the environment (`OPENCLAW_GATEWAY_URL`,
+1. Open **Settings › Integrations** on the machine running C5.
+2. For a paid provider, put its key in first. An administrator clicks **Open Config** at the top
+   of the tab, which opens `c5.yaml`, C5's settings file, in a text editor. Type the key after its
+   name, which the provider's card shows, and save the file. A model server on your own computer,
+   such as Ollama or LM Studio, needs no key: just start it.
+3. Turn on the switch on the provider's card. It takes effect at once, without **Save**. A paid
+   provider cannot be turned on while its key is missing.
+
+The steps in full are in [Adding a provider](/c5/configuration/model-providers#adding-a-provider).
+
+**Coordinator Priority**, on the same tab, is the order C5 tries your providers and gateways
+in, and **Fast Failover** under it is how long C5 keeps retrying one before it moves to the
+next; see [When a model is unavailable](/c5/agents/model-routing#when-a-model-is-unavailable).
+For the providers themselves, see [Model providers](/c5/configuration/model-providers).
+
+Addresses, **Host** and **Port**, model arguments and **Auto-Start** can be changed only by an
+administrator at the machine running C5. Anyone else, and any paired phone or tablet, sees them
+read-only.
+
+A new **Host** or **Port** for a gateway is used as soon as you save it, with no restart. They
+can also be set in `c5.yaml` or the environment (`OPENCLAW_GATEWAY_URL`,
 `HERMES_GATEWAY_URL`, `HERMES_DASHBOARD_URL`, `PICOCLAW_GATEWAY_URL`). While one is set, the
 card shows that address, the fields it sets are locked, and a note names the variable — for
 example *Host and port are set by HERMES_GATEWAY_URL (c5.yaml or the environment C5 was
@@ -73,40 +101,58 @@ start (see [Extensions](#extensions)). See
 
 ### General: motion and animations
 
-**Settings › General** opens with a card of three controls for how much the screen moves.
-They save with the tab's **Save** button.
+**Settings › General** (headed **General Configurations**) opens with a card of three
+controls for how much the screen moves. They save with the tab's **Save** button and apply to
+everyone who uses this C5: other people's screens follow within about a minute.
 
-| Control | What it does |
-| --- | --- |
-| **Reduce Motion** | For comfort, and for slower machines. On, it turns off the 3D animations and the charts' entrance animations, switches the Sidebar and Chat metrics carousels to **Fade**, and slows the indicators that wait for data. **Off** by default |
-| **3D Animations** | The sign-in screen's flock, the chat particles, the Tags page's planets and the Dashboard's Memory Vectors. Turn it off to spare the graphics card. While **Reduce Motion** is on, it is off and greyed out |
-| **Carousel Transition** | How the Sidebar and Chat metrics carousels move from one metric to the next: **None** (the metric disappears for half a second, then the next one appears), **Fade**, or **Slide**, the default. **Slide** cannot be chosen while **Reduce Motion** is on |
+| Control | What it does | Default |
+| --- | --- | --- |
+| **Reduce Motion** | For comfort, and for slower machines. On, it turns off the 3D animations and the charts' entrance animations, switches the Sidebar and Chat metrics carousels to **Fade**, and slows the indicators that wait for data | Off |
+| **3D Animations** | The sign-in screen's flock, the chat particles, the Tags page's planets and the Dashboard's Memory Vectors. Turn it off to spare the graphics card. While **Reduce Motion** is on, it is off and greyed out | On |
+| **Carousel Transition** | How the Sidebar and Chat metrics carousels move from one metric to the next: **None** (the metric disappears for half a second, then the next one appears), **Fade** or **Slide**. **Slide** cannot be chosen while **Reduce Motion** is on | **Slide** |
 
 Turn **Reduce Motion** off again and the carousel goes back to the transition you had
 before.
 
+**Always reduce motion in this browser**, below the card, is only for you and only in the
+browser you are using. It acts at once, without **Save**, needs no permission, and holds even
+when **Reduce Motion** is off for everyone. The same switch is in your own **Profile**, which
+you open from your picture.
+
 ### General: the Tasks panel
 
-Under that card, above **Schedules**, is the **Tasks** panel: how orchestration works a
-task. It saves with the tab's **Save** button.
+Next comes the **Tasks** panel: how orchestration works a task. It saves with the tab's
+**Save** button.
 
 The switches, in order:
 
-| Control | What it does |
-| --- | --- |
-| **Create Sub-Tasks** | Whether orchestration may split a task into sub-tasks that wait for your approval. **Off** by default (_Off — tasks never split_); on, it reads _On — sub-tasks await approval_. See [Sub-tasks](/c5/using-c5/productivity#sub-tasks) |
-| **LLM Preemption** | Whether a chat request may stop long-running background work to free a slot on your hardware, instead of running on top of it |
-| **Human-in-the-Loop (HITL)** | **Require approval for DB writes**: agents ask a person before they write to the database |
-| **Execution Observability** | **Enable Global Telemetry Broadcast**: streams agents' live reasoning to the screen. Turning it off saves bandwidth with many agents running |
+| Control | What it does | Default |
+| --- | --- | --- |
+| **Create Sub-Tasks** | Whether orchestration may split a task into sub-tasks that wait for your approval. Off reads _Off — tasks never split_; on reads _On — sub-tasks await approval_. See [Sub-tasks](/c5/using-c5/productivity#sub-tasks) | Off |
+| **LLM Preemption** | Whether a chat request may stop long-running background work to free a slot on your hardware, instead of running on top of it | On |
+| **Execution Observability** | **Enable Global Telemetry Broadcast**: streams agents' live reasoning to the screen. Turning it off saves bandwidth with many agents running | On |
 
 And the limits under them:
 
-| Control | What it does |
-| --- | --- |
-| **Automated Review Threshold** | The lowest score, from 50% to 100%, that passes C5's automated review of a task. Lower scores send the work back for rework. It only applies to tasks with **Automated Review** on |
-| **No-Progress Rework Limit** | How many reworks in a row may come back unchanged, with the same review, before C5 stops trying (1–10; 2 is recommended) |
-| **Task Max Rework Attempts** | How many rework rounds a task may go through before C5 moves it on (1–50; 3–15 is recommended) |
-| **Telemetry Retention** | How long agents' detailed reasoning logs are kept: 1, 3, 7, 14 or 30 days |
+| Control | What it does | Default | Range |
+| --- | --- | --- | --- |
+| **Agent Activity Log Retention** | How long agents' detailed reasoning logs are kept | 1 day | 1, 3, 7, 14 or 30 days |
+| **Automated Review Threshold** | The lowest score that passes C5's automated review of a task. It only applies to tasks with **Automated Review** on | 90% | 50–100% |
+| **Task Max Rework Attempts** | How many times a task may go back for rework in all | 8 (3–15 is recommended) | 1–50 |
+| **Same-Defect Rework Limit** | How many times C5 reworks the same defect before it changes its approach | 3 | 1–20 |
+| **Same-Defect Changes of Approach** | How many new approaches C5 tries on one defect before it asks you. At **0** it asks you at the limit above, without trying another approach | 2 | 0–10 |
+| **No-Progress Rework Limit** | How many reworks in a row may come back unchanged, with the same review, before C5 stops trying | 2 (3–4 for hard tasks) | 1–10 |
+
+**How the review score is used.** The Team Lead is told the score it has to reach. Work it
+passes with a lower score goes back for rework. That counts as one defect however the reviews
+are worded, so the two **Same-Defect** limits usually end it before **Task Max Rework
+Attempts** does; the task then waits for your decision, with the score. A review that gives no
+score is judged by its verdict alone, and a high score never rescues work the review failed.
+
+**When a task runs out of attempts.** C5 reviews the work one last time and, if it still does
+not pass, asks you to decide. The task's window then also offers **Retry Rework**, which gives
+the agent at least one more attempt, with stricter instructions, and answers the open question.
+It needs **Edit** on **Sidebar: HITL Button & Modal** in **Settings › Access**.
 
 **Configure** on a notification that a task reached its rework limit, and the **Settings**
 link where a task offers to retry its rework, both open this panel.
@@ -129,28 +175,64 @@ Sub-Tasks** on first if that work should create tasks (see
 
 Tasks you create yourself, including from [Chat](/c5/using-c5/chat), are never sub-tasks.
 
+### General: Schedules
+
+The **Schedules** panel holds the switch for all scheduled work, and decides what happens to
+its finished cards.
+
+| Control | What it does | Default |
+| --- | --- | --- |
+| **Run Schedules** | Off, nothing scheduled starts: repeating schedules skip the runs they miss, and a one-time schedule that came due runs once you turn it back on. Work that already started carries on. See [Pausing and stopping](/c5/using-c5/schedules#pausing-and-stopping) | On |
+| **Pruning**, for **Scheduled Requests** and for **Scheduled Tasks** | How often C5 clears finished scheduled cards off the board: **Never**, **Daily** (11:59 PM), **Weekly** (Sunday, 11:59 PM) or **Monthly** (the last day of the month, 11:59 PM), by the clock of the machine running C5 | **Weekly** |
+| **Archive** or **Delete** | Where the cleared cards go. **Delete** moves them to the **Deleted** column, where you can restore them | **Archive** |
+| **Weekly ROI**, **Monthly ROI**, **Quarterly ROI**, **Yearly ROI** | Switches the [ROI trackers](/c5/using-c5/schedules#roi-trackers-system-audits) on and off. They act at once, without **Save**. Only an administrator or the tracker's owner can switch one, and only in the **Default** workspace, where the trackers belong. None runs while **Run Schedules** is off | |
+
+Pruning never touches a locked card, a card that is still being worked on, or work that no
+schedule made. Saving a new choice clears nothing by itself: the cards go at the next time you
+chose, or when C5 is next running after it.
+
+### General: Durable Queue
+
+How C5 handles work that stalls or fails. The defaults suit most installs.
+
+| Control | What it does | Default | Range |
+| --- | --- | --- | --- |
+| **Stalled Job Timeout** | How long a job may go without a sign of life before C5 takes it back and runs it again | 10 minutes | 2–60 |
+| **Max Job Retries** | How often a failed job is tried again. It also limits how often one step of a task is retried, and how often it may be left unfinished, before it fails | 4 | 1–10 |
+| **Chat Stream Retry Limit** | How often C5 tries again when a chat reply breaks off | 3 | 1–20 |
+
 ### General: how many agents run at once
 
-Further down **Settings › General**, under **Adaptive Parallel Agents**, two sliders say
-how many task steps may run at the same time:
+Under **Adaptive Parallel Agents**, two sliders say how many task steps may run at the same
+time:
 
-- **Concurrent Agents** counts steps served by local models and by gateways (OpenClaw,
-  Hermes Agent, PicoClaw). This is the allowance every C5 has.
-- **Cloud Concurrent Agents** counts steps served by paid providers. It only takes effect
-  while a paid provider is **first** in **Task Priority** (**Settings › Integrations ›
-  Coordinator Priority**); while a paid provider is merely connected, it limits C5's cloud
-  requests but adds no running agents, and the card says so. With a paid provider first,
-  both allowances add up: **1** local and **2** cloud lets three steps run at once.
+| Slider | What it counts | Default | Range |
+| --- | --- | --- | --- |
+| **Concurrent Agents** | Steps served by local models and by gateways (OpenClaw, Hermes Agent, PicoClaw) | 1 | 1–16 |
+| **Cloud Concurrent Agents** | Steps served by paid providers | 15 | 0–50; **0** reads **Off** |
 
-Each slider has a **Manual** switch. Off, C5 raises and lowers the number itself, backing
-off when a provider slows down or returns errors and probing up again when it recovers;
-the slider then shows the live value. On, your number is the fixed ceiling. Setting the
-cloud allowance to zero stops it adding agents, but does not stop C5 using the paid
-provider for the steps it is first for.
+The switch on each card says who sets the number:
+
+- **Fully-Auto** (on, the default): the slider is your upper limit, and C5 sets the live limit
+  itself. It starts at 1 and grows, backs off when a provider slows down or returns errors, and
+  grows again when it recovers. The live limit is written beside the slider, and you can move
+  the slider at any time.
+- **Manual** (off): C5 runs up to exactly the number you set.
+
+**Cloud Concurrent Agents** cannot be used until a paid provider is connected. It adds running
+agents only while a paid provider is **first** in **Task Priority** (**Settings › Integrations ›
+Coordinator Priority**); until then it only limits C5's cloud requests, and the card says so.
+With a paid provider first and a local model or gateway also in that list, both allowances add
+up: **1** local and **2** cloud lets three steps run at once.
+
+Set to **Off**, it adds no agents for cloud models. A paid provider that is first in **Task
+Priority** still does the work, within **Concurrent Agents**.
+
+Each card has its own timeline of how its limit moved. The advice on the local card is learned
+from local work only.
 
 Until you save a number (or C5 has measured your machine once a model provider is set
-up), **Concurrent Agents** shows **1**, the number C5 really runs. Saving another tab does
-not write a value you never chose.
+up), **Concurrent Agents** shows **1**, the number C5 really runs.
 
 The **LLM Queue** badge on [Productivity](/c5/using-c5/productivity#the-llm-queue-badge)
 shows both allowances in use, each behind a server or cloud icon.
@@ -158,14 +240,76 @@ shows both allowances in use, each behind a server or cloud icon.
 A queued card's tooltip shows its real place in line: **Next in line.** or **Number 3 in
 line.**
 
+### General: Platform Resilience & Recovery
+
+How long C5 waits for a model before it gives up on a call. Raise these if long jobs on a slow
+model are cut off.
+
+| Control | What it does | Default |
+| --- | --- | --- |
+| **Header Timeout** | How long to wait until a reply starts | 540 seconds |
+| **Body Timeout** | The longest gap between two parts of a reply | 540 seconds |
+| **Abort Signal** | How long a whole request may take | 1800 seconds |
+
+There is no "no limit": **0** or a blank field saves the default.
+
+If you use OpenClaw, keep **Body Timeout** above its **LLM Idle Timeout** and **Abort Signal**
+above its **Agent Timeout**, or C5 stops while OpenClaw is still working; a warning under the
+field tells you. OpenClaw allows 48 hours when its **Agent Timeout** is not set, so set one, below
+C5's **Abort Signal**, under **Settings › Integrations › OpenClaw**. **Save** asks you to confirm
+only when your change makes C5 stop before OpenClaw does, or sooner than it did.
+
 ### Budget
 
 Set a spending limit on your first day. It is the cheapest mistake-insurance available.
-The Budget tab is also where you track progress toward self-improvement milestones like
-the Retrospective Loop (50 tasks) and Reward Model Promotion (100 tasks).
-See [Budgets & costs](/c5/using-c5/ops).
+**Settings › Budget** (headed **Budget Governance**) saves with its **Save** button.
+[Budgets & costs](/c5/using-c5/ops) explains how the limits count and what happens when you reach one.
 
-Its **Retrospective Loop** switch, like the loop's schedule and token cap on the **Learning**
+#### Spending limits
+
+| Control | What it does | Default | Range |
+| --- | --- | --- | --- |
+| **Hard Budget Cap** | What all paid work together may cost in a period: tasks, chat, scheduled requests and background work. Set the **Spend Limit**, then daily, weekly, monthly or yearly and the day it starts again. The panel shows what has been used and when it resets | On, $10 a month from the 1st | 0 is no limit |
+| **At the limit** | What the cap does: **Block** stops paid work, **Notify** only tells you | **Block** | |
+| **Voice Spending Limit** | The same for speech, counted apart. **0** leaves only the free voices. **Per-person limit** is optional. Administrators only | On, $10 a month | |
+| **Max Tokens per Task** | How many tokens one task may use | 500,000 | 10,000–10,000,000 |
+| **Max Duration per Task** | The working time of all agents on a task, added up. Waiting does not count | 240 minutes | 10–1,440 |
+| **Max Cost per Task** | What one task may cost. Work on local models costs nothing | $5 | $0–$1,000 |
+| **Token**, **Duration** and **Cost Retry Overage** | How far past those three limits a task may go once it has been sent back for rework | 20% each | 0–100% |
+| **Tool Use Overage** | What happens to a task at one of its own limits: **Block Task** pauses it until somebody lets it continue, **Disable Tools** lets it go on without tools. The Hard Budget Cap does not use it: there a step keeps its tools, and the task pauses after that step | **Block Task** | |
+
+Each per-task limit and each overage has its own button, **Block** (the default) or **Notify**.
+The
+ranges for them are what the arrows of each box step through; you can type a number outside them.
+**0** is no limit for the **Hard Budget Cap** only: for a task it leaves nothing to use. An empty or
+negative amount is refused.
+
+**Rate-Limited Tool Use**, further down, only lists the agents whose tool calls are limited. You
+set that on the agent's card in **Fleet › Roster**.
+
+#### What may use tokens in the background
+
+The **System-Level Prompting** switches turn off features that call a model on their own.
+
+| Switch | What it does | Default |
+| --- | --- | --- |
+| **Analyze Notifications** | Lets the agent button in the notification panel review your notifications. It runs only when you press it | On |
+| **Auto-Calibration** | At the next start, sends up to 36 short test prompts to your main agent's model to learn how many it takes at once, then switches itself off. A cloud provider bills them | On |
+| **Background Analysis** | For a sample of finished steps, predicts the quality score beside the usual one, without replacing it. C5 turns it on by itself at the [Reward Model milestone](/c5/using-c5/ops#self-improvement-milestones), unless somebody turned it off | Off until then |
+| **Factorial Experiments** | Quietly re-runs a sample of finished steps to compare prompts. See [Labs](/c5/using-c5/labs) | On |
+| **Intent Wizard** | Checks a new task's description and offers a clearer one. Off, it is off for everyone, in Chat and in the task window | On |
+| **Metacognitive Reviews** | Turns what finally worked in a difficult task into a new skill, and once a day rewrites skills that score poorly. It also suggests agents for skills that work well, in a notification to administrators; it assigns none itself | On |
+| **Prompt Optimizer** | When nothing else is running, rewrites the prompt of a role whose work scores poorly and tests it. A better one waits for an administrator in [Labs › Review](/c5/using-c5/labs#review) | On |
+| **Reward Model Promotion** | Lets a role use its learned scores once they agree with people's reviews. Needs **Background Analysis** on and its [milestone](/c5/using-c5/ops#self-improvement-milestones) | Off |
+| **Retrospective Loop** | Studies failed tasks and proposes review rules. It switches itself on at its [milestone](/c5/using-c5/ops#self-improvement-milestones), and cannot be turned on before | Off until then |
+| **Guardian Vetting** | The guardian's check of agents' tool calls. Off, the [hard-deny list](/c5/security/guardrails#4-the-hard-deny-list) still applies, and you are asked more often (see [When Guardian Vetting is off](/c5/security/guardrails#when-guardian-vetting-is-off)). Only an administrator can change it | On |
+| **Self-Learning Pipeline** | Learns from finished work which agents and plans go well together. Off, it stops collecting and keeps what it has. Only an administrator can change it | On |
+| **Skill Validation** | Has a model take a second look at a skill the security scan flagged | On |
+
+The sample for **Background Analysis** and **Factorial Experiments** is the **Shadow Run Sampling
+Rate** on the **Learning** tab.
+
+The **Retrospective Loop** switch, like the loop's schedule and token cap on the **Learning**
 tab, needs **Edit** on **Sidebar: HITL Button & Modal** in **Settings › Access**; without it
 the switch is greyed out with _Needs the HITL edit permission (Settings › Access)._
 
@@ -174,43 +318,120 @@ the switch is greyed out with _Needs the HITL edit permission (Settings › Acce
 Decide how much your agents may do on their own. Start cautious. As you learn what C5
 does well, loosen it.
 
-Under **Global Rules**, **State Machine HITL Decay** is **Off** by default: a recipe step
-that waits for a person's approval asks every time. On, a step that people have approved
-as many times in a row as the **State Machine HITL Decay Threshold** (5 by default) stops
-asking, for every later run, whatever its input. Only an administrator, at the machine
-running C5, can change either; anyone else sees them greyed out, with _Only an
-administrator can change the HITL decay threshold._
+**Settings › Autonomy** is headed **Autonomy Policies**. The settings in the first table save with
+the tab's **Save** button. Work type thresholds, agent overrides and escalations save as soon as you
+change them. Controls you may not change are held back, with a line saying who can change them.
 
-See [Permissions](/c5/security/permissions).
+| Control | What it does | Default | Range |
+| --- | --- | --- | --- |
+| **State Machine HITL Decay** | Lets a recipe step stop asking for a person's approval once people have approved it often enough in a row. Administrators only | Off | |
+| **State Machine HITL Decay Threshold** | How many approvals in a row that takes. Administrators only | 5 | 1–20 |
+| **Forensic Autopsy Protocol** | When an agent's recent scores drop too low, C5 looks for the cause and proposes a review rule | Enabled | |
+| **Autopsy Cooldown (minutes)** | The shortest time between two autopsies of the same agent. Whatever you set, an agent gets at most 3 in 2 hours | 10 | 1–60 |
+| **Prefetch Engine** | Fetches documents a step is likely to need before it starts | Enabled | |
+| **Prefetch Timeout (ms)** | How long that may take before the step starts without them | 2,000 | 500–5,000 |
+| **Inline Token Cap** | How much of what was fetched goes straight into the step's instructions. Anything longer is attached as a note | 800 | 200–3,000 |
+
+With **State Machine HITL Decay** off, a recipe step that waits for a person's approval asks every
+time. On, a step that has been approved often enough stops asking, for every later run, whatever
+its input. Approvals given before you turned it on count too, so a step may be skipped at once.
+Only an administrator, at the machine running C5, can change it or its threshold; anyone else
+sees them greyed out, with _Only an administrator can change the HITL decay threshold._
+
+#### Work types, overrides and escalations
+
+- **Work Type Thresholds** lists the kinds of work C5 recognises, such as `code-execute` or
+  `financial-action`. For each, choose the **Required Min Level** an agent needs, from **Level 1
+  (Tools)** to **Level 5 (Deploy)**, and under **Conflict Resolution** what happens to an agent
+  below it: **Downgrade** lets it work with limits, **Block Task** stops the step. **Custom
+  Guardrail Overlay (Optional)** is the text a downgraded agent is given; it saves when you leave
+  the box.
+- **Agent Overrides** decides for one agent and one work type. **Block Task** stops that agent from
+  doing that work whatever its level. **Downgrade Request** applies when the agent is below the
+  level, in place of what the work type says. Pick the agent, the work type and the resolution,
+  then click **Add Override**; **Remove** takes it away.
+- **Escalation Notifications** lists the steps that were blocked or downgraded this way. For a
+  blocked step you can **Swap Agent & Restart**, or raise the agent's level and restart. Raising
+  lasts until C5 restarts, and above Level 3 it is an administrator's decision; to allow the work
+  for good, change the threshold. For somebody who may not do this the buttons are greyed out and say
+  who can. If an agent override is what blocks the work, change it under
+  **Agent Overrides** instead. The buttons are there only while the step is still held. **Dismiss Action** clears the entry and changes nothing else.
+
+See [Permissions](/c5/security/permissions) for the levels themselves.
 
 ### Tools
 
-**Settings › Tools** is for administrators. For anyone else every setting on it is greyed out (the read-only list of
-rate-limited agents at the foot of the tab is not), with
-_Only an administrator can change tool settings._ under the heading, and the
-administrator-only cards named below are hidden. Two things on it are worth setting early:
+**Settings › Tools** is for administrators, at the machine running C5. For anyone else, and on
+a paired phone or tablet, every setting on it is greyed out, with the reason under the
+heading (for a member, _Only an administrator can change tool settings._), and the cards
+marked _admin_ below are hidden. Only the read-only list of rate-limited agents at the foot
+of the tab stays.
 
-- **Authorize-Use Timeout**, in the **Tool Use** panel: how long, in seconds, a request for
-  your approval waits (120 by default). When it passes, the task's run pauses and the task
-  waits in **To do** until someone answers; an answer given later still counts, even after
-  C5 restarts. A request in chat that nobody answers is not run, and the agent is told it
-  timed out rather than that you refused it. Scheduled requests, and
-  Hermes Agent and PicoClaw using C5's tools, never wait: an action that needs approval is
-  refused at once, with a notification saying what to grant.
-- **Who owns tasks that arrive from outside.** Every task belongs to a person, and
-  C5 does not create one it cannot give an owner. A `/c5 task` sent by an outside chat
-  participant belongs to the C5 account linked to them on the **Chat interceptor account
-  links** card; a participant with no link cannot create tasks. A task Hermes Agent or
-  PicoClaw creates through C5's tools belongs to the person chosen under **Who owns the
-  tasks it creates**, below **Serve C5's tools to Hermes and PicoClaw (MCP)** on the
-  **Egress gateway** card. It reads **Nobody (refuse task requests)** until someone is
-  chosen. The owner saves as soon as you choose it, and a participant's link as soon as you
-  press **Link** (or **Remove**), without **Save**.
+Changes wait for **Save**, except on the cards marked _admin_: those save each choice as you
+make it. A line in amber under the heading says when saving will, or may, restart OpenClaw,
+which interrupts its running turns. A setting your organisation's policy decides shows
+**Managed** or cannot be changed; if a policy locked it while the page was open, **Save**
+says _Not saved: …_ and keeps your other changes. If the settings cannot be read, the tab
+says _Could not load tool settings._ with **Try again** in place of the form.
 
-Every switch on the tab — the root terminal, the workspace boundary, diff-only edits, the
-System Control defaults, tool escalation — shows what C5 actually enforces, including a
-setting saved long ago in another form (such as "TRUE" or "yes"), and saving another tool
-setting never writes a different value back.
+**Tool Use** turns tools on or off for all agents together. It is **ON** on a new
+installation.
+
+- **ON**: every agent may use tools, within your permissions.
+- **OFF**: C5 gives no agent a tool, in chats, tasks, schedules or messages from other apps,
+  and an agent added later gets none either. Work that is running goes on without tools.
+  OpenClaw, Hermes Agent and PicoClaw also have tools of their own; C5 tells them not to use
+  those, but cannot enforce it. A stuck run is not handed to OpenClaw's own swarm either: its
+  task waits as **Blocked** with a sign-off.
+- **Custom** lights up by itself when agents differ. Point at it to see which ones, and set
+  each agent under **Fleet › Roster**.
+
+To change it, choose **ON** or **OFF**, confirm with **Set All ON** or **Set All OFF**, then
+press **Save**. To let one agent use tools while it is **OFF**, switch that agent on in
+**Fleet › Roster**; the others stay off. If the tab says that agents added later will be on,
+choose **OFF** again and save.
+
+The rest of the **Tool Use** panel:
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| **Authorize-Use Timeout** | 120 seconds | How long a request for your approval waits, from 5 to 3600 seconds. A number outside that range is brought into it. See below |
+| **Tool & Web Escalation** | Off | Lets an agent that lacks a tool ask you for a free web resource or a restricted local tool, System Control included (see [When an agent lacks a tool](/c5/security/permissions#when-an-agent-lacks-a-tool)) |
+| **FFmpeg location** | Empty | The full path of the `ffmpeg` program C5 makes videos with. Empty, C5 looks in the usual places. A path that is not an `ffmpeg` program is refused, with the reason |
+| **Chat** | None ticked | The kinds of request that may turn System Control on for the task a chat creates: general, bug, research, coding, data, design, docs, review, test and devops. Greyed out until **System Control** is on here and **Chat context-aware default** is on in **Settings › Guardrails** |
+| **System Control** | Off | Lets agents see the screen and use the mouse and keyboard of the computer C5 runs on. It can be turned on only while **Tool Use** is not **OFF**, and off at any time. The panel under it shows how it stands. See [Computer use](/c5/tools/computer-use) |
+
+When the **Authorize-Use Timeout** passes, the task's run pauses and the task
+waits in **To do** until someone answers; an answer given later still counts, even after
+C5 restarts. A request in chat that nobody answers is not run, and the agent is told it
+timed out rather than that you refused it. Scheduled requests, and
+Hermes Agent and PicoClaw using C5's tools, never wait: an action that needs approval is
+refused at once, with a notification saying what to grant.
+
+The other settings on the tab:
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| **Egress Data-Loss Prevention** | **Redact**, while **Block PII Exfiltration** is on in **Settings › Guardrails** | Checks what agents send to their tools for keys, tokens and private keys. **Off** checks nothing, **Warn** only records, **Redact** masks the value, **Block** refuses the call. In tasks and schedules **Redact** refuses the call too. See [Data protection](/c5/security/data-protection) |
+| **Scan PII** | On, set by **Guardrails > Block PII** | Also looks for personal data. While that guardrail is on, the switch stays on here and cannot be moved |
+| **Command network confinement** _(admin)_ | On | Commands agents run reach the network only through C5. Turning it off asks first. See [Egress gateway](/c5/security/egress-gateway#run_command-is-confined-by-default) |
+| **Egress gateway** _(admin)_ | Routing and gateway on **Auto** | Applies your network rules to the agent gateways, and can offer C5's tools to Hermes Agent and PicoClaw. Every control on the card is in [Egress gateway](/c5/security/egress-gateway#the-settings) |
+| **Chat interceptor account links** _(admin)_ | None | Which C5 account an outside chat participant's tasks belong to (below) |
+| **Supplement Gateway with C5 Tools** | On | Gives OpenClaw's agents C5's own tools, for models that can call tools. It does not reach Hermes Agent or PicoClaw; for those, use the **Egress gateway** card |
+| **Enforce Unified Diff** | Off | Tells the agents that carry out a task's steps to change files with a patch instead of writing the whole file again. It is an instruction to them, not a lock |
+| **Strict Path Boundary (chroot)** | On | C5's file tools refuse a path outside the **Agent Working Folder**, your **Development Folders** and the task's code directory |
+| **Enable Root Level Terminal** | Off | Off, C5 refuses a command that uses `sudo` or another way to become root. On removes that check only: `sudo` still cannot run inside the sandbox, on a Mac or on Linux with bubblewrap |
+| **Summarise Untrusted Files Without AI** | On | What happens to a file from the web when you have no model without tools (below) |
+
+**Who owns tasks that arrive from outside.** Every task belongs to a person, and
+C5 does not create one it cannot give an owner. A `/c5 task` sent by an outside chat
+participant belongs to the C5 account linked to them on the **Chat interceptor account
+links** card: type the **Participant id**, choose the account and press **Link**. A
+participant with no link cannot create tasks. A task Hermes Agent or
+PicoClaw creates through C5's tools belongs to the person chosen under **Who owns the
+tasks it creates**, below **Serve C5's tools to Hermes and PicoClaw (MCP)** on the
+**Egress gateway** card. It reads **Nobody (refuse task requests)** until someone is
+chosen.
 
 **Summarise Untrusted Files Without AI** is on by default. A picture or document that came
 from the web, or was touched by work that read untrusted content, is analysed only by a model
@@ -241,16 +462,39 @@ until you **Start a fresh conversation**. See
 
 ### Extensions
 
-**Settings › Extensions** lists your MCP servers (extensions). Only an administrator can add
-one, turn one on or off, or remove one. A new extension is installed **paused**: C5 saves it
-but does not start it, and its row says _Paused. A new extension does not start until an
-administrator turns it on._ Installing one again with a different command, arguments or keys
-pauses it again. An administrator can also choose each extension's **OS sandbox**: **Not
-sandboxed** (the default), **Sandboxed** (it cannot read C5's settings or your saved
-credentials, and writes only to its own folder) or **Sandboxed, offline** (no network
-either). Many extensions that read your files will not work sandboxed, and one that cannot
-be sandboxed on this machine is not started at all. These controls act at once, without
-**Save**. See [MCP servers](/c5/tools/mcp-servers).
+**Settings › Extensions** lists your MCP servers (extensions) and holds the answers that
+decide which tools agents may use. Only an administrator, at the machine running C5, can change it.
+On a paired phone or tablet it can only be read. **Save** stores the **Master Tool Authorizations**
+and the **Permitted Directory Paths**, and the **After untrusted content** card has a button of its
+own. Everything else on the tab acts at once.
+
+**Your extensions.**
+
+- **QMD**, marked **BUILT IN**, is C5's memory search. It has no switch of its own. Its
+  **MEMORY SOURCES** switches choose which gateways' memory folders it searches; each is on
+  until you turn it off, which takes those folders out of the search.
+- **Web Search** shows the search services agents use, once you have added one. They are
+  tried from top to bottom until one answers. The arrows change the order, and the switch
+  turns one on or off. With all of them off, agents cannot search the web.
+- **Add Extension** installs an extension or adds a search service. A new extension is
+  installed **paused**: C5 saves it but does not start it, and its row says _Paused. A new
+  extension does not start until an administrator turns it on._
+- **OS sandbox**, on an extension's row, is **Not sandboxed** (the default), **Sandboxed** (it
+  cannot read C5's settings or your saved credentials, and writes only to its own folder) or
+  **Sandboxed, offline** (no network either). Many extensions that read your files will not
+  work sandboxed, and one that cannot be sandboxed on this machine is not started at all.
+
+The steps for each are in [MCP servers](/c5/tools/mcp-servers).
+
+**Saved Tool Authorizations** holds three panels:
+
+| Panel | What it does |
+| --- | --- |
+| **Master Tool Authorizations** | One position for each tool, for every agent: **Disabled**, **Off**, **Prompt** or **On**. A tool nobody has set is at **Off**, where each agent's own answers decide. See [You decide what is allowed](/c5/tools/what-tools-do#you-decide-what-is-allowed) |
+| **Per-Agent Tool Authorizations** | The **Always Allow** and **Always Deny** answers you gave, one row each: the agent, the tool, the one file, address or command it covers if it covers only one, when it ends, and how often it was used. **Remove Rule** takes one away once you confirm, without **Save**. Rules for a whole tool are hidden while that tool is **On** |
+| **Permitted Directory Paths** | Folders where agents need not ask, separated by commas. In the **Read — permitted directories** `read_file` runs without asking; in the **Write — permitted directories** `write_file` does. They hold for every agent. The lists only skip the question: while **Strict Path Boundary (chroot)** is on in **Settings › Tools**, a folder must also be inside the **Agent Working Folder** or a **Development Folder** (**Settings › Locations**), or it is refused. An **Always Deny**, and a tool at **Prompt** or **Disabled**, still win. Both start empty |
+
+If C5 cannot read one of these, the panel says so, shows nothing and offers **Retry**.
 
 The **After untrusted content** card, at the foot of the tab, decides what changes once
 work (a task's run, a scheduled request or a chat) has read something an outsider could
@@ -282,7 +526,7 @@ Below the choices, administrators also see three parts that other people do not:
   actions **On** would have asked about, refused or checked, by task, tool and rule, with a
   **Switch to On** button.
 - **Recent escalations** — the latest actions the protection refused, held for a person, or
-  held in a chat for a click, each with a link to its task and the rule in plain words; an
+  held in a chat for a click, each with the rule in plain words and a link to its task, if it has one you may open; an
   action that needed a person in scheduled work, where nobody could answer, is one
   **Refused** entry. The addresses, search words and other details of a call are never
   shown. When the record is too long to search in full, it says older escalations may be
@@ -290,24 +534,45 @@ Below the choices, administrators also see three parts that other people do not:
   in, plus the actions that belong to no workspace — those C5's tools ran for Hermes Agent
   or PicoClaw.
 
-**Master Tool Authorizations**, on the same tab, sums this up in one line: after work reads
-untrusted content, **On** and **Always** no longer cover changes outside the task, extension
-writes or task changes, and shell commands run only offline after a Guardian check.
+**Master Tool Authorizations**, on the same tab, sums this up in one line: _After work reads
+untrusted content, On and Always no longer cover changes outside the task, MCP writes or
+task changes, and shell commands run only offline after a Guardian check._
 
 ### Guardrails
 
 Set boundaries on what your agents may do, where they can connect on the web, and what data
-is redacted or blocked before it leaves your computer. Only an administrator can change them.
+is redacted or blocked before it leaves your computer. Only an administrator, at the machine
+running C5, can change them. Anyone else sees the settings in force, with the reason under the
+heading. Changes wait for **Save**, and an amber line under the heading says when saving will,
+or may, restart OpenClaw. Every control is explained in [Guardrails](/c5/security/guardrails);
+in short:
 
-Under **Web Content**, the **Quarantined reader for web pages** is on by default: an agent
+| Section | Controls | Out of the box |
+| --- | --- | --- |
+| **Galileo Agent Control (App Policy)** | **Block PII Exfiltration**, **Prevent Prompt Injection**, **Halt on Hallucinations**, **Semantic Topic Boundaries** | The first two are on. The second and third need the **galileo** policy engine |
+| **Network Containment** | **Zero-Trust Default**, **Allowed Domains**, **Allowed Protocols & Ports** | Off, so agents may reach any public website |
+| **Web Content** | **Quarantined reader for web pages** | On |
+| **Computer Use (System Control)** | **Manual task default**, **Chat context-aware default**, **Require a budgeted grant**, **Screenshot preview on approval**, **Fail closed when the policy engine is unreachable**, **System Control allowed hosts**, **Policy engine**, **Policy engine endpoint**, **Execution surface**, **Agent-S reasoning driver** and its three fields | The two defaults are off, the three safeguards on, and no host is allowed |
+
+**To allow a web domain** while **Zero-Trust Default** is on:
+
+1. Open **Settings › Guardrails** and find **Allowed Domains** under **Network Containment**.
+2. Type the domain, such as `example.com`, or `*.example.com` for the domain and everything
+   under it.
+3. Press **Enter** or **Add**. The domain appears in the list.
+4. Press **Save**.
+
+While **Zero-Trust Default** is off, the list changes nothing and agents may reach every public
+website. More about it, and what to do when a site is still refused, is in
+[Allow a web domain](/c5/security/guardrails#allow-a-web-domain).
+
+With the **Quarantined reader for web pages** on, an agent
 that reads a web page gets a summary written by a separate model with no tools, not the page
-itself, for one extra model call per page. While it is on, an agent that asks for a page's
+itself, for one extra model call per page. An agent that asks for a page's
 own text or its list of links needs a person's approval every time: you are asked in chat, a
 task waits for your answer, and scheduled work gets the summary instead of a page's or
 document's text, and is refused a page's list of links. A document an agent downloads
-always comes back as a summary, whatever this switch says. If an administrator turns it
-off, it stays off.
-See [Guardrails](/c5/security/guardrails).
+always comes back as a summary, whatever this switch says.
 
 ### Locations
 
@@ -321,11 +586,30 @@ See [Guardrails](/c5/security/guardrails).
 | **QMD Data Folders** | Folders of your own documents that agents can search |
 
 **Who can change them.** Only an administrator can change the **Agent Working Folder**, the
-**Development Folder** list and the **QMD Data Folders** list, and only at the machine running
-C5. Other people who can open Settings see the folders but cannot edit them (_Only an
-administrator can change this: agents can read what is in it._), and a paired phone or tablet is
-refused, an administrator's included. The same goes for the **Images and scans** switches. Each
-change is recorded in the audit log.
+**Development Folder** list, the **QMD Data Folders** list and the **Images and scans**
+switches, and only at the machine running C5. On a paired phone or tablet an administrator sees
+them with _This can be changed only on the machine running C5._, and can still change **Auto
+Sync**.
+**Save** stores every card at once and answers _Settings saved successfully._ Each change of a
+folder is recorded in the audit log.
+
+**Agent Working Folder.** Agents write in this folder, in your **Development Folders** and in a
+task's own code directory. Anywhere else is refused while **Strict Path Boundary (chroot)** is on
+in **Settings › Tools**. There are three ways to set it:
+
+- **Auto-Setup** makes a folder named `Growther` in your home folder, with `projects`, `dev`,
+  `docs`, `media`, `data`, `notes` and `deliverables` in it, and saves it as the working folder.
+  You need not press **Save**.
+- **Choose** opens a folder window on the computer C5 runs on. It closes after 10 minutes. On Linux
+  it needs the program `zenity`. On Windows there is none: **Choose** is greyed out, so type the path
+  instead.
+- Or type the full path. **Validate** checks that the folder can be used and shows what is in it.
+
+After **Choose** or typing, press **Save**. _Saved: …_ under the box shows the folder in use. If
+your organisation's policy sets the folder, the card shows **Managed** and it cannot be changed.
+
+**System Application Directory.** **Open** shows the folder in your computer's file window, and
+the link below it leads to the **Storage** tab, where it can be moved.
 
 **Which folders you can choose.** Agents write in the **Agent Working Folder** and the
 **Development Folders**, so C5 is careful about them. They must be inside your home folder, and
@@ -350,19 +634,22 @@ the **Code Directory** of coding, bug, test, DevOps and data science tasks, in a
 named after the task, unless you choose another or turn it off. With no folder listed, source code
 stays in the task's own folder. If a folder you add is not allowed, **Save** names it, says why, and
 saves nothing until you correct it. A file is refused too: _This is a file, not a folder. List the
-folder it is in instead._ A folder listed twice, or one saved earlier that C5 does
-not allow, is left out, and the card says how many it uses. When C5 keeps the code in the task's
+folder it is in instead._ A folder listed twice is left out, and
+so is one already on the list that C5 does not allow; the card says how many it uses. When C5 keeps the code in the task's
 folder instead, and how to change that, is in [Where a task's code
 goes](/c5/using-c5/productivity#where-a-tasks-code-goes).
 
 **QMD Data Folders.** C5 imports the text files in these folders, the text of PDF, Word, Excel and
-PowerPoint files, and the text in images and scans, and re-scans them four times a day unless you
-choose otherwise under **Auto Sync**. Every task then searches them; you can turn this off for a
+PowerPoint files, and the text in images and scans. Put one folder on each line and press **Save**.
+C5 looks for new and changed files on the **Auto Sync** schedule: **Never**, **1×**, **2×**, **4×**
+(the default) or **8×** a day. Adding your first folder while it is at **Never** moves it to **4×**,
+and the card says so. Every task then searches them; you can turn this off for a
 task. If a relevant document is found, the task counts as having read untrusted content, so it
 asks for approval more often. Most files named like passwords or keys are skipped, and so are
 pictures that show one, but a password inside an ordinary note is not detected and one in a picture
 can be missed, so do not list folders that hold any. The card shows what
-the last sync did with each folder, and an administrator can press **Sync Now**. The formats, the
+the last sync did with each folder. An administrator at the machine
+can press **Sync Now** to start a sync of the saved list. The formats, the
 limits, what each status means and what to do when a document is not found are in [Memory
 search](/c5/tools/memory-search#your-own-folders-qmd-data-folders).
 
@@ -373,7 +660,7 @@ running C5:
 | --- | --- | --- |
 | **Read text in images and scans** | On | Reads the text in pictures and scanned PDF pages, on this computer. English only |
 | **Describe images with your vision model** | On | Has a model that can see images describe each picture, so it can be found by what it shows |
-| **Allow a cloud vision model** | Off | Lets that model be one that is not on this computer. The pictures are then sent to its provider. It allows the model that is set up at that moment, at its provider and address; if another one takes its place, C5 sends it nothing until you allow it. Shown only when it matters |
+| **Allow a cloud vision model** | Off | Lets that model be one that is not on this computer. The pictures are then sent to its provider. It allows the model that is set up at that moment, at its provider and address; if another one takes its place, C5 sends it nothing until you allow it. Shown only when it matters. An organisation's policy can lock it, and then it shows **Managed** |
 
 Which model is used, how to set one up and what leaves your computer are in [Images and
 scans](/c5/tools/memory-search#images-and-scans).
@@ -387,23 +674,49 @@ scans](/c5/tools/memory-search#images-and-scans).
 
 ## How long C5 keeps things
 
-**Storage** is where you decide how much history to hold. Two of the sliders there are worth
-understanding, because they control records you may need after the fact.
+**Settings › Storage** (headed **Hierarchical Memory Storage**) shows where C5 keeps its data
+and decides how long it keeps its history. The backup settings and the sliders wait for the
+tab's **Save** button.
 
-| Slider                      | Range       | Default |
-| --------------------------- | ----------- | ------- |
-| **Audit Trail Retention**   | 30–365 days | 365 days |
-| **System Events Retention** | 31–365 days | 90 days  |
+### Data, encryption and backups
+
+| Control | What it does | Default | Range |
+| --- | --- | --- | --- |
+| **Configuration & Data** | Shows the folders C5 uses. **Change local folder…** moves C5 to another local disk, **Verify now** checks the folders again, and **Roll back** goes back to the folder from before a move. These act at once, without **Save**. See [Move C5 to another local disk](/c5/configuration/data-location#move-c5-to-another-local-disk) | | |
+| **Encrypt Repository Database** | Encrypts the database that holds your work. **Save** asks you to confirm first. See [Encryption](/c5/security/encryption) | On for a new installation | |
+| **Custom Backup Location** | The folder the backups are written to. **Use the default folder** goes back. After a change, C5 still finds the backups in a folder you chose before, but leaves them there: remove them yourself when you no longer need them. Only **Remove unencrypted backups**, where the tab offers it, deletes there too. If the folder before was the default one, C5 removes its old backups and keeps the newest | `data/backups` in your C5 folder | |
+| **Rolling Daily Backups** | How many days back C5 keeps a nightly backup. Today's is kept as well | 2 days | 2–365 |
+| **Grandfather-Father-Sons (GFS)** | Also keeps the backup of every Saturday and of every first day of the month, with no end date | Off | |
+| **Hourly Backups** | Makes an extra backup every hour | Off | |
+| **Hourly Retention** | How many hours back the hourly backups are kept. Shown only while **Hourly Backups** is on | 24 hours | 1–72 |
+
+Only an administrator at the machine running C5 can change these. How to choose a folder, and
+which folders are refused, is in [Backup settings](/c5/security/backups#backup-settings).
+
+### The retention sliders
+
+| Slider | What it covers | Default | Range |
+| --- | --- | --- | --- |
+| **Audit Trail Retention** | Who did what: sign-ins, admin actions, attempts C5 blocked | 365 days | 30–365 |
+| **Durable Queue Retention** | Finished and failed jobs in C5's job queue | 6 months | 1–24 |
+| **System Events Retention** | C5's own operational record, which the Monitor page reads | 90 days | 31–365 |
+| **Hardware Telemetry Retention** | The readings of this computer's load that C5 uses to decide how many agents run at once | 30 days | 1–90 |
+
+A number outside the range is refused by name, and nothing is saved until you correct it.
 
 **Audit Trail Retention** covers the security record of who did what: sign-ins and account
 changes, admin actions, attempts C5 blocked, and changes to encryption. C5 removes it a whole
 day at a time, and only once the last entry from that day has aged out, so nothing inside your
 window is ever cut short. See [Audit trail](/c5/security/audit-trail).
 
-Only an administrator, at the machine running C5, can change it. Anyone else sees the slider
-greyed out, with _Only an administrator can change audit retention._, and a phone or tablet
-paired through Remote Control is refused. Every change is recorded in the audit trail. The
-same number is **Audit chain, days** under **Settings › Enterprise**.
+Only an administrator, at the machine running C5, can change it. On a phone or tablet paired through
+Remote Control the slider is greyed out, with _Audit retention can be changed only on the machine
+running C5._ Every change is recorded in the audit trail. The same number is **Audit chain, days**
+under **Settings › Enterprise**.
+
+Your organisation's policy can keep the trail longer, up to 3,650 days. The slider then shows the
+policy's number, with _Your organization's policy keeps … days._ If the policy locks it, it cannot be
+moved. If not, you can still set 30 to 365 days here.
 
 This slider also covers the **tool decisions** in the same view — each time an agent was allowed
 or refused a tool. Those are tidied on the same nightly pass, but with one difference worth
@@ -417,7 +730,7 @@ knowing:
 > longer, in step with everything else; setting it below only shortens how long the audit records
 > themselves are kept.
 
-Two things in the Audit view are still not covered: the **system notifications** merged into
+Two things in the Audit view are not covered: the **system notifications** merged into
 the same list have no retention setting, and nothing ages them out; nor are the **stuck-run
 recoveries**, what C5 did about runs that stopped moving, ever removed. The **Source**
 column is what tells the four kinds of row apart.
@@ -433,7 +746,7 @@ tell you how the platform itself has been behaving.
 > to count — and it would report fewer problems than actually happened. An all-clear nobody
 > measured is worse than no number at all, so the floor is enforced.
 
-Both are cleared out once a day, late in the evening, a few minutes ahead of the nightly
+These two are cleared out once a day, late in the evening, a few minutes ahead of the nightly
 database backup — so your backups hold the tidied-up version rather than a copy of what you
 asked to delete. They tidy differently: the audit records go a whole day at a time, for the
 reason described on the [Audit trail](/c5/security/audit-trail) page, while tool decisions and
@@ -442,11 +755,13 @@ system events are removed one at a time as each passes its cutoff.
 If C5 is asleep or switched off at that moment, nothing is lost. The next night removes
 everything that was due tonight as well.
 
-**A legal hold stops all of it.** While **Legal hold** is on (**Settings › Enterprise**, under
-**Retention and legal hold**), nothing is removed by age, whatever the sliders say: the audit
-trail, the tool decisions, the system events and the backup rotation all keep what they have.
-Only an administrator can turn it on or off. If C5 cannot tell whether a hold is on, it
-removes nothing that night. See
+**A legal hold keeps the records you may have to show.** While **Legal hold** is on (**Settings
+› Enterprise**, under **Retention and legal hold**), the audit trail, the tool decisions, the
+system events, the classifier's records and the backups all keep what they have, whatever the
+sliders say. Other clean-ups go on, among them **Durable Queue Retention**, **Hardware Telemetry
+Retention**, **Signal Retention** and **Agent Activity Log Retention**.
+Only an administrator can turn it on or off. If C5 cannot tell whether a hold is on, it removes
+none of the held records that night. See
 [Retention and legal hold](/c5/security/audit-shipping#retention-and-legal-hold).
 
 If you need records for longer than you want to store them, export them instead of raising the
@@ -454,46 +769,210 @@ slider — see [Audit trail](/c5/security/audit-trail).
 
 ## Alerts
 
-Alerts tell you when something needs you. Worth turning on:
+**Settings › Alerts** decides what C5 tells you about, by email, by notification or by sound.
+Everything on it waits for the tab's **Save** button. The controls marked *at the machine* can
+be changed only by an administrator at the computer running C5; on a paired phone or tablet
+they are greyed out.
 
-- A task is blocked and waiting for your answer
-- A schedule failed
-- You are close to a spending limit
-- Something was blocked for security reasons
+What needs you is shown in C5 without any setting here: a task that waits for your answer is in
+the [HITL window](/c5/using-c5/hitl), and a schedule that failed is in the notification list in
+the sidebar. Neither is mailed. Mail is for warnings and errors about C5 itself.
 
-Without alerts you will find out when you next open C5, which might be tomorrow.
+### Get alerts by email
+
+You need the details of a mail server: its address, and usually a user name and password. Your
+email provider lists them, often under "SMTP".
+
+1. On the computer running C5, open `c5.yaml`: go to **Settings › Integrations** and click
+   **Open Config**. See [Changing the file](/c5/configuration/config-files#changing-the-file).
+2. Add these lines at the end, with your own values, and save the file:
+
+   ```yaml
+   SMTP_HOST: "smtp.example.com"
+   SMTP_PORT: "587"
+   SMTP_USER: "you@example.com"
+   SMTP_PASS: "your mail password"
+   SMTP_FROM: "you@example.com"
+   ```
+
+   Only `SMTP_HOST` is always needed. Without `SMTP_PORT`, C5 uses 587. Leave out `SMTP_USER`
+   and `SMTP_PASS` if the server asks for no login. `SMTP_FROM` is the sender's address; without it
+   C5 uses `SMTP_USER`, so set at least one of the two.
+
+   `SMTP_PASS` can be the password itself, or a reference to where it is stored, such as
+   `ref:keychain:…`, `ref:file:…` or `ref:env:…`. C5 reads it at each send. See
+   [Secrets and keys](/c5/security/secrets-and-keys).
+3. Restart C5.
+4. Go to **Settings › Alerts**, type the address under **Notification Email**, and click **Save**.
+   It takes one address, and only an administrator at the machine can change it.
+5. Click **Send test email**. _Sent. Look for it in the inbox._ means the mail server took it.
+
+If the test is not sent, the line says why:
+
+| What it says | What to do |
+| --- | --- |
+| _C5 cannot send email yet: no mail server is set up._ | Check that `SMTP_HOST` is in `c5.yaml`, then restart C5 |
+| _The mail server did not accept the user name or password._ | Check `SMTP_USER` and `SMTP_PASS`. Many providers want an app password here, not the one you sign in with |
+| _The place that SMTP_PASS names holds no password that C5 can read._ | Check the reference in `SMTP_PASS`, and that the password is still stored there |
+| _The mail server refused the connection. Check SMTP_PORT._ | Use the port your provider names |
+| _The mail server's name could not be found._ | Check the spelling of `SMTP_HOST`, and that this computer is online |
+| _The mail server could not be reached._ | Check `SMTP_PORT`, and whether a firewall or your network blocks it |
+| _The mail server refused the sender or the recipient address._ | Check `SMTP_FROM` and the **Notification Email** |
+
+You can send one test a minute. To stop the emails, clear the address and click **Save**.
+
+**What is mailed.** Warnings and errors about C5 itself: a gateway that did not start, a problem
+C5 has confirmed, high memory use. C5 tries at most one email for warnings and one for errors in
+5 minutes. The rest, and an email that failed, are not sent later, but each one is always in the
+notification list. A failed task or schedule is not mailed.
+
+One more email counts the steps that your autonomy policy stopped or limited; see **Autonomy Alert
+Delay** below. If that one fails, C5 tries it again.
+
+**When a gateway does not start.** If the OpenClaw or Hermes gateway is still not running about 3
+minutes after C5 asked it to start, administrators get the notification _The OpenClaw gateway did
+not start_ or _The Hermes gateway did not start_. It closes by itself once the gateway runs.
+
+### Email and notifications
+
+| Control | What it does | Default | Range |
+| --- | --- | --- | --- |
+| **Notification Email** | The address for emails about C5. Empty means no email. *At the machine* | Empty | One address |
+| **Autonomy Alert Delay** | How long C5 collects steps that the autonomy policy stopped or limited, so that one email covers them all. The next email comes at least 5 minutes later. It gives numbers, no names | 5 seconds | 1–60 |
+| **Incident Email Threshold** | How often a confirmed problem must have happened before C5 emails about it. Each problem is reported once. *At the machine* | 10 | 1–100 |
+| **Brief Notifications** | Tells administrators when C5 has confirmed a problem and written a brief about it. Not mailed. *At the machine* | On | |
+| **Retrospective Loop Notifications** | One notification to administrators after each run of the [Retrospective Loop](#reward-pipeline-automation), with what it did | Off | |
+| **Rule Degradation Alert** | Tells administrators when C5 switches off a review rule because more than 30% of its findings were judged wrong | Off | |
+| **Queue Degradation Alert** | Tells administrators when a job failed for good, or when C5 brought a stuck job back | Off | |
+| **Memory Retention Threshold** | How much memory C5 may keep in use before it warns you. 0 lets C5 choose a limit that suits this computer. The smallest number it uses is 128 | 0 (automatic) | 0–65,536 MB |
+
+### Sense-Making & Triage
+
+C5 watches its own errors, groups the ones that repeat, and checks whether a group is a real
+problem. All of these are *at the machine*. If C5 cannot read them, **Try again** loads them once
+more.
+
+| Control | What it does | Default | Range |
+| --- | --- | --- | --- |
+| **Anomaly Triage Engine** | The whole of it, on or off | On | |
+| **Cluster Threshold** | How many similar errors make a group worth checking | 5 | 1–100 |
+| **Max Verification Attempts** | How often C5 tries to confirm a problem before it gives up and mutes it | 3 | 1–10 |
+| **Signal Retention (Days)** | How long the errors it collected are kept. Old ones are removed even while the engine is off | 7 days | 1–90 |
+| **Flywheel Auto-Suppress** | How often you must dismiss the same kind of alert before C5 mutes it by itself. C5 may move this by up to 3 either way as it learns; the card then shows the number in use | 2 | 1–10 |
+
+### Sound Effects
+
+**Volume** goes from 0 to 100% and starts at 50%; 0 is silent. **Silence after hours** is on from
+22:00 to 07:00 by default, by the clock of the device you are looking at. It holds back sounds
+only: notifications and emails still arrive.
+
+Each sound has its own switch, all on by default, and a play button that lets you hear it:
+
+| Sound | When it plays |
+| --- | --- |
+| **Deliverable Created** | A new deliverable is ready |
+| **HITL Signoff Queue** | Something new waits for a person's review |
+| **Sidebar Notifications** | A new notification arrives |
+| **Tool Activity** | Something new in the tool activity list |
+| **Task: Chat Orchestration** | A task that was started from chat |
+| **Task: Status CTA** | A task moves to **Blocked**, **Review** or **Done** |
+
+These settings are for everyone who uses this C5. After **Save** they apply in your own browser at
+once, and in other people's within about a minute.
 
 ## Learning
 
 **Settings › Learning** (headed **Learning Pipeline**) is where you tune how C5 improves
-itself from your work. It has five sections:
+itself from your work. It has five sections, which save together with the tab's **Save** button.
 
-| Section | What it controls |
-| --- | --- |
-| **Cognitive Flywheel Settings** | The human revision distance threshold, and the cost weights for simple and complex tasks |
-| **Factorial Experiments** | The shadow run sampling rate for C5's experiments on its own settings |
-| **Prompt Self-Improvement** | Prompt telemetry, and whether better prompt variants are promoted automatically |
-| **Quality vs Efficiency Balance** | How much C5 weighs answer quality against cost |
-| **Reward Pipeline Automation** | Which roles use the learned reward model, and the retrospective loop's frequency and token limits (shown only with **Edit** on **Sidebar: HITL Button & Modal**) |
+You need none of this to get started: the defaults are chosen to work. How the learning itself
+decides what works is explained in [How C5 learns](/c5/agents/how-c5-learns).
 
-How the learning itself decides what works (counting real results, giving new ideas a fair
-trial, suggesting rather than assigning skills) is explained in
-[How C5 learns](/c5/agents/how-c5-learns).
+Several of these controls can be set to **Manual** or **Fully-Auto**. **Manual** uses your number.
+**Fully-Auto** starts from it and lets C5 adjust it from results; the number you set is kept.
 
-They save together with the tab's **Save** button. The classifier used to be a section of
-this tab; it now has a tab of its own, right after this one — see [Classifier](#classifier).
+Some of the switches are not here. **Prompt Optimizer**, **Background Analysis**, **Reward Model
+Promotion**, **Factorial Experiments** and the **Retrospective Loop** use tokens, so you turn them
+on and off in **Settings › Budget** (see [Budget](#budget)). This tab decides how they work once
+they are on.
 
 Whatever these sections say, a lesson, rule, skill or prompt variant learned from work that read
 untrusted content (see [Extensions](#extensions)) is not used until an administrator
 approves it in **Labs › Review**. On a computer that used C5 before it kept that record,
 everything learned earlier waits there too.
 
+### Cognitive Flywheel Settings
+
+| Control | What it does | Default | Range |
+| --- | --- | --- | --- |
+| **Human Revision Distance Threshold** | When a person's correction changes more than this share of the words, C5 counts the work as poor | 20%, Manual | 5–50% |
+| **Rule Consolidation Sweep** | At the end of each Retrospective Loop, looks for review rules that overlap and proposes one in their place. Nothing changes until an administrator approves the proposal in the [HITL window](/c5/using-c5/hitl), under **Rules**. While the loop is off, a sweep runs only when you start it | On | |
+| **Trivial / Simple tasks** | How much cost counts when C5 chooses a coordinator for easy work. Higher means it favours cheaper ones more | 0.30, Manual | 0.10–0.80 |
+| **Standard / Complex tasks** | The same, for harder work | 0.10, Manual | 0.05–0.50 |
+
+On **Fully-Auto**, the revision threshold moves 5 points at a time between 10% and 40%, after people
+have corrected 10 more results and approved 10 more unchanged.
+
+**Run Sweep Now** starts a sweep at once. It is for an administrator at the machine; for anyone else
+the button is held back, with the reason. It stops if your **Hard Budget Cap** is reached. The two
+cost controls are under **Bandit Cost Multipliers (Auto-Tuned)**.
+
+### Factorial Experiments
+
+C5 can run finished work again in the background, with something changed, to see what works better.
+**Shadow Run Sampling Rate** is the share of the work it does this for, and the share of steps
+**Background Analysis** scores. It goes from 1 to 100%, and is on **Fully-Auto** by default, starting
+at 10%. It has an effect only while **Factorial Experiments** or **Background Analysis** is on in
+**Budget**. A higher rate learns faster and uses more tokens.
+
+### Prompt Self-Improvement
+
+Only an administrator at the machine can change these.
+
+| Control | What it does | Default | Range |
+| --- | --- | --- | --- |
+| **Telemetry Collection** | Records whether each step passed its checks and how long it took. The numbers below are counted from it. C5 improves prompts from task scores, not from this: to stop that, turn off **Prompt Optimizer** in **Settings › Budget** | On | |
+| **Rolling Window Size** | How many of the latest results count towards a role's score | 50 | 10–200 |
+| **Pass Rate Threshold** | A role that scores below this is shown as at risk on the Overview page and in [Labs › Evolution](/c5/using-c5/labs#evolution) | 95% | 50–100% |
+
+C5 never uses a prompt version it wrote until somebody has read it. Each one waits in
+[Labs › Review](/c5/using-c5/labs#review) until an administrator approves it.
+
+### Quality vs Efficiency Balance
+
+**Composite Score Weight** decides how much the quality of an answer counts against its cost and
+speed when C5 scores a result. Quality can weigh from 10 to 90%; the default is 70% quality and 30%
+efficiency, on **Manual**.
+
+### Reward Pipeline Automation
+
+| Control | What it does | Default | Range |
+| --- | --- | --- | --- |
+| **Outlier Threshold** | When the learned model gives a step a score below this, out of 100, C5 keeps the usual score instead. It can be changed while **Background Analysis** is on | 30 | 10–50 |
+| **Spot-Check Rate** | For a role handed to the learned model: the share of its steps that still get the usual score, so that C5 notices when the two drift apart | 10% | 1–100% |
+| **Drift Limit for Earlier Promotions** | For roles promoted under an older rule: how far the two scores may drift apart. At twice this number the role goes back to the usual scoring | 5.0 | 1.0–20.0 |
+
+The last two can be changed while **Reward Model Promotion** is on. It is off by default, and it needs
+**Background Analysis** to be on and more than 100 tasks finished by agents. A role is handed to the
+learned model only after people have reviewed 50 of its steps, good and bad ones, and the model agreed
+with them at least 70% of the time. A role whose scores drift goes back to the usual scoring, even
+while promotion is off.
+
+The **Retrospective Loop** looks back over finished work, proposes new review rules and switches off
+ones that are wrong too often. It works once agents have finished more than 50 tasks. Its card sets
+when it runs:
+
+| Control | What it does | Default | Range |
+| --- | --- | --- | --- |
+| **Token Cap / Run** | The most tokens one run may use | 0 (no limit) | 0 or more |
+| **Runs** | How often it runs | Daily | Daily, weekly, monthly or yearly |
+| **Analyze at** | The time of day, by the clock of the computer running C5 | 9:00 AM | |
+
 ## Classifier
 
-**Settings › Classifier** is where you control the classifier. (It used to be a section of
-the **Learning** tab, called **Local Classifier** before C5 could use a model from your
-providers.) Its tab comes right after **Learning**, and its settings save with the tab's
-**Save** button (see [Saving your changes](#saving-your-changes)).
+**Settings › Classifier** is where you control the classifier. Its tab comes right after
+**Learning**, and its settings save with the tab's **Save** button (see
+[Saving your changes](#saving-your-changes)).
 
 The classifier answers some of the routine questions C5 asks itself while it works —
 starting with which categories a new task belongs to — beside the model that answers
@@ -513,8 +992,8 @@ them today. It has two panels, under **Classifier models**:
 
 When the chosen model cannot answer, the built-in model answers in its place, while it is
 on and **Use as fallback** is on. That switch sits under the built-in model's own, is on by
-default, and anyone who may change settings can turn it off; turning it back on needs an
-administrator at the machine. With it off, nothing answers in the chosen model's place and
+default. An administrator can turn it off, on a paired phone or tablet too; turning it back on
+has to be done at the machine running C5. With it off, nothing answers in the chosen model's place and
 C5 uses its usual checks. See
 [Use as fallback](../tools/local-classifier.md#use-as-fallback).
 
@@ -630,9 +1109,9 @@ used*); and the model's notice. While the model is not here, on a machine that w
 download it, a line under the notice says so and why. From there you can open the **Full
 Terms of Service** (<https://growther.si/t=models>) and the **Third-party notices** for
 everything C5 is built from — the same notices as **About › Copyright & Legal** in the
-sidebar's **Options** menu (`⋮`). If you may change settings and the classifier is on, it
-also offers **Turn off the local classifier…** (**Turn off the built-in model…** while a
-model from your providers is chosen). Nothing in the dialog asks you to accept anything.
+sidebar's **Options** menu (`⋮`). While the classifier is on, it also offers an administrator
+**Turn off the local classifier…** (**Turn off the built-in model…** while a model from your
+providers is chosen). Nothing in the dialog asks you to accept anything.
 Section 14 also covers a model from your providers, if you choose one.
 
 ### Turn the classifier off
@@ -645,7 +1124,7 @@ Section 14 also covers a model from your providers, if you choose one.
 3. Choose **Turn off**, then **Save**. The model stays on the machine, so turning it back
    on costs no download.
 
-Anyone with permission to edit settings can do this. If an organisation's policy keeps
+An administrator can do this, on a paired phone or tablet too. If an organisation's policy keeps
 the classifier on or off, the switch is disabled and the card says so — see
 [Managed configuration](enterprise-policy.md#keep-the-local-classifier-on-or-off).
 
@@ -659,7 +1138,8 @@ An administrator can delete the model to free its 812 MB:
 - While it is on, choose **Turn off and delete the model** in the turn-off question
   (**Turn off and remove the link** when the model is a link). This happens at once,
   without **Save**: C5 turns it off first, stops it, and then deletes. The question offers
-  this only when there is something of the model on this machine to delete (the model or a partial download).
+  this only when there is something of the model on this machine to delete (the model or a
+  partial download).
 - While it is off, choose **Delete the model (812 MB)** under **Model** on the card, or
   **Delete the partly downloaded model** if only part of it is there.
 - If the file at the model's path is not the model (a copy that failed, or the wrong file),
@@ -716,6 +1196,10 @@ old defaults (Task categories in Shadow, the rest Off); C5 resets those once, at
 start, when its audit log shows nobody chose them. See
 [What it does at first](../tools/local-classifier.md#what-it-does-at-first).
 
+**Skill routing** and **Alert triage** offer no more than **Shadow**, because how well the
+classifier does there was never tested. For **Tool-call safety** it could not be measured: the
+guardian's own verdicts, which it was compared with, contradicted themselves.
+
 | Mode | What it means |
 | --- | --- |
 | **Off** | Never asked |
@@ -750,48 +1234,66 @@ disk and the network side, see
 
 ## Access & user permissions (RBAC)
 
-**Settings → Access** (labeled **Security & Access Configuration**) is where administrators configure what standard (non-administrator) teammates are permitted to see and do throughout C5.
+**Settings → Access** (headed **Security & Access Configuration**) is where administrators decide what standard (non-administrator) teammates may see and do in C5. Only an administrator at the machine running C5 can change these permissions. On a paired phone or tablet the switches and **Save** are greyed out, with _You can change these permissions only on the machine running C5._
 
-Administrator accounts have full view, edit, and execution privileges across all pages, features, and system controls, at the machine running C5. Every administrator needs a sign-in method of their own: a passkey, a password or a PIN (any one), or your organisation's single sign-on or directory sign-in. An administrator account without one is refused every administrator action, and told to set one in their profile, until it does. A phone or tablet paired through Remote Control is refused the administrator-only settings and actions even when it is signed in as an administrator; **Restart** and **Quit** are the exception (see the grid below). Some settings stay with administrators whatever this grid says, because each takes a prompt away from every agent; see [Settings only an administrator can change](/c5/security/permissions#settings-only-an-administrator-can-change). For standard teammates, administrators can fine-tune access using two levels of control on every feature:
+Administrator accounts have full view, edit, and execution privileges across all pages, features, and system controls, at the machine running C5. Every administrator needs a sign-in method of their own: a passkey, a password or a PIN (any one), or your organisation's single sign-on or directory sign-in. An administrator account without one is refused every administrator action, and told to set one in their profile, until it does. A phone or tablet paired through Remote Control is refused the administrator-only settings and actions even when it is signed in as an administrator; **Restart** and **Quit** have a row of their own (see the grid below). Some settings stay with administrators whatever this grid says, because each takes a prompt away from every agent; see [Settings only an administrator can change](/c5/security/permissions#settings-only-an-administrator-can-change).
 
-- **User View**: Controls whether standard users can see a feature, page, or action button. When turned off, the navigation tab, sidebar link, or button is hidden from their interface.
-- **User Edit**: Controls whether standard users can modify records, trigger active pipelines, or perform actions. When edit is turned off, the interface switches to read-only (disabling save buttons, edit forms, creation modals, and action menus).
+### The killswitch
 
-An **Edit** grant also opens what it covers: a row with **User Edit** on and **User View** off counts as both, so a teammate allowed to change a page can always open it.
+At the top of the tab is the **Killswitch**. It locks down the **OpenClaw gateway**:
 
-At the top of the page, a global **Killswitch** banner allows an administrator to immediately halt all autonomous agent execution across the entire platform. When active, background processes pause and the controls dim.
+- it disables every messaging channel set up there;
+- it turns off delegation between agents, and the gateway's restart and native commands;
+- it cuts the agents' tools to the smallest set, and takes away the model they use.
+
+Click **ACTIVATE**, then **Activate Lockdown**. The banner then shows **● LOCKED DOWN**. C5 keeps a copy of the settings first, and **DEACTIVATE** puts them all back.
+
+> **Warning**
+> The killswitch does not stop agents that work without OpenClaw: those on cloud or local models, on Hermes Agent or PicoClaw, and your schedules. To hold new task steps, use **Master Pause** in the **Productivity** header; see [Pausing everything](/c5/using-c5/productivity#pausing-everything).
+
+It needs OpenClaw's configuration to be on this computer. Without it you see _The killswitch did not engage, so nothing is locked down._ If a warning names another problem in OpenClaw's configuration, the gateway may not take the change: stop the gateway itself. An administrator can use the killswitch, and so can a teammate with **Edit** on **System Killswitch Execution**. A teammate cannot open Settings; for them the **KILL SWITCH** button is in the security panel of the **Overview** page and on the **Security** page. While the lockdown is on, the grid and the gateway restrictions below cannot be changed.
 
 ### The RBAC grid
 
-The permissions grid organizes controls into three columns:
+**Role-Based Access Control** has two switches for each feature:
+
+- **User View**: whether teammates can see the page, tab or button.
+- **User Edit**: whether they can change things there. Off, the page is read-only.
+
+A line below the grid sums it up in words: _Members can use: …. They can change: …._
+
+**What a teammate can do to begin with.** They can use and change **Productivity**, **Schedules**, **Chat**, **Library** with all its tabs, **Tags** and **Voice**, and they can see **Overview**. Everything else is off until you turn it on.
+
+**How the switches go together:**
+
+- Turning **User View** off also turns **User Edit** off. Turn it on again before you save, and the row gets its editing back.
+- Turning **User Edit** on also turns **User View** on.
+- The three master rows, **Library**, **Ops** and **Labs**, set the rows under them to the same value. You can then change a single row under them. While a master is off, the rows under it give nothing.
+
+Some rows only hide or disable what is on the screen; C5 does not check them again when a request reaches it. The information icon beside such a row says so. Do not count on those rows alone to keep something secret.
 
 #### 1. Feature locks (left column)
 
-Granular controls over specific high-impact capabilities:
-
-| Feature | User View | User Edit | Description |
+| Feature | User View | User Edit | What it does |
 | --- | :---: | :---: | --- |
-| **Chat Pipeline Runner** | Toggle | Toggle | Authorize starting/stopping unprompted, looped orchestration pipelines on the Chat page. |
+| **Chat Pipeline Runner** | Toggle | Toggle | Edit lets a teammate start and stop agent work on the Chat page and from the task board. |
 | **Kanban Deleted Column** | Toggle | Toggle | View reveals the trash icon to see deleted tasks; Edit unlocks the *Undelete → Todo* action, and shows the deleted tasks too. |
 | **Orchestration Master Pause Button** | — | Toggle | Lets a standard user use **Master Pause**, the pause button in the **Productivity** header, which pauses or resumes all AI orchestration, for everyone. It needs no other setting permission. Without it the button is greyed out. See [Pausing everything](/c5/using-c5/productivity#pausing-everything). |
-| **Sidebar: HITL Button & Modal** | Toggle | Toggle | View opens the HITL (clipboard) window and its lists; off, the sidebar's button does nothing. Edit approves or rejects a paused task, runs the Retrospective Loop, and covers **Mute Noise**, **Unmute** and the cluster merges in **Ops › Errors**, and the Retrospective Loop's own settings; off, the window opens read-only. The **Rules** and **Training** decisions are an administrator's, at the machine, and **Variants** follows the **Variants** row below. See [Human review (HITL)](/c5/using-c5/hitl#who-can-use-it). |
-| **Sidebar: Notifications Button & List** | Toggle | Toggle | View shows notifications; Edit permits acknowledging or deleting individual notifications. |
-| **Sidebar: Remote Control Button** | Toggle | Disabled | Shows the **Remote Control** button in the sidebar `⋮` menu to standard users. Kept in step with **Enable Remote Control for non-admin accounts** in **Settings → Remote Control**. Defaults to **Off**. Administrators always see it. |
-| **Sidebar: Restart, Quit, Start C5** | Toggle | Disabled | Controls whether standard users can see and trigger server lifecycle controls in the sidebar `⋮` menu, offline recovery screen, and connection error boundary. Defaults to **Off**. |
-| ↳ *Remote Control: Restart, Quit* | Toggle | Disabled | Whether Restart and Quit, and the Remote Control launcher, are offered over Remote Control. A standard user needs this row and the row above it. Administrators always have it. |
-| **System Killswitch Execution** | Toggle | Toggle | Grants access to the global Killswitch banner on Settings and Dashboard. |
-| **Teammate Profiles & Roles** | Toggle | Toggle | Permits editing team member permissions and autonomy bounds via Profile modal. |
-| **Voice** | — | Toggle | Whether the account may use speech at all: the microphone, reading replies aloud, audio attachments and voice notes. **On** for everyone by default. See [Who can use voice](/c5/using-c5/voice#who-can-use-voice). |
+| **Sidebar: HITL Button & Modal** | Toggle | Toggle | View opens the HITL (clipboard) window and its lists; off, the sidebar's button does nothing. Edit approves or rejects a paused task and runs the Retrospective Loop. It is also needed for **Retry Rework** and **Allow Overage & Continue** on a task, for **Mute Noise**, **Unmute** and the cluster merges in **Ops › Errors**, and for the Retrospective Loop's own settings. Off, the window opens read-only. The **Rules** and **Training** decisions are an administrator's, at the machine, and **Variants** follows the **Variants** row below. See [Human review (HITL)](/c5/using-c5/hitl#who-can-use-it). |
+| **Sidebar: Notifications Button & List** | Toggle | Toggle | View shows notifications; Edit permits acknowledging or deleting them. |
+| **Sidebar: Remote Control Button** | Toggle | Disabled | Shows the **Remote Control** button in the sidebar `⋮` menu to standard users. Kept in step with the **Non-admin accounts** switch in **Settings → Remote Control**. Administrators always see it. |
+| **Sidebar: Restart, Quit, Start C5** | Toggle | Disabled | Whether standard users can restart, quit and start C5, from the sidebar `⋮` menu and the screens shown while C5 is offline. |
+| ↳ *Remote Control: Restart, Quit* | Toggle | Disabled | Whether **Restart** and **Quit** are offered on a paired phone or tablet. There an administrator needs this row too. A standard user needs this row and the row above it. |
+| **System Killswitch Execution** | Toggle | Toggle | View shows the killswitch on the **Overview** and **Security** pages; Edit lets a teammate use it. It locks down OpenClaw only. See [The killswitch](#the-killswitch). |
+| **Teammate Profiles & Roles** | Toggle | Disabled | View shows a person their own autonomy limit and workspace in their profile, as text. Only an administrator, at the machine running C5, can change roles, autonomy limits and workspaces. |
 | **Tool Activity Button & List** | Toggle | Toggle | View shows the Tool Activity button and its list; Edit lets a standard user acknowledge and delete the items in it. Approving or denying a tool request, and remembering that choice, is for administrators only; see [When an agent asks](/c5/security/permissions#when-an-agent-asks). |
 
 > **User self-help: Missing Restart, Quit, or Start buttons**
 > If you are a standard user and do not see the **Restart C5**, **Quit C5**, or **Start C5** buttons in your sidebar menu (`⋮`), or the **Start C5** button on connection error screens, your administrator has kept **Sidebar: Restart, Quit, Start C5** in its default **Off** position.
 >
-> When an administrator enables this toggle, your browser picks up the permission the next time you sign in, and the server lifecycle controls appear.
+> When an administrator turns it on, the buttons appear within about a minute.
 
 #### 2. Page locks (middle column)
-
-Visibility and edit capabilities for primary application sections:
 
 | Section | User View | User Edit | Behavior when Edit is Off |
 | --- | :---: | :---: | --- |
@@ -799,14 +1301,15 @@ Visibility and edit capabilities for primary application sections:
 | **Productivity** | Toggle | Toggle | Kanban is read-only; hides *New Task* button and task edit menus. |
 | **Schedules** | Toggle | Toggle | Hides *New Schedule* button and disables schedule modifications. |
 | **Chat** | Toggle | Toggle | Disables agent orchestration and task-creation slash commands. |
-| **Library Page Master** | Toggle | Toggle | Master switch. Toggling off automatically cascades to all nested child tabs. |
+| **Voice** | — | Toggle | The account cannot use speech at all: the microphone, reading replies aloud, audio attachments and voice notes. On for everyone by default. See [Who can use voice](/c5/using-c5/voice#who-can-use-voice). |
+| **Library Page Master** | Toggle | Toggle | Master switch over the rows below. |
 | ↳ *Projects* | Toggle | Toggle | Read-only; disables locking, archiving, deleting, and regeneration. |
 | ↳ *Deliverables* | Toggle | Toggle | Read-only deliverables view. |
 | ↳ *Documents* | Toggle | Toggle | Read-only documents view. |
 | ↳ *Notes* | Toggle | Toggle | Read-only notes view. |
 | ↳ *Attachments* | Toggle | Toggle | Disables file uploading, editing fields, and deletion. |
 | ↳ *Output* | Toggle | Disabled | Generated outputs view. |
-| **Ops Page Master** | Toggle | Toggle | Master switch. Cascades to all operational tabs. |
+| **Ops Page Master** | Toggle | Toggle | Master switch over the rows below. |
 | ↳ *Memory* | Toggle | Toggle | Read-only memory; disables *New Entry*. |
 | ↳ *Goals* | Toggle | Toggle | Read-only goals; disables *New Goal*. |
 | ↳ *CRM Tracker* | Toggle | Toggle | Read-only CRM; disables *New Contact*. |
@@ -821,48 +1324,79 @@ an administrator could widen what teammates see, and it has no switch in Setting
 
 #### 3. Page locks & hierarchy (right column)
 
-Advanced workspaces, agent fleets, and system configuration:
-
 | Section | User View | User Edit | Notes |
 | --- | :---: | :---: | --- |
 | **Labs Page Master** | Toggle | Toggle | Master switch over Variants, Skills, and Recipes. |
 | ↳ *Variants* | Toggle | Toggle | Edit off disables agent variant evolution. This row, together with **Labs Page Master**, also decides the HITL window's **Variants** tab: **View** on both lists the proposed variants there, and **Edit** on both approves or rejects them, whatever the HITL row says. |
 | ↳ *Skills* | Toggle | Toggle | Edit off hides *Add Skill*, *Save*, and skill management menus. |
-| ↳ *Recipes* | Toggle | Disabled | Curated workflows and recipes. |
+| ↳ *Recipes* | Toggle | Toggle | Edit, together with **Edit** on **Labs Page Master**, lets a teammate delete a recipe. |
 | **Analytics** | Toggle | Disabled | Internal grading loops, quality scores, and reward metrics. |
-| **Security** | Toggle | Toggle | View security posture; Edit controls security toggles. |
-| **Monitor** | Toggle | Toggle | System health, database, security, and queue telemetry. |
+| **Security** | Toggle | Disabled | View opens the Security page. The killswitch there follows **System Killswitch Execution**. |
+| **Monitor** | Toggle | Disabled | View opens the Monitor page. Only an administrator, at the machine running C5, can retry, stop or delete queued jobs. |
 | **Tags** | Toggle | Toggle | Create, edit, archive, and delete system-wide tags. |
-| **Fleet: Agent Configurations** | Toggle | Disabled | Agent fleet definitions are strictly administrator-managed. |
-| **Fleet: Autonomy Policies** | Toggle | Toggle | Edit off prevents modifying autonomy thresholds and escalation alerts. |
-| **Context** | Toggle | Disabled | Context memory routing is administrator-managed. |
-| **Workspaces** | Toggle | Disabled | Workspace paths and boundaries are administrator-managed. |
-| **Settings** | Disabled | Disabled | Full application settings are strictly administrator-managed. |
+| **Fleet: Agent Configurations** | Toggle | Disabled | Only administrators can change the agents. |
+| **Fleet: Autonomy Policies** | Toggle | Toggle | Edit covers the work type thresholds, the agent overrides and the escalations. |
+| **Context** | Toggle | Disabled | Only administrators can change it. |
+| **Workspaces** | Toggle | Disabled | Only administrators can change them. |
+| **Settings** | Disabled | Disabled | Only administrators can open it. |
 
 ### Hierarchical cascading
 
 The master locks for **Library**, **Ops**, and **Labs** simplify management:
-- Turning a master **View** toggle off immediately hides all nested sub-tabs for standard users.
-- Turning a master **Edit** toggle off locks all nested sub-tabs into read-only mode.
-- You can still selectively enable or disable individual child tabs while keeping the parent active.
+- Turning a master **View** toggle off hides all nested sub-tabs for standard users.
+- Turning a master **Edit** toggle off makes all nested sub-tabs read-only.
+- You can still turn single child tabs on or off while the parent is on.
 
 ### OpenClaw gateway restrictions
 
-Below the RBAC grid, the Access tab provides direct configuration for the OpenClaw gateway security boundary:
+Below the grid, **OpenClaw Gateway Restrictions** changes OpenClaw's own configuration. It is shown only while OpenClaw is turned on, and only an administrator at the machine running C5 can see and change it.
 
-- **Agent Capabilities**: Enable or disable agent-to-agent delegation, shell execution, browser automation, sub-agent spawning, and MCP tool access.
-- **Filesystem Boundaries**: Confine agent read/write operations strictly to designated workspace paths.
-- **Network Allowlist**: Enforce explicit host allowlists for outbound network traffic.
+| Control | What it does | Choices | Default |
+| --- | --- | --- | --- |
+| **Agent-to-agent delegation** | Whether an agent may give work to other agents | On, off | On |
+| **Tools profile** | Which of OpenClaw's tools agents can use | **minimal**, **messaging**, **coding**, **full** | full |
+| **Native commands** | Whether the gateway adds its commands to the chat app's own command menu | **off**, **auto**, **on** | auto |
+| **Allow restart command** | Whether the `/restart` command works | On, off | On |
+| **Sandbox mode** | Which sessions run in a sealed-off container (Docker): none, all but the main one, or all | **off**, **non-main**, **all** | off |
+| **Workspace access** | What the sandbox sees of the agent's folder: nothing, read-only, or read and write | **none**, **ro**, **rw** | none |
+| **Sandbox scope** | One container for each session, for each agent, or one for all | **session**, **agent**, **shared** | agent |
+| **Allow elevated exec** | Whether people allowed to may run commands outside the sandbox | On, off | On |
+| **Patch: workspace-only** | Keeps file patches inside the agent's folder. On is recommended | On, off | Off |
+| **mDNS / Bonjour mode** | Whether the gateway announces itself on your local network | **off**, **minimal**, **full** | minimal |
 
 Whatever these say, C5 keeps OpenClaw's own shell, web and other network tools off for
 every agent by default, and agents use C5's tools instead (see [Integrations](#integrations)).
+What those may do is set in [Tools](#tools), [Guardrails](/c5/security/guardrails) and
+[Network and egress](/c5/configuration/network).
+
+**Channels.** Each messaging channel you have set up in OpenClaw has a block of its own:
+
+- **Channel enabled** turns it on or off.
+- **DM policy** decides who can message your agents directly. **disabled**: nobody. **pairing**: a new person first gets a one-time code. **allowlist**: only the people in the **DM allowlist**, which must name at least one. **open**: anyone. C5 asks before you choose **open**, because it lets anyone who finds the bot message your agents.
+- **Group policy** does the same for group chats: **disabled**, **allowlist** or **open**. The **Group allowlist** names who may use the bot there.
+
+An ID marked in amber may have wrong last digits. Remove it and add it again: until then the gateway does not load its configuration, and C5 refuses to save it.
+
+### Always on
+
+Two cards at the bottom have no switches. **Retrospective Loop Audit Trail** says that detailed
+logging is always on. **SOC 2 Compliance Controls** lists the protections C5 always applies, such as
+a limit on sign-in attempts, a session that ends after 12 hours, and a password of at least 14
+characters. It is a list of controls, not an audit report.
 
 ### Saving and synchronization
 
-When an administrator clicks **Save** on the Access tab:
-1. Permissions update immediately in the central configuration database.
-2. Active user sessions update in real time.
-3. For controls that must work while C5 is offline (like the **Sidebar: Restart, Quit, Start C5** toggle), your browser keeps a copy of the permission when you sign in. That way the offline screens know whether to show the **Start C5** button even when C5 cannot be reached.
+Click **Save** in the tab's header. C5 stores only the switches you changed, so a change another
+administrator made in the meantime stays. If your administrator account has no sign-in method of
+its own, C5 says so when you save, and stores nothing until you have set a PIN, a password or a
+passkey in your profile.
+
+In a page a teammate has open, a permission you give or take away shows within about a minute,
+without a reload. The server uses it at once.
+
+For controls that must work while C5 is offline, such as **Sidebar: Restart, Quit, Start C5**, the
+browser keeps a copy of the permission. That way the offline screens know whether to show the
+**Start C5** button even when C5 cannot be reached.
 
 ## Starting, restarting and quitting C5
 
@@ -888,14 +1422,36 @@ marked done, and the next start runs it again. A tool call the guardian was chec
 moment is refused, to be safe, but is not listed in **Guardian blocks**: the step that asked
 runs again at the next start, and that check is the one that counts.
 
-Two settings sit beside them and are often confused:
+Two switches on the same tab, under **Startup & Reliability**, are often confused:
 
 - **Start when I sign in** registers C5 with your operating system, so it is
   already running the next time you log in.
-- **Restart automatically if it stops unexpectedly** covers crashes only. An
+- **Keep Growther running** starts C5 again when it stops unexpectedly. An
   intentional quit — this button, `Ctrl+C`, or `growther stop` — is respected
   and stays stopped. If it resurrected an explicit quit, you could never stop
   C5 at all.
+
+A change to either applies the next time you sign in to your computer. Where your system does not
+offer **Keep Growther running**, it says so.
+
+### What you share
+
+**Share Improvements**, on the same tab, exchanges what C5 has learned with other installations through
+[Mothership](/c5/mothership/privacy). It needs a licence that includes Mothership, and is then on until
+somebody turns it off. While it is on, C5 sends:
+
+- the instructions and review rules that work well here;
+- evaluations a person has confirmed as wrong, with their correction;
+- the names and technical details of the models you use;
+- scores.
+
+It downloads what works well elsewhere. A text with a key, an email address, a home folder path or an
+IP address in it is not sent, but C5 cannot recognise names or what a text is about. If you do not want
+that, turn the switch off and confirm; it takes effect at once, and C5 then neither sends nor downloads
+improvements. What else the connection sends is in [Privacy](/c5/mothership/privacy).
+
+If C5 cannot read the switch, it sends nothing, and the tab says so: _C5 cannot read whether the
+Mothership connection is on, so it sends nothing for now._ The tab asks again by itself.
 
 ### When C5 is not running
 
@@ -911,14 +1467,41 @@ You can also start C5 at any time from the "Growther.si C5" desktop shortcut, or
 
 ## Saving changes
 
-Changes save when you click **Save** and apply to new work right away. Work already
-running finishes under the settings it started with, so nothing shifts mid-task.
+Most changes are stored when you click the tab's **Save** button, and apply to new work right away.
+Work already running finishes under the settings it started with, so nothing shifts mid-task.
 
-A few controls take effect as soon as you use them, with no **Save**: turning an extension
-on or off and its **OS sandbox**, the **After untrusted content** card's own button, and the
-task-owner links on **Settings › Tools** (see [Tools](#tools) and [Extensions](#extensions)).
+**Save** stores only what you changed. Then C5 says what became of it:
+
+| Message | What it means |
+| --- | --- |
+| _Not saved: …. A policy or C5's own configuration decides this._ | Your organisation's policy sets the named settings. Your other changes were saved |
+| _… can be changed only by an administrator with a sign-in credential._ | The setting before it needs an administrator who has a passkey, a password or a PIN. Open your profile, set one and save again |
+| _Saved, but not in use: the environment C5 was started with sets …_ | C5 was started with another value for the named settings, and that one wins. Remove it there and restart C5 |
+
+If you leave a tab with unsaved changes, C5 asks whether to **Save** or **Discard** them, and stays
+on the tab if something could not be saved. The browser also asks before you close or reload the
+page, except in Safari on an iPhone or iPad. If C5 is updated while you have unsaved changes, it
+tells you: save or discard them, and the page reloads.
+
+These take effect as soon as you use them, with no **Save**:
+
+- **General**: the ROI trackers' switches, and **Always reduce motion in this browser**.
+- **Extensions**: turning an extension on or off, its **OS sandbox**, and the **After untrusted
+  content** card, which has a button of its own.
+- **Tools**: the task-owner links.
+- **Autonomy**: the work type thresholds, the agent overrides and the escalations.
+- **Classifier**: choosing, testing, removing or deleting a model.
+- **Communications**: adding, removing or turning on a platform.
+- **Remote Control**: pairing and disconnecting a device.
+- **Storage**: the **Configuration & Data** card.
+- **System**: everything on the tab.
+- **Integrations**: turning a coordinator on or off.
+
 The **After untrusted content** choice is checked each time an agent uses a tool, so it
-reaches work already running too.
+reaches work already running too. See [Tools](#tools) and [Extensions](#extensions).
+
+**The information icons.** The small icon beside a control explains it. Point at it, tap it, or
+reach it with the Tab key; Escape hides the text again.
 
 ## If you break something
 
@@ -926,11 +1509,18 @@ Settings are just values you can change back. Note what you changed, set it to w
 was, and save.
 
 If you are not sure what you changed, the **Audit** view in [Ops](/c5/using-c5/ops) covers
-some of it: changes to what tools an agent may use, and to search providers and integrations,
-are recorded there with a timestamp, and so is an administrator's change to any of the
-[settings only an administrator can change](/c5/security/permissions#settings-only-an-administrator-can-change).
-An ordinary **Save** on the other settings areas is not recorded there — so when a setting
-matters, note what it was before you change it.
+some of it. These changes are recorded there, with a timestamp:
+
+- any of the [settings only an administrator can change](/c5/security/permissions#settings-only-an-administrator-can-change),
+  such as access permissions, folders, backups, the **Notification Email** and Remote Control's
+  switches;
+- what tools an agent may use, the guardrails, search providers and integrations;
+- a stored key, token or password (that it changed, not its value);
+- the **Hard Budget Cap**, its period and what happens when it is reached.
+
+An ordinary **Save** on other settings, such as a sound or a learning threshold, is not recorded
+there, and neither is the killswitch — so when a setting matters, note what it was before you
+change it.
 
 If C5 will not start at all after a change, see
 [Common issues](/c5/troubleshooting/common-issues).

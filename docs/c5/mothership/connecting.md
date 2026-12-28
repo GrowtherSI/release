@@ -92,16 +92,18 @@ work, your tasks run, your files save. It syncs up again when the connection ret
 
 ## Disconnecting
 
-You can disconnect from Settings at any time.
+To stop sharing, open **Settings › System** and turn **Share Improvements** off. An administrator of
+a managed fleet can switch the whole connection off with a
+[policy](/c5/configuration/enterprise-policy). Your licence keeps being renewed in both cases.
 
 When you do:
 
 - Everything on your computer stays exactly where it is
 - Your projects, files, and history are untouched
 - C5 keeps working as a standalone install
-- Combined dashboards and shared improvements stop
+- Shared improvements stop, in both directions
 
-There is no penalty and no lock-in. You can reconnect later with `growther activate`.
+There is no penalty and no lock-in. Turn the switch on again whenever you like.
 
 ## Where to go next
 

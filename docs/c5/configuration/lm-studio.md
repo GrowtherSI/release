@@ -6,10 +6,26 @@ order: 10
 
 # LM Studio
 
-LM Studio runs SI models on your own computer. C5 talks to it like any other provider (see
-[Model providers](/c5/configuration/model-providers#running-models-on-your-own-computer)).
-This page covers the one LM Studio setting that matters most for C5, and how C5 can change
-it for you.
+LM Studio runs SI models on your own computer. C5 talks to it like any other provider. This
+page covers connecting it, the LM Studio settings that matter most for C5, and how C5 can check
+and change them for you.
+
+## Connecting LM Studio
+
+1. In LM Studio, download a model, open the **Developer** tab and start the server.
+2. In **Settings › Integrations**, turn on the switch on the **LM Studio** card.
+
+C5 looks for LM Studio at `http://127.0.0.1:1234/v1`. If yours uses another port or runs on
+another computer, enter its address in **Base URL**, starting with `http://` or `https://`, and click
+**Save** first. The `/v1` at the end is optional. **Auto-Start
+Gateway** starts LM Studio's server together with C5; it is off until an administrator turns it
+on. The card's other options are in
+[Options on a local provider's card](/c5/configuration/model-providers#options-on-a-local-providers-card).
+
+**If LM Studio asks for a token.** LM Studio 0.4 and newer can require one. Create it in LM
+Studio under **Developer › Server Settings › Manage Tokens**, then put it in `c5.yaml`, on the
+line `LMSTUDIO_API_KEY`. Settings has no field for it. **Open Config** at the top of **Settings ›
+Integrations** opens the file; see [Config files](/c5/configuration/config-files#changing-the-file).
 
 ## Why your model keeps unloading
 
@@ -22,42 +38,49 @@ C5 already retries that error on its own, so a turn usually still succeeds. But 
 costs time, and on a busy day it happens hundreds of times. The fix is to let the model stay
 loaded longer.
 
-## The LM Studio app settings card
+## C5's checks on the LM Studio Config tab
 
 While LM Studio is turned on in **Settings › Integrations**, Settings has a tab for it,
-labelled **Config** with LM Studio's icon; hover it to read _LM Studio Config_. When C5 finds
-LM Studio's settings file, the tab shows an **LM Studio app settings** card, with the file's
-location under its title.
+labelled **Config** with LM Studio's icon; hover it to read _LM Studio Config_. Four buttons at
+the top check LM Studio's own settings. A number on a button is how many suggestions it has.
 
-The card has one button, **Keep warm**. Open it to see what C5 suggests:
-
-| Suggestion | When you see it | What it does |
+| Button | Suggestion | When you see it |
 | --- | --- | --- |
-| **Raise the idle unload time from … to 15 minutes** | LM Studio unloads idle models after less than 15 minutes | Keeps the model loaded for 15 minutes after its last request, long enough for a working session. |
-| **Unload the previous model when another one loads** | This LM Studio option is off | Turns it back on (LM Studio's own default), so only one on-demand model is in memory at a time. With it off, a longer idle time can fill your computer's memory. |
+| **Harden** | **LM Studio's API is open to your local network without a token** | LM Studio answers other computers and does not ask for a token |
+| **Harden** | **Turn off CORS on LM Studio's API** | Any web page open in your browser may call LM Studio |
+| **Performance** | **Raise the idle unload time from … to 15 minutes** | LM Studio unloads a model after less than 15 minutes without a request |
+| **Performance** | **Unload the previous model when another one loads** | This LM Studio option is off, so each model C5 uses stays in memory until its idle time ends. LM Studio's own default is on |
+| **Performance** | **Raise C5's keep-loaded time from … to 15 minutes**, or **Keep C5's LM Studio models loaded for 15 minutes** | C5's own time, [below](#keeping-c5s-own-requests-loaded), is shorter than that; or it is blank and C5 cannot read LM Studio's settings |
+| **Reliability** | **Turn on Just-in-Time model loading** | LM Studio does not load a model when C5 asks for one that is not loaded |
+| **Quality** | **Send a reasoning model's thinking separately** | LM Studio puts a model's thinking inside its reply |
 
-You see no idle-time suggestion when LM Studio's idle unload is off (the model never idles
-out), when the setting has never been changed (LM Studio's default is 60 minutes), or when it
-is already 15 minutes or more.
+The **Harden** and **Reliability** suggestions say _⚠ Manual action required_: C5 explains what to
+change in LM Studio, under **Developer › Server Settings**, and does not change it itself.
+
+You see no idle-time suggestion when LM Studio never unloads an idle model, when that setting has
+never been changed (LM Studio's default is 60 minutes), or when it is already 15 minutes or more.
 
 ### Saving the change
 
 1. **Quit LM Studio completely.** LM Studio keeps its settings in memory and writes them
    back to the file itself, so a change saved while it is running can be overwritten with
    the old value.
-2. In **Keep warm**, tick the suggestions you want and click **Apply**.
+2. Click the button with a number, such as **Performance**. Leave the suggestions you want
+   ticked and click **Apply**.
 3. Click **Save to LM Studio**. C5 changes only those settings and leaves everything else in
    the file as it was. It keeps a backup copy of the file beside it (the last five).
 4. **Reopen LM Studio.** The toast says _LM Studio settings saved. Reopen LM Studio to use
    them._
 
 If you leave the tab with an applied change you have not saved, C5 asks whether to save it,
-like any other unsaved setting. When you come back to C5 from LM Studio, the card reads the
-file again, so if LM Studio wrote the old value back, the suggestion simply shows up again.
+like any other unsaved setting. **Discard** beside **Save to LM Studio** drops it.
 
-**Who can use it.** The card is shown only to an administrator using C5 on the machine
-itself. Members, and administrators on a paired phone, do not see it. Saving also needs
-permission to edit settings.
+The two suggestions about C5's own keep-loaded time change a C5 setting, not LM Studio's file:
+after **Apply**, click the tab's own **Save**. LM Studio can stay open for those.
+
+**Who can use it.** The buttons are for administrators, and LM Studio's own settings can be read and
+changed only by an administrator at the machine running C5. On a paired phone or tablet, the opened
+button says that the checks did not run.
 
 ## Where LM Studio keeps its settings
 
@@ -71,8 +94,9 @@ The file is `settings.json` in LM Studio's home folder:
 
 If you moved LM Studio's home folder, LM Studio leaves a small file named
 `.lmstudio-home-pointer` in your home folder that says where it went; C5 follows it the same
-way LM Studio does, and never creates or changes it. The card always shows the exact path it
-is using.
+way LM Studio does, and never creates or changes it. When the file is not where C5 looks, the
+opened **Performance** or **Quality** button names the path; hover **Save to LM Studio** to read
+it before you save.
 
 You can also change the same settings in LM Studio itself: **Developer** tab › **Server
 Settings**, the options for unloading unused on-demand models.
@@ -86,21 +110,20 @@ leaves LM Studio's own setting in charge. Values run from 1 second to 7 days.
 
 It covers only requests C5 sends to LM Studio directly. It does not cover requests that
 reach LM Studio through OpenClaw or another gateway, or models you load yourself with
-`lms load`. For those, the app settings card above is the fix.
+`lms load`. For those, raise LM Studio's own idle time as above.
 
 ## If something goes wrong
 
-**The card does not appear.** C5 shows it only when it finds LM Studio's settings file and
-can read it, and only to an administrator on the machine itself. Check that LM Studio has
-been opened at least once on this machine (it creates the file), and look for the file at the
-paths above. If LM Studio was writing the file at that moment, switch away and back: the card
-reads it again.
+**A button says that its checks did not run.** The message names the reason. If LM Studio's
+settings file was not found, check that LM Studio has been opened at least once on this machine
+(it creates the file), and look for the file at the paths above. If the file does not parse, LM
+Studio may have been writing it at that moment: open the tab again.
 
 **The suggestion comes back after saving.** LM Studio was still running and wrote its old
 value back. Quit it completely, save again, then reopen it.
 
 **"LM Studio's settings changed since they were loaded, so nothing was saved."** LM Studio
-(or something else) changed the file after the card read it. The card reads it again; check
+(or something else) changed the file after C5 read it. C5 reads it again; check
 the suggestion and save once more.
 
 **"LM Studio's settings.json is read-only, so nothing was saved."** C5 will not replace a

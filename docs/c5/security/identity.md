@@ -33,20 +33,57 @@ Register C5 in your tenant as a desktop application with the redirect URI
 any port for desktop apps; use the port C5 actually listens on). Then in **Settings ›
 Enterprise › Identity and sign-in**:
 
-1. Choose **Entra ID** and enter your tenant id. C5 builds the issuer URL for you.
-2. Enter the application (client) id.
-3. Name the **app role or group** whose members are C5 administrators.
-4. Choose whether an unknown but authenticated person gets an account automatically
-   (**Create users on first sign-in**, off until you turn it on).
-5. Press **Test connection**, then Save.
+1. Under **Protocol**, choose **OpenID Connect**, and under **Provider**, **Entra ID**. Enter your
+   **Tenant id or verified domain**. C5 builds the issuer URL
+   for you.
+2. Enter the application id under **Client id**.
+3. If your provider gave you a client secret, store it under **Secrets custody** and paste the
+   reference into **Client secret reference (optional)**: see
+   [Store one secret](/c5/security/secrets-and-keys#store-one-secret).
+4. Under **Admin role or group**, name the app role or group whose members are C5
+   administrators.
+5. Choose whether an unknown but authenticated person gets an account automatically
+   (**Create users on first sign-in**, off until you turn it on). While it is off, somebody
+   without a C5 account cannot sign in, and the message says to turn it on here.
+6. Press **Test connection**, then **Save**.
 
 People now see **Sign in with Microsoft** on the sign-in card. Only an administrator can
 change these settings.
 
-To require it, turn on **Require single sign-on**. Local passwords, PINs and passkeys stop
-working, and a new installation has no local first-run setup: its first administrator
+To require it, turn on **Require single sign-on**. First sign in once through your provider with an
+administrator's account, so you know that it works. Local passwords, PINs and passkeys then stop
+working for everybody, somebody at the machine that runs C5 included, and a new installation has no local first-run setup: its first administrator
 arrives through your provider. If your provider then stops letting your administrators in,
 see [Getting an administrator account back](#getting-an-administrator-account-back).
+
+### When a save is not accepted
+
+- _Saved, but not in use: the environment C5 was started with sets …_ C5 kept the value, but a
+  variable of the same name wins. Remove it where C5 is started, then restart C5.
+- _Nothing was saved: C5 could not write its settings file, c5.yaml._ Check that the file and its
+  folder can be written, then save again.
+- _The save failed halfway: C5's settings file, c5.yaml, already holds the new sign-in and network
+  settings._ Load the page again to see what is in force, and correct it there.
+
+If you leave the tab with changes you have not saved, C5 asks what to do with them.
+
+### Two accounts with one email address
+
+If another C5 account already uses the person's email address, the sign-in is refused: _Another C5
+account already uses this email address._ Ask whoever looks after your identity provider to change
+the address of one of the two accounts, then sign in again. C5 cannot join two accounts, and
+disabling the other one does not free the address.
+
+### Remove a provider
+
+Open the provider and press **Remove this provider**, then confirm. Nobody can sign in through it
+any more, and its settings are cleared. Accounts stay as they are, but somebody who has no PIN,
+password or passkey in C5 needs one, or another provider, to sign in again. **Admin role or group**
+is kept, because group sync and SCIM use it too.
+
+The button is off while **Require single sign-on** is on and this is the only provider: turn that
+off, or set up another provider, first. It is not shown while your organisation's policy sets part
+of the provider.
 
 ## Multi-factor
 
@@ -90,9 +127,9 @@ Then fill in the form:
 | Audience | Only if your provider sends something other than the entity id |
 | Admin group | The group or role value whose holders are C5 administrators. Empty means nobody is |
 | Group attribute | Only if your provider puts groups somewhere unusual. Empty consults the well-known names |
-| Service-provider key reference | Only if your provider needs signed requests or sends encrypted assertions. A keystore reference, never the key itself |
+| Service-provider key reference | Only if your provider needs signed requests or sends encrypted assertions. Keep the key in a file only C5's account can read and enter `ref:file:/full/path`, never the key itself |
 
-Press **Test connection**, then Save. The test checks the configuration you typed — the
+Press **Test connection**, then **Save**. The test checks the configuration you typed — the
 sign-on URL is usable, the certificate is a certificate, the provider entity id is set. It
 does not contact your provider, so a green result means "this is coherent", not "the provider
 answered".
@@ -100,7 +137,7 @@ answered".
 The signing certificate is **not a secret**. It is the public half of the key your provider
 signs with, the same value it publishes in its own metadata, and it is stored as an ordinary
 setting. The service-provider private key, if you use one, is the only SAML secret and is held
-as a keystore reference like every other.
+as a reference, like every other secret.
 
 Leaving **Provider entity id** empty is the one field that quietly weakens things: without it,
 an assertion from any issuer holding that certificate would be accepted. C5 warns about it in
@@ -154,9 +191,27 @@ Two ways, and you should pick one, not both:
 - **Group sync**, which C5 initiates itself against Microsoft Graph. Nothing needs to reach
   C5 from outside, so this is the right choice for a normal loopback install.
 
+To set group sync up, open **Settings › Enterprise › Provisioning** and find **Microsoft Graph group
+sync**. Enter the **Tenant id**, the **Client id** and the **Client secret reference** of an
+application with the _Group.Read.All_ and _User.Read.All_ application permissions, **Add** each
+group, and press **Save**. It then runs by itself at the interval you
+set (every 60 minutes unless you change it, from 5 minutes to 24 hours) while C5 is running, and
+soon after a computer that was asleep wakes up. **Sync now** runs it at once and says what it did:
+
+- _Group sync finished: 2 created, 0 re-enabled, 5 updated, 1 disabled._
+- _Nothing was synced._, with the reason: something is not filled in and saved yet, or C5 is set to
+  offline.
+- _Group sync had problems:_, with the first problem.
+
 Both create accounts, set the administrator flag from group membership, and disable people
 who leave. Disabling ends their open sessions immediately rather than at the next expiry,
 and frees their seat.
+
+New people join the **Default** workspace, unless the owner of this C5 chose another one with the
+setting `external_user_default_workspace`. If that workspace no longer exists, C5 refuses new people
+and names the missing workspace. The owner then sends the setting to `POST /api/v1/settings` with
+the id of another workspace, or with an empty value for the **Default** workspace. No page in
+Settings has it.
 
 Through SCIM, C5 shows your provider one group: its administrators, under the name of the
 administrator role or group you configured (_C5 Administrators_ if you set none). The group
@@ -228,7 +283,7 @@ administrator who signs in with a passkey from **Users**, or giving an existing 
 passkey, leaves the administrator signed in as themselves, and the new account is made an
 administrator as asked.
 
- Setting a first PIN or password,
+**The first sign-in method of an account.** Setting a first PIN or password,
 or enrolling a first passkey, without signing in works only on the machine running C5, only
 for an account with no sign-in method of any kind, and, for an administrator account, only
 while the installation has no working administrator at all, which is first-run setup. So

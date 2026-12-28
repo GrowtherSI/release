@@ -12,8 +12,8 @@ order: 1
 
 Before anything else, be clear on this: you never have to connect. On its own, C5 gives
 you the full platform — agents, orchestration, recipes, skills, tool use, encrypted local
-storage, managed updates, and a kill switch — one control that stops every agent at
-once. It works with no internet at all.
+storage, managed updates, and **Master Pause**, one button in **Productivity** that halts all
+new AI task steps. It works with no internet at all.
 
 Connecting is something you choose because you want more, not something you must do to
 make C5 work.
@@ -26,7 +26,7 @@ make C5 work.
 | Works offline | Yes | Yes — Mothership only adds |
 | Encrypted local storage | Yes | Yes |
 | Managed updates | Yes | Yes |
-| Kill switch — stop every agent at once | Yes | Yes |
+| **Master Pause** — halt all new AI task steps | Yes | Yes |
 | Getting better over time | From your own use | From the whole community's |
 | Dashboards | Your own | Combined across your installs |
 | Shared improvements | Local only | Proven patterns reach you |
@@ -70,9 +70,9 @@ How C5 itself decides what works is explained in [How C5 learns](/c5/agents/how-
 Connecting does **not**:
 
 - Move your work to the cloud. Your data stays on your computer.
-- Give Growther.si your prompts, files, or results.
+- Give Growther.si your files or your chats.
 - Require internet to keep working. Lose your connection and C5 carries on.
-- Lock you in. You can disconnect at any time and keep everything.
+- Lock you in. You can stop sharing at any time and keep everything.
 
 Exactly what is and is not shared is spelled out in [Privacy](/c5/mothership/privacy).
 Read that before you decide.

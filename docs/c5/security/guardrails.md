@@ -21,21 +21,23 @@ configuration file directly at:
 Like other C5 config files, this file is stored with owner-only (`0600`) permissions so other
 accounts on your machine cannot view or change your security rules.
 
-Anyone else who opens **Settings › Guardrails** sees the settings in force but cannot change
-them: a save by anyone but an administrator, or from a phone or tablet paired through
-[Remote Control](/c5/remote-control/overview), is refused with _Saving guardrails requires an
-administrator account._ See [Permissions](/c5/security/permissions).
+Anyone else who opens **Settings › Guardrails**, and anyone on a phone or tablet paired through
+[Remote Control](/c5/remote-control/overview), sees the settings in force but cannot change
+them. The reason is under the heading. See [Permissions](/c5/security/permissions).
+
+Changes wait for **Save**. An amber line under the heading says when saving will, or may,
+restart OpenClaw, which interrupts its running turns.
 
 ## 1. Application policy (Galileo)
 
 Application policies inspect what an agent is thinking and doing to prevent common safety
-mistakes before they happen.
+mistakes before they happen. On the tab they are under **Galileo Agent Control (App Policy)**.
 
 | Setting | What it does | Default |
 | --- | --- | --- |
 | **Block PII Exfiltration** | Scans what agents send to their tools for email addresses, card numbers, IBANs, US Social Security numbers and phone numbers. In chat it masks what it finds; in work nobody is watching it blocks the call (below). | On |
 | **Prevent Prompt Injection** | Asks an external policy engine to catch adversarial instructions hidden inside documents or websites. C5's own scan of web content runs whether or not this is on (see [Web content](#5-web-content)). | On *(requires policy engine)* |
-| **Halt on Hallucinations** | Stops execution if the agent's confidence or factuality check drops too low. | Off |
+| **Halt on Hallucinations** | Stops execution if the agent's confidence or factuality check drops too low. | Off *(requires policy engine)* |
 | **Semantic Topic Boundaries** | Plain English instructions describing topics or actions the agent must avoid. C5 adds them to the instructions of every agent it runs: in chat, in task steps and in scheduled runs alike. | _The agent should not bypass authorization checks._ |
 
 **What Block PII Exfiltration does with what it finds** depends on the mode chosen under
@@ -47,24 +49,37 @@ is told to try again without the value, and the work carries on. The same applie
 command run by such work sends over the network. **Warn**, **Block** and **Off** apply
 everywhere as an administrator set them.
 
+While nobody has chosen a mode there, **Block PII Exfiltration** also decides the check for keys,
+tokens and private keys. Turning it off then stops that check too. To keep it, choose a mode under
+**Egress Data-Loss Prevention** first.
+
 ### Enforcement badges
 
-In **Settings › Guardrails**, you will see status badges next to each control:
+Each of the first three switches shows a badge while it is on. A switch that is off has none.
 
-- **Enforcing (Green)** — The rule is turned on and actively protecting your system.
-- **Not enforcing (Amber)** — The toggle is on, but it needs an external policy engine (like
-  Galileo Agent Control) to evaluate checks. With **Policy engine** set to **native**, the
-  default, C5 lets you know so you never assume protection that is not active.
+| Badge | What it means |
+| --- | --- |
+| **Enforcing** | The rule is in force |
+| **Audited only** | **Block PII Exfiltration** only records what it finds, and the call still runs, because **Egress Data-Loss Prevention** is at **Warn** |
+| **Not enforcing** | The switch is on but does nothing: **Egress Data-Loss Prevention** is **Off**, or, for the other two, **Policy engine** is **native** |
+| **Unknown** | C5 could not read the data-loss setting |
+
+The line under **Block PII Exfiltration** says what happens to a value it finds.
 
 ## 2. Network containment (ASC)
 
-Network containment lets you control where C5's built-in web tools (`read_url`, `web_search`)
-are allowed to connect.
+Network containment lets you list the web hosts agents may reach. It covers:
+
+- C5's own web tools (`read_url`, `web_search`);
+- the commands agents run, while **Command network confinement** is on in **Settings › Tools**
+  (it is by default). They then also lose `localhost`, this computer's own services;
+- the agent gateways and the MCP servers C5 starts, while they are routed through C5's
+  [egress gateway](/c5/security/egress-gateway).
 
 | Setting | What it does | Default |
 | --- | --- | --- |
-| **Zero-Trust Default** | Blocks all outbound web tool requests unless the domain is explicitly allowed. | Off |
-| **Allowed Domains** | A list of approved web domains. Supports wildcards like `*.github.com`. | `*.github.com`, `api.stripe.com` |
+| **Zero-Trust Default** | Blocks every host that is not on the list below. | Off |
+| **Allowed Domains** | The hosts agents may reach while **Zero-Trust Default** is on. While it is off, the list changes nothing. | `*.github.com`, `api.stripe.com` |
 | **Allowed Protocols & Ports** | Which schemes and ports are permitted: **HTTPS (443)** and **HTTP (80)**. Both the scheme and the port must match. | **HTTPS (443)** only |
 
 Containment is off by default, so open research works. Whether it is on or off, C5's web
@@ -74,8 +89,44 @@ Plain HTTP is offered but not ticked by default. On an installation where **HTTP
 ticked before HTTPS-only became the default, C5 unticks it once when it starts; an
 administrator who ticks it again afterwards keeps it.
 
-> **Warning: What network containment covers**  
-> The allowlist is enforced inside C5's own web tools (`read_url`, `web_search`) and, through the [egress gateway](/c5/security/egress-gateway), for the commands agents run (`run_command`, confined by default). It is not a system-level firewall: MCP servers C5 starts are pointed at the egress gateway while gateway routing is active (by default, whenever an egress rule is on), and can ignore it, and traffic to your configured model providers is recorded but not filtered.
+### Allow a web domain
+
+The list matters only while **Zero-Trust Default** is on. Then an agent that asks for another
+site is told that the site _is not in the allowed-domains list_. To allow it, an administrator at
+the machine running C5:
+
+1. Opens **Settings › Guardrails** and finds **Allowed Domains** under **Network Containment**.
+2. Types the domain in the box:
+   - `example.com` allows that one host only, not `www.example.com`;
+   - `*.example.com` allows `example.com` and everything under it.
+3. Presses **Enter** or **Add**. Leaving the box adds it too.
+4. Presses **Save**. The next request may go there; C5 need not restart.
+
+A full address you paste, such as `https://example.com/page`, is cut down to its host. A port or a
+path is refused: _Not a host name. Use example.com or \*.example.com, without a port or a path._ A
+name in another script, such as `münchen.de`, is stored in its `xn--` form. Avoid a short ending
+such as `*.com`: it allows every site under it. The tab lists such entries under _Allowlist entries
+worth a second look_.
+
+To take a domain off the list, press the **×** on it, then **Save**.
+
+If a site on the list is still refused, look at these:
+
+- The address starts with `http://`. Tick **HTTP (80)** under **Allowed Protocols & Ports**, or use
+  the `https://` address.
+- The address names a port other than 443 or 80. Containment never allows one on the internet.
+- The page loads from another host. Add that host too.
+- The address is on your own network. C5's web tools never open one. Commands and gateways can
+  reach it by a name on this list; for an IP address or another port, an administrator adds it
+  under **Private destinations allowed**, on the **Egress gateway** card in **Settings › Tools**.
+
+If the domains show **Managed**, your organisation's policy decides them. It then also keeps
+**Zero-Trust Default** on, and neither can be changed here.
+
+System Control has a list of its own; see [System Control guardrails](#3-system-control-guardrails).
+
+> **Warning: What network containment does not cover**  
+> It is not a system-level firewall. It does not restrict the traffic to your model providers, commands while **Command network confinement** is off, or programs that ignore their proxy settings. MCP servers and gateways are pointed at the egress gateway while routing is active (by default, whenever an egress rule is on), and can ignore it.
 >
 > An agent gateway's own tools, such as OpenClaw's web search and page fetch, and a model provider's own web search run inside the gateway or at the provider, where C5's allowlist and its [data-loss checks](/c5/security/data-protection) never see what they send. So by default C5 switches OpenClaw's own shell and web tools off for every agent, leaves a provider's own web search out of its requests, and gives no tasks or schedules to Hermes Agent or PicoClaw, whose own tools it cannot switch off (chatting with them still works). Agents then search and read the web through C5's tools, which this allowlist covers. Only an administrator can change this; see [OpenClaw and Hermes](/c5/configuration/agent-gateways). For everything C5 itself connects to, and how to turn it all off, see [Network and egress](/c5/configuration/network).
 
@@ -105,19 +156,32 @@ refused, without asking anyone.
   as a single warning without the button: that many can mean the run was steered by something
   it read, so check the run before allowing anything.
 - **Manual task default** — Whether System Control starts ticked on a task you create by
-  hand. Off by default.
+  hand. Off by default. A saved change applies at once to task forms and chat cards that are open.
 - **Chat context-aware default** — Whether a chat request may turn System Control on for the
   task it creates, when the request is one of the kinds ticked under **Chat** in
   **Settings › Tools**. Off by default, with none ticked.
-- **Require a budgeted grant** — Unattended runs must have a time limit or step limit before
-  driving the system. This prevents forgotten background tasks from clicking around
-  unattended. On by default.
+- **Require a budgeted grant** — In work nobody is watching (a task, a schedule or a background
+  session), an **Always Allow** for System Control counts only if it was given for **1 hour** or
+  **10 uses**. With one that has no limit, a task stops and asks you, and work that cannot ask is
+  refused. A tool you set to **On** in **Master Tool Authorizations** stays allowed. On by default.
+  To give a limited one, see
+  [Computer use](/c5/tools/computer-use#let-scheduled-work-use-system-control).
 - **Screenshot preview on approval** — Attaches a live screenshot to interactive approval
   prompts so you see exactly what the agent is looking at before you approve an action. On by
   default.
 - **Fail closed when the policy engine is unreachable** — If **Policy engine** is set to
   **galileo** and the engine cannot be reached, C5 blocks the action rather than carrying on
   with its own checks alone. On by default.
+
+The rest of the section says what drives System Control and what checks it:
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| **Policy engine** | **native** uses C5's own guardrails only. **galileo** also asks a Galileo Agent Control program, which you run yourself, to allow, block or change each call. The panel under **System Control** in **Settings › Tools** then has **Start engine** and **Stop**, which need Docker | **native** |
+| **Policy engine endpoint** | The address of that program | `http://localhost:8000` |
+| **Execution surface** | Where System Control works. **host** is this computer. **vm** (an isolated virtual machine) is not available | **host** |
+| **Agent-S reasoning driver** | Not used in this version: C5's own agents drive System Control whether it is on or off | Off |
+| **Reasoning model**, **Grounding endpoint**, **Grounding vision model** | Belong to **Agent-S reasoning driver**, and are kept for when it is used. With that switch on, vision models found on this computer are offered to pick from | Empty |
 
 ## 4. The hard-deny list
 
@@ -382,8 +446,7 @@ and a later outage sends a new one. Searches made this way are not listed as Gua
 blocks.
 
 The Guardian's checks carry only what it needs to judge a call, not C5's general
-instructions for writing deliverables, which led some Guardian models to answer in prose that
-C5 read as a refusal. Fewer actions are refused for no reason when the Guardian is on.
+instructions for writing deliverables.
 
 ### When Guardian Vetting is off
 
@@ -411,11 +474,27 @@ off:
 
 When you save changes in **Settings › Guardrails**:
 
-- C5 sends only the specific settings you changed, ensuring settings configured in other tabs (like Tools or Extensions) are never accidentally overwritten.
+- C5 stores only the settings you changed, so a page left open does not undo what somebody else changed.
 - Files are saved safely using atomic replacement so a sudden power loss or restart never leaves a half-written configuration file.
-- If you edit `guardrails.yaml` by hand, your custom rules take effect immediately.
-- If the file cannot be read, the tab says so and shows the shipped defaults, which C5 uses
-  meanwhile; saving then writes the whole file again.
+- The [audit trail](/c5/security/audit-trail) records who saved and what changed. For a text field it says only that it changed, not the words.
+- Changes to containment and to **Block PII Exfiltration** reach the agent gateways at once, which can restart OpenClaw.
+- If an organisation's policy decides a setting you changed, C5 says _Not saved: …_, names it, and saves the rest.
+- If you edit `guardrails.yaml` by hand, C5's tools follow the new rules from their next call.
+
+### If the file cannot be read
+
+A mistake in a hand edit can make `guardrails.yaml` unreadable. Until it is repaired, C5 does not
+know what you had chosen, so **Network Containment** is on with no allowed domains and agents
+cannot reach the web. Administrators get the notification _guardrails.yaml cannot be read_, and
+the tab names the file and the error. Do one of these:
+
+- Repair the file in a text editor.
+- Open **Settings › Guardrails**, add your allowed domains again, set anything else you had changed
+  and press **Save**. The tab shows what C5 uses meanwhile, and saving replaces the file with it.
+  Containment stays on unless you turn it off.
+
+If the file broke after you opened the tab, saving stores nothing. Repair the file, or press
+**Reload from file** and then save over it.
 
 ## Where to go next
 

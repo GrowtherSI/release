@@ -64,7 +64,8 @@ if C5 restarts before the work begins.
 **Auto Create** first checks that the request says enough for the work to start well. While
 it checks, the button shows a few moving dots. If the request looks thin, a box opens,
 **More detail recommended**, with what seems to be missing, and you can **Edit** the
-request, sharpen it with the **Intent Wizard** (when the wizard is on and you have not used it yet), **Create Anyway**, or **Cancel**. The check
+request, sharpen it with the **Intent Wizard** (when the wizard is on and you have not used it yet), **Create Anyway**, or **Cancel**.
+**Edit** opens a box that already holds your request, so you only add what is missing. The check
 never stops you: if it cannot get an answer, the task is created. The task window runs the
 same check on **Create Task**; see
 [The readiness check](/c5/using-c5/productivity#the-readiness-check).
@@ -114,7 +115,8 @@ card says _No categories yet_ (see
 
 The **Intent Wizard** helps you turn a short request into a clear brief for your agents:
 what to do, how and why, what to leave out, and what a good result looks like. It is on
-to begin with. You can turn it off with **Intent Wizard** in **Settings › Budget**.
+to begin with. An administrator can turn it off, for everyone, with **Intent Wizard** in
+**Settings › Budget**.
 
 1. On the **Create Task** card, click **Intent Wizard**. (**Skip** leaves your request as
    it is and takes you to **Auto Create** and **User Defined**.)
@@ -128,6 +130,12 @@ to begin with. You can turn it off with **Intent Wizard** in **Settings › Budg
 
 The task window has the same wizard; see
 [The Intent Wizard in the task window](/c5/using-c5/productivity#the-intent-wizard-in-the-task-window).
+
+**When the Intent Wizard is off**, the card shows **Auto Create** and **User Defined** straight
+away, without **Intent Wizard**, **Skip** or **Review**. Windows that are already open notice the
+change within about a minute. If you were in the middle of the wizard, nothing you typed is lost:
+the card says _The Intent Wizard is switched off. Your text is kept._ and shows **Use this text** in
+place of **Next**.
 
 ### Attachments that are still being read
 
@@ -203,7 +211,9 @@ not finish:
 - **A budget cap holding the wizard.** If one of your
   [spending limits](/c5/using-c5/ops) is holding the work, the dots say _Held by the budget
   cap — it runs when the cap lifts, or skip enhancement to create the task now._ Click
-  **Skip enhancement** to carry on without it. Your text is kept as you sent it.
+  **Skip enhancement** to carry on without it. Your text is kept as you sent it. If the Intent
+  Wizard has been switched off in the meantime, the card says so, and the work does not start when
+  the cap lifts: click **Skip enhancement**.
 
 ## Bringing back something you sent
 
@@ -303,7 +313,11 @@ the whole workspace for an administrator.
 With `/c5 task` and `/c5 orch` you can add:
 
 - `-autoreview` — skip the approval step
-- `-intent` — go through the Intent Wizard first, to sharpen a vague request
+- `-intent` — go through the [Intent Wizard](/c5/using-c5/productivity#the-intent-wizard-in-the-task-window)
+  first, to sharpen a vague request. The **Create Task** card opens at the wizard's first step, and
+  nothing is created until you click **Auto Create** or **User Defined**. Write the request in the
+  same message, for example `/c5 task -intent Write the docs`. When the wizard is off, the card says
+  so and keeps your text. It works in C5's own chat only
 - `-tools` — let the agent use its tools
 - `-think` — deep thinking
 - `-i` — interactive: C5 asks you a few questions before it creates the task
@@ -361,11 +375,6 @@ C5 can read and analyze a wide range of file types:
 
 Once a file is attached, you can ask questions about it, run exact calculations on tabular
 data, or ask for deliverables grounded in its contents.
-
-> **Note**
-> In versions before this update, the installed app could quietly skip PDF, Word, Excel,
-> PowerPoint and web-page attachments, and could stop after a `.rar` file. Those are
-> fixed, and every release now checks them on each platform before it ships.
 
 Images go only to a model that can see them. If the model doing the work cannot read
 images, C5 switches to one that can on the same service when you have one set up;

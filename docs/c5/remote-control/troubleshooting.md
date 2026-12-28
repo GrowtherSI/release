@@ -65,8 +65,8 @@ one, or it is an administrator with no sign-in credential yet, and needs a passk
 password or a PIN first (see
 [Who counts as an administrator](/c5/security/permissions#who-counts-as-an-administrator)).
 Every install starts with Remote Control for administrators only. An administrator at the
-machine can let other accounts pair by turning on **Enable Remote Control for non-admin
-accounts**; see
+machine can let other accounts pair by turning on **Non-admin accounts**, under **Turn Remote
+Control on**; see
 [Devices of accounts that are not administrators](/c5/remote-control/managing-devices#devices-of-accounts-that-are-not-administrators).
 
 While the square waits, **Pair over this Wi-Fi instead** pairs against the machine's address
@@ -280,8 +280,8 @@ If extending is not offered, or the phone still cannot get in, one of these is t
 - Remote Control was **turned off** at the machine, which revokes every device. An
   administrator at the machine turns it on again, and then you pair again;
 - the phone's stored key is gone — a cleared browser, a reinstalled app. Pair again;
-- the device's account is not an administrator, or no longer is, and **Enable Remote
-  Control for non-admin accounts** is off — as it is until an administrator at the machine
+- the device's account is not an administrator, or no longer is, and **Non-admin
+  accounts** is off — as it is until an administrator at the machine
   turns it on. See
   [Devices of accounts that are not administrators](/c5/remote-control/managing-devices#devices-of-accounts-that-are-not-administrators).
 

@@ -62,7 +62,7 @@ backups, are not stopped; see [What offline does not cover](#what-offline-does-n
 | Flywheel sync (the shared catalogue of improvements) | Nothing is fetched from the catalogue and nothing is uploaded to it |
 | Background update check | Stopped |
 | Memory-search models | No embedding, reranking or query-expansion model is downloaded — not at start, and not by `growther qmd-run pull` |
-| Offline speech model | Not downloaded — not at start, and not by `growther voice pull` |
+| Offline speech model | Not downloaded — not at start, not by the **Download** button in **Settings › Voice**, and not by `growther voice pull` |
 | Local classifier model | Not downloaded — not at start, not when someone turns the classifier on, and not by `growther classifier pull` |
 | A classifier model from your providers | Asked, and tested, only at an address on this machine. One on your network or online is not asked; the built-in model answers in its place while it is on and **Use as fallback** is on |
 | Remote Control tunnel program | `cloudflared` is not downloaded. A tunnel that still needs it cannot start; a tunnel whose program is already on the machine still runs (see below) |
@@ -72,8 +72,8 @@ backups, are not stopped; see [What offline does not cover](#what-offline-does-n
 | **Test connectivity** | Refused with *The egress posture is offline, so C5 makes no outbound contact.* |
 | `growther doctor` proxy check | Skipped, and the report says so |
 
-There is no error-report row: this version of C5 sends no error reports at all,
-whatever the **Report errors anonymously** setting says.
+There is no error-report row: C5 sends no crash reports at all, whatever the posture. Errors stay
+in C5's own log on this computer.
 
 Offline is a posture, not a firewall rule: C5 refuses to start the connection
 itself, so it holds even where the network would have allowed it. Each
@@ -117,7 +117,7 @@ the local classifier — turn it off and on again in **Settings › Classifier**
 ### What offline does not cover
 
 Offline governs what C5 does on its own initiative. It does not stop traffic
-*you* have configured: a cloud model provider still answers an agent's request,
+*you* have configured: chats and tasks still use a cloud model provider,
 and a web-search tool still reaches its endpoint, because those happen because
 someone asked for them. Restrict those separately with the provider allow-list
 and the guardrail domain allow-list. (C5's own background checks of the Hugging Face
@@ -199,8 +199,8 @@ onto an offline machine, place it by hand — see
   alone and do not create a database.
 - If C5 cannot read the setting, it keeps the last value it knew. Not being able
   to read the setting never counts as permission to connect.
-- `growther doctor` prints `Egress posture: offline (zero egress)` or
-  `Egress posture: online`, followed by `— locked by managed policy` when the
+- `growther doctor` prints `Egress posture: offline (C5's own background requests are stopped)`
+  or `Egress posture: online`, followed by `— locked by managed policy` when the
   device's own policy locks it. While the posture is offline (locked or not), it also
   skips its proxy check, unless the proxy setting itself cannot be used, which it still
   reports as a failure.
@@ -271,12 +271,13 @@ And some are true of the three model downloads:
 ### The opt-out variables
 
 Each one stops only the **automatic** download for its feature. The matching
-`pull` command still downloads, because running it is your explicit request.
+`pull` command still downloads, because running it is your explicit request, and so does the
+speech model's **Download** button.
 
 | Variable | Stops | Still works |
 | --- | --- | --- |
 | `GROWTHER_QMD_NO_AUTO_DOWNLOAD=1` | The memory-search models at start | `growther qmd-run pull`, or placing the files by hand |
-| `GROWTHER_VOICE_NO_AUTO_DOWNLOAD=1` | The speech model at start | `growther voice pull`, or placing the file by hand |
+| `GROWTHER_VOICE_NO_AUTO_DOWNLOAD=1` | The speech model at start | The **Download** button in **Settings › Voice**, `growther voice pull`, or placing the file by hand |
 | `GROWTHER_CLASSIFIER_NO_AUTO_DOWNLOAD=1` | The classifier model at start and when it is turned on | `growther classifier pull`, or placing the file by hand |
 
 The value must be exactly `1`. Anything else, `0` and `true` included, leaves
@@ -414,9 +415,6 @@ A change to any of the four is picked up by a running C5 **within about 30
 seconds**: the outbound stack is rebuilt in place, with no restart. Connections
 already open finish on the settings they started with.
 
-The console may still show a "restart needed" hint for these four. You can
-ignore it: C5 picks the change up within about 30 seconds.
-
 These four can come only from device policy (Group Policy, macOS managed
 preferences or `/etc/growther`) or from the environment, never from a signed
 policy document on a share or web address. Otherwise, a document that changed
@@ -520,8 +518,7 @@ These say *the proxy*, and what it answered and for which host — for example
 cannot be used*, followed by *growther doctor says why* or by the reason.
 
 **Older text.** Log lines, notifications and error groups written by v322 or
-earlier, before C5 kept the proxy out of them, or by an older version after a
-rollback, are cleaned when C5 shows them. C5 cannot know which proxy an old
+earlier are cleaned when C5 shows them. C5 cannot know which proxy an old
 line refers to, so in those lines it hides every network address in a
 connection error except this machine's own, and shows *(address withheld)*.
 **The log file itself is not rewritten**: older lines still hold the address

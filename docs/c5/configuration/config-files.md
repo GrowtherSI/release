@@ -15,7 +15,8 @@ settings in a single file on your computer:
 ~/.growther/config/c5.yaml
 ```
 
-*(If you used an older version of C5, this replaces the deprecated `~/.growther/.env` file.)*
+On Windows that is `%USERPROFILE%\.growther\config\c5.yaml`. C5 creates the file the first
+time it starts. It replaces the `~/.growther/.env` file of older versions.
 
 ## What is in `c5.yaml`
 
@@ -28,7 +29,7 @@ The file is organized into clear sections:
   *default* home's `c5.yaml` is still honoured once at boot and migrated into `home.json`.)
   Confirm what your install actually uses with `growther home show` — see
   [Where your data lives](/c5/configuration/data-location).
-- **API & MCP Services** — Search tokens (Brave), GitHub access tokens, and chat integrations.
+- **API & MCP Services** — Search tokens (Brave), GitHub access tokens, and chat integrations. `GITHUB_PERSONAL_ACCESS_TOKEN` is for the GitHub extension only. Backups to GitHub read another name, `GROWTHER_C5_GITHUB_TOKEN`: add it as a line of its own (see [Backups](/c5/security/backups)).
 - **LLM Coordinators & Agent Platforms** — Base URLs and keys for local model runners like LM Studio, Ollama, and llama.cpp, and, if you set them, the addresses of the OpenClaw, Hermes and PicoClaw gateways (`OPENCLAW_GATEWAY_URL`, `HERMES_GATEWAY_URL`, `HERMES_DASHBOARD_URL`, `PICOCLAW_GATEWAY_URL`). A gateway address set here wins over the **Host** and **Port** on that gateway's card, which then cannot be edited. See [Local model servers and gateways](/c5/cli/environment#local-model-servers-and-gateways).
 - **Cloud LLM Providers** — API keys for Anthropic, OpenAI, Google Gemini, AWS Bedrock, and others.
 - **Custom Keys** — Any extra environment variables you add yourself.
@@ -56,12 +57,17 @@ OPENAI_API_KEY: ""
 GEMINI_API_KEY: ""
 ```
 
-## How changes take effect
+## Changing the file
 
-You can update your settings in two ways:
+**API keys** go in this file; Settings has no field for them.
 
-1. **In the web interface** — Go to **Settings › Integrations**, paste your key or address, and click **Save**.
-2. **By editing the file** — Open `~/.growther/config/c5.yaml` in your favorite text editor, make your changes, and save the file.
+1. On the computer running C5, go to **Settings › Integrations** and click **Open Config**. The file opens in TextEdit on macOS, Notepad on Windows, and `nano` in a terminal window on most Linux desktops. Only an administrator can use this button. You can also open the file in any text editor yourself.
+2. Find the line for your key, such as `OPENAI_API_KEY: ""`, and paste the key between the two quotation marks. If there is no such line, add one at the end in the same form: the name, a colon, a space, and the value in quotation marks.
+3. Save the file.
+
+The key names of every provider, and how to turn a provider on, are in [Adding a provider](/c5/configuration/model-providers#adding-a-provider).
+
+**Addresses of local model servers** can be changed here, or on the server's card in **Settings › Integrations**: enter the **Base URL**, starting with `http://` or `https://`, and click **Save**. C5 refuses link-local addresses (`169.254.…`) and those of cloud metadata services. Only an administrator at the computer running C5 can do that. For LM Studio, Ollama and llama.cpp the address works with or without `/v1` at the end. The address of an Inferencer server is used exactly as written.
 
 ### Live updates (Hot reloading)
 
@@ -69,9 +75,10 @@ When you update a coordinator Base URL (like moving LM Studio or Ollama to anoth
 
 - C5 picks up the changes **immediately**.
 - You do **not** need to restart the C5 server.
+- A value C5 was given in its environment when it started wins over the same name in this file. See [Environment variables](/c5/cli/environment).
 - The model scanner instantly uses your new address to find available models.
 - Every other connection C5 makes to that server — health and latency checks, image checks — uses it too.
-- To go back to the default address, clear the address on the server's card in **Settings › Integrations** and click **Save**. Deleting the line from this file is not enough: C5 can keep using the address until it restarts, and after that it uses the address stored in Settings. Pressing **Save** there stores the address the card shows, so that is usually the one you deleted.
+- To go back to the default address, clear the address on the server's card in **Settings › Integrations** and click **Save**. Deleting the line from this file is not enough: C5 can keep using the address until it restarts, and after that it uses the address stored in Settings, if one was saved on the card.
 - A gateway address (`OPENCLAW_GATEWAY_URL` and the others) is never stored in Settings. Delete its line, and once C5 restarts it goes back to the **Host** and **Port** on that gateway's card, or the default.
 
 When C5 writes to this file after you click **Save** in the app, it preserves your existing comments, blank lines, and custom keys.

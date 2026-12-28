@@ -163,7 +163,7 @@ when you click **Save**:
 | --- | --- | --- |
 | **Read text in images and scans** | On | C5 reads the text in pictures, and in PDF pages that are only pictures, on this computer |
 | **Describe images with your vision model** | On | An AI model that can see images writes a short description, so a photo without words can be found too. It needs the first switch, and a [vision model](#set-up-a-model-to-describe-images) |
-| **Allow a cloud vision model** | Off | Lets that model be one that is not on this computer: [the one you allow, and no other](#where-your-images-go). Shown only when it matters |
+| **Allow a cloud vision model** | Off | Lets that model be one that is not on this computer: [the one you allow, and no other](#where-your-images-go). Shown only when it matters. If your organisation's policy decides it, it shows **Managed** and cannot be changed |
 
 What to expect:
 
@@ -180,7 +180,7 @@ What to expect:
 - **A black box is not always enough.** Text covered by a box that was drawn over a scan can still
   be read, because the scan under the box is unchanged.
 
-#### Set up a model to describe images
+### Set up a model to describe images
 
 Without one, C5 still reads the text in your pictures. To add one that runs on this computer:
 
@@ -205,7 +205,7 @@ you untick is not used. With several to choose from, C5 follows your [Coordinato
 Priority](../configuration/model-providers.md#what-needs-a-cloud-or-local-model). OpenClaw, Hermes
 Agent and PicoClaw are never used for this.
 
-#### Where your images go
+### Where your images go
 
 Reading the text never sends anything anywhere. For a description, C5 asks the model's server,
 right before each image, whether it runs the model on this computer. While **Allow a cloud vision
@@ -236,7 +236,7 @@ C5 sends no images there. It uses a model on this computer if there is one, and 
 vision model (…) is not the one that was allowed, so no image is sent to it._ To allow the new one,
 turn **Allow a cloud vision model** off, click **Save**, turn it on again and click **Save**.
 
-#### Passwords in pictures
+### Passwords in pictures
 
 C5 looks for passwords, WiFi keys, PINs, access tokens and recovery codes in the text of a picture,
 before any model sees it. An image that seems to hold one is left out completely and not shown to a
@@ -273,9 +273,9 @@ already had folders listed with **Auto Sync** still at the old default, **Never*
 **4×** once, with the notification _QMD Data Folders are now kept up to date_. C5 never
 changes it again.
 
-Anyone who may edit Settings can change **Auto Sync**. **Sync Now** starts a sync at once; it is
-for administrators at the machine running C5, and uses the saved list: save first if you changed
-it.
+An administrator can change **Auto Sync**, from a paired device too. **Sync Now** starts a sync at
+once; it is for administrators at the machine running C5, and uses the saved list: save first if
+you changed it.
 
 ### Reading the status
 

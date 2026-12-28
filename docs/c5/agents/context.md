@@ -27,8 +27,8 @@ Good context is the stuff that is true every time:
 
 - **One-off details.** If it only matters for today's task, just say it in Chat.
 - **Anything secret you would not write down.** Context is kept as plain text files on
-  your machine, and agents read it every time they work. Keys and passwords belong in
-  [Settings](/c5/configuration/settings), which is built for them.
+  your machine, and agents read it every time they work. Provider keys belong in
+  C5's settings file, `c5.yaml`; see [Config files](/c5/configuration/config-files).
 - **Long documents.** Attach those to a chat instead, or, for documents agents need again and
   again, ask an administrator to list their folder under
   [QMD Data Folders](/c5/tools/memory-search#your-own-folders-qmd-data-folders). Context is for

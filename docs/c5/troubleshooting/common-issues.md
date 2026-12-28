@@ -125,17 +125,73 @@ change at the machine running C5. The related refusals, for Remote Control, remo
 policy lock, a paired device or an empty value, are under
 [When a change is refused](/c5/security/permissions#when-a-change-is-refused).
 
+### "Not saved: … A policy or C5's own configuration decides this"
+
+Some of the settings in that save are locked by your organisation's policy, or by the
+configuration C5 was started with. The message names them. **Your other changes were saved** means
+the rest is in force. The named fields still show what you typed: press **Discard** to see the
+values C5 uses. To change them, ask whoever looks after the policy. See
+[Enterprise policy](/c5/configuration/enterprise-policy).
+
+### "Saved, but not in use: the environment C5 was started with sets …"
+
+C5 kept your value, but a variable of the same name was set where C5 is started, and that one
+wins. Remove the variable there and restart C5. See
+[Environment variables](/c5/cli/environment).
+
+### "C5 was updated. Save or discard your changes, and the page reloads."
+
+C5 was updated while you had changes in Settings that were not saved. The page waits for you.
+Press **Save** or **Discard**, and it reloads by itself.
+
+### A field says it wants a reference, not the secret itself
+
+_… must be a secret reference, for example ref:env:NAME …, never the secret itself._ Fields for
+passwords and keys on the **Enterprise** tab do not take the secret. Store it first, then paste
+the reference C5 gives you: see
+[Store one secret](/c5/security/secrets-and-keys#store-one-secret). _… is not a reference C5 can
+read_ means the text begins with `ref:` but something in it is misspelt or missing.
+
+### Sign-in with a work account is refused
+
+- _This account is not provisioned in C5._ You have no account in C5 yet, and C5 does not make one
+  by itself. An administrator turns on **Create users on first sign-in** in **Settings ›
+  Enterprise › Identity**, and you sign in again.
+- _Another C5 account already uses this email address._ Two people, or two accounts of one person,
+  share an address. Ask the administrator of your identity provider to change the address of one of
+  the two, then sign in again. Disabling the other account in C5 does not free the address.
+
+See [Identity](/c5/security/identity).
+
 ## Models
+
+### "The policy on this computer does not allow …"
+
+Your organisation limits which providers or models C5 may use, and the one this work needs is not
+on the list. C5 did not send anything. Choose another model for the agent, or ask whoever looks
+after the policy. If the message says that _C5 cannot tell which one_ a provider would use, choose
+a model for that agent. The same limits can stop dictation, read-aloud and web search through
+Grok. See
+[Allowed providers and models](/c5/configuration/enterprise-policy#allowed-providers-and-models).
 
 ### "No model configured"
 
-You have not connected a provider yet. Go to **Settings → Integrations** and add one. See
-[Model providers](/c5/configuration/model-providers).
+You have not connected a provider yet. Put its key in C5's `c5.yaml` file, then turn it on in
+**Settings › Integrations**. If you turn a provider on without its key, C5 names the line that is
+missing, for example _OpenAI API key is missing. Choose Open Config, add OPENAI_API_KEY to
+~/.growther/config/c5.yaml and save the file._
+[Model providers](/c5/configuration/model-providers) has the steps.
 
 ### "Invalid API key"
 
-Nearly always a copy-paste problem. Copy the key again, watching for a trailing space.
-If it still fails, make a new key with the provider.
+C5 names the provider that refused its key, and the line to correct, for example _OpenAI rejected its
+API key (HTTP 401). Update OPENAI_API_KEY in ~/.growther/config/c5.yaml …_
+
+Nearly always it is a copy-paste problem. Copy the key again, watching for a trailing space, and paste
+it between the quotation marks in `c5.yaml`: an administrator can open that file with **Open
+Config** in **Settings › Integrations**. Save the file; C5 reads the key at once. If it still
+fails, make a new key with the provider. See
+[Model providers](/c5/configuration/model-providers).
 
 ### "Rate limit reached"
 
@@ -145,12 +201,10 @@ itself, so this usually resolves.
 If it keeps happening, raise your limit with the provider or route some work to a
 different model.
 
-### OpenRouter requests fail after updating
+### OpenRouter requests fail because of a price cap
 
-From v327, OpenRouter's price caps and routing settings take effect; before, C5 sent the
-caps under names OpenRouter does not read. A **Max Prompt Price** or **Max Completion
-Price** below the price of the model a request is routed to now makes it fail, and **0**
-allows free providers only. Check them on OpenRouter's **Config** tab in Settings, and keep
+A **Max Prompt Price** or **Max Completion Price** below the price of the model a request is
+routed to makes the request fail, and **0** allows free providers only. Check them on OpenRouter's **Config** tab in Settings, and keep
 or clear a stored 0 there. See
 [OpenRouter routing settings](/c5/configuration/model-providers#openrouter-routing-settings).
 
@@ -195,12 +249,46 @@ what the role is asked to do, not that the work is bad. Nothing changes on its o
 
 ## Gateways and local models
 
+### "The Hermes gateway did not start" or "The OpenClaw gateway did not start"
+
+C5 is set to start this gateway, and it was still not running about three minutes after C5 itself
+started. If C5 cannot launch the program at all, the notification can come at once and gives the
+reason. The gateway's agents cannot answer until it runs.
+
+1. In **Settings › Integrations**, press **Restart** on the gateway's card, or start the gateway
+   yourself.
+2. If it stops again, look in its own log for the cause. For Hermes that is
+   `~/.hermes/logs/gateway.log`.
+
+The notification closes by itself once the gateway runs, however it was started.
+
+### "Auto-Start did not find …"
+
+**Auto-Start** is on for a local model server, and C5 could not find its program. Then do one of
+these:
+
+- **It is installed somewhere else.** Add its full path to `c5.yaml` under the name the message
+  gives (`LMSTUDIO_BIN`, `OLLAMA_BIN`, `LLAMACPP_BIN` or `INFERENCER_BIN`) and restart C5. On macOS
+  and Linux C5 looks on your PATH and in the usual folders; on Windows on the PATH only.
+- **You start it yourself, or do not use it.** Turn **Auto-Start** off on its card in
+  **Settings › Integrations**.
+
+The notification closes at the next start of C5 when Auto-Start is off, when the server is
+already running, or when C5 could start it. See
+[Environment variables](/c5/cli/environment#programs-c5-starts-for-you).
+
+### "The gateway address changed"
+
+Somebody saved a new **Host** or **Port** for the OpenClaw gateway while C5 was asking the old one
+something. C5 uses the new address from then on, without a restart. Try again.
+
 ### LM Studio replies are slow to start, or say "Model is unloaded."
 
 LM Studio unloads a model that has been idle for a while, and its idle time can be as short as
-a minute. C5 retries the error by itself, but every reload costs time. Raise LM Studio's idle
-unload time to 15 minutes from the **LM Studio app settings** card on LM Studio's **Config**
-tab, with LM Studio quit while you save. See [LM Studio](/c5/configuration/lm-studio).
+a minute. C5 retries the error by itself, but every reload costs time. To raise the idle time, quit
+LM Studio and open its **Config** tab in C5. Click the button with a number, **Performance**, leave
+**Raise the idle unload time from … to 15 minutes** ticked, click **Apply**, then **Save to LM
+Studio**. Reopen LM Studio. See [LM Studio](/c5/configuration/lm-studio).
 
 ### "Hermes has not answered for 10 minutes"
 
@@ -230,8 +318,8 @@ three-hour window clears. See
 ### OpenClaw ignores its settings file
 
 OpenClaw refuses its whole settings file when it contains a setting it does not know, and then
-keeps running on the old settings or will not start. Earlier versions of some optimizer
-suggestions wrote settings that newer OpenClaw no longer accepts. Run:
+keeps running on the old settings or will not start. An update of OpenClaw can stop
+accepting a setting that worked before. Run:
 
 ```bash
 openclaw config validate
@@ -271,6 +359,32 @@ direct connections so they keep working. The notification gives the reason. C5 r
 again once the egress gateway is back. If C5 says to restart the Hermes gateway, run
 `hermes gateway restart`.
 
+## Agents, tools and bots
+
+### "Tool Use is OFF for all agents"
+
+Agents work without tools: they can answer, but not search, open files or run commands. If you
+want them to use tools, turn **Tool Use** on in **Settings › Tools**. It is off until somebody
+turns it on.
+
+### "… starts without a stored key"
+
+An extension looks as if it needs a key that C5 keeps for GitHub, Slack, Brave or Google Maps, and
+C5 did not give it. C5 gives such a key only to that service's own package, or to an extension that
+asks for it by name. If the extension works, you can dismiss the notification. If it needs the key:
+
+1. In **Settings › Extensions**, add the extension again under **Custom Config**, with the
+   variable the message names. Leave its value empty to use the key C5 has stored.
+2. Switch the new one on and delete the old one.
+
+See [When a server starts without its key](/c5/tools/mcp-servers#when-a-server-starts-without-its-key).
+
+### "A Discord bot answers nobody"
+
+The bot runs, but no user IDs are entered for it, and a bot answers only the people on its list.
+Enter their IDs in **Settings › Communications**, or pause the bot there. The notification closes
+when that is done.
+
 ## Voice
 
 ### The microphone button is greyed out, or voice is unavailable
@@ -286,6 +400,7 @@ speaker for the reason.
 | _The voice spending limit has been reached_ (or _Your own voice spending limit …_) | Paid voice is paused until the period resets. An administrator can raise the limit in **Settings › Budget**. The built-in offline engine still works, and costs nothing |
 | _Microphone unavailable on this connection_ | Your browser allows the microphone only at `localhost` or an `https://` address. Open C5 at `http://localhost:4299`, or forward the port with [`growther connect`](/c5/cli/commands#growther-connect) |
 | _No speech-to-text provider is set up yet._ | Add one in **Settings › Voice**. Right after an install, the built-in engine may still be downloading: **Settings › Voice** shows its progress |
+| _The policy on this computer does not allow the speech providers that are set up here._ | Your organisation limits the speech providers. Use the built-in engine, or ask whoever looks after the policy |
 | _Too many voice requests in a short time._ | Wait a moment and try again |
 
 See [If something is not working](/c5/using-c5/voice#if-something-is-not-working) on the
@@ -463,8 +578,7 @@ The card says why.
   cause, drag the card to **In Progress** to pick the work up now, or to **To Do** to send
   it back through the queue.
 
-If the card says nothing — one blocked before v340, for example, or one you dragged there
-yourself — open it and read its latest comments. Work that passed C5's review and is
+If the card says nothing — one you dragged there yourself, for example — open it and read its latest comments. Work that passed C5's review and is
 waiting for your approval goes to **Review** instead, with **Human Review Required** inside
 it.
 
@@ -503,10 +617,46 @@ Open it and read the error. The usual causes:
 
 - A file it needed moved or was renamed
 - An expired key
-- A budget limit reached
+- A budget limit reached. The task then says so: see
+  [the next entry](#cost-limit-exceeded-task-paused)
 - A website or service it needed is down
 
 Fix the cause, then click **Retry**.
+
+### "Cost Limit Exceeded — Task Paused"
+
+The title can also start with _Token Limit_, _Time Limit_, _Budget Limit_ or _Hard Budget Cap_. The
+task used up its budget, so C5 paused it after a step had finished. It waits for a person to decide.
+
+- **At one of the task's own limits**, click **Allow Overage & Continue**. The task gets the same
+  budget once more, counted from now.
+- **At the Hard Budget Cap**, first raise the cap in **Settings › Budget** or wait for the next
+  period. Then click **Continue**. While the cap is reached, the task pauses again after its next
+  step.
+- **If there is no button**, a line gives the reason: you need edit permission for Orchestration and
+  for HITL (the human reviews), and the task must be yours. An administrator can always do it.
+
+See [Budgets & costs](/c5/using-c5/ops#setting-a-budget).
+
+### "Max Rework Cycles Exhausted"
+
+The work was sent back as often as **Task Max Rework Attempts** in **Settings › General** allows
+and still did not pass review. Open the task and choose **Retry Rework**: it gives the agent at
+least one more attempt, with stricter instructions. If retrying does not help, say more exactly in
+the task what you expect, or give the work to a stronger model.
+
+_This run has already gone on, so there is nothing to retry_ means somebody else retried it just
+before you. Nothing was changed. If a retry cannot start, the task stays **Blocked** and you can
+try again.
+
+### A recipe bundle will not save
+
+- _Only the bundle's owner or an administrator can change it._ Save your version as a new bundle,
+  or ask the owner. A bundle without an owner can be changed only by an administrator.
+- _This workspace has as many bundles as it can hold. Delete one, then save again._ A workspace
+  holds up to 50.
+- _You do not have permission to save bundles._ An administrator gives you **Edit** for
+  Productivity in **Settings › Access**.
 
 ### Regenerate says "Not regenerated"
 
@@ -562,7 +712,9 @@ folder in some cases. Open the task and look for **Code Directory** in its detai
 
 To choose the folder yourself, set it under **Code Directory** when you create the task or before
 its work starts; it cannot be changed afterwards. For a schedule, an administrator adds the folder
-to the **Write** list of **Permitted Directory Paths** in **Settings › Extensions**. See
+to the **Write** list of **Permitted Directory Paths** in **Settings › Extensions**. The folder also
+has to be the **Agent Working Folder** or a **Development Folder** in **Settings › Locations**, or
+inside one of them. See
 [Where a task's code goes](/c5/using-c5/productivity#where-a-tasks-code-goes).
 
 ### "Only an administrator can use a code directory outside the Development Folders …"
@@ -734,13 +886,16 @@ PicoClaw_). See
 waiting 7 days after it was queued expires without running, and stays in the list. Expired
 jobs never run. See [When work seems stuck](/c5/using-c5/monitor#when-work-seems-stuck).
 
+**You cannot retry or delete a job.** Only an administrator can, on the machine running C5.
+
 ### Only one task step runs at a time
 
 Open **Settings › General › Adaptive Parallel Agents**. **Concurrent Agents** is how many
 steps may run at once on local models and gateways; **Cloud Concurrent Agents** adds steps
 on paid providers, but only while a paid provider is **first** in **Task Priority**
 (**Settings › Integrations › Coordinator Priority**). If a paid provider is connected but
-not first, the cloud slider's card says so and it adds nothing.
+not first, the cloud slider's card says so and it adds nothing. A cloud slider set to **Off**
+adds nothing either.
 
 The **LLM Queue** badge on [Productivity](/c5/using-c5/productivity#the-llm-queue-badge)
 shows what is in use: one pair behind a server icon for local models and gateways, and,
@@ -762,15 +917,6 @@ schedule has no owner, so it did not run._ An administrator takes it over by edi
 resuming it. A schedule you cannot find at all may belong to someone else: out of the box, a
 member's Schedules page lists only their own. See
 [Who a schedule belongs to](/c5/using-c5/schedules#who-a-schedule-belongs-to).
-
-### A "Use Recipe" schedule never did anything
-
-In v341 and earlier, a **Use Recipe** schedule did nothing when it was due: it created no
-task and reported no error. Later versions fix this. Each time it is due, it creates a task
-on the board, as **Create Task** does, and that task follows the recipe chosen in the
-schedule. Your existing repeating **Use Recipe** schedules need no change: each starts
-working at its next run after you update. A one-off that already ran will not run again; see
-[What each action does](/c5/using-c5/schedules#what-each-action-does).
 
 ## After untrusted content
 
@@ -907,7 +1053,123 @@ Open [Ops](/c5/using-c5/ops) and look at spending by task and by model.
 The usual culprits are a frequent schedule, a large fleet, or an expensive model doing
 simple work. Set a budget so it cannot happen again.
 
+## Email and backups
+
+### C5 sends no email
+
+**Settings › Alerts** says what is missing.
+
+- _C5 cannot send email yet: no mail server is set up._ Follow
+  [Set up email](/c5/cli/environment#set-up-email).
+- **Nothing says so, but no mail arrives.** Check the address under **Notification Email**, then
+  press **Send test email**. If the test says _Sent_, look in the spam folder. If it says _Not
+  sent_, the reason follows, and [Set up email](/c5/cli/environment#if-the-test-email-is-not-sent)
+  says what to do about each.
+- **Some notifications come only in C5.** Mail is for warnings and errors about C5 itself, at most
+  one of each in five minutes. A task or schedule that failed is not mailed.
+
+### "Database Backup Failed" or "Hourly Backup Failed"
+
+C5 could not write a backup of one of its databases. The notification gives the reason: most often
+the disk is full, or C5 may not write to the backup folder. Free some space, or choose another
+folder in **Settings › Storage**. C5 tries the nightly backup again every minute and tells you at
+most once an hour, so when the notifications stop, a backup has worked. See
+[Backup settings](/c5/security/backups#backup-settings).
+
+### "Backup Location Fallback"
+
+C5 could not reach the backup folder you chose, for example because its disk or network share is
+not connected, and wrote the backup to its own default folder instead. Connect the disk, or choose
+another folder in **Settings › Storage**. C5 looks for backups in both places when it needs one.
+See [Choose where backups go](/c5/security/backups#choose-where-backups-go).
+
+### GitHub: "Backups are paused", "Backup refused" or "Backup not complete"
+
+_Backups are paused_ means the GitHub account is not fully set up; the box names what is missing.
+_Backup refused_ means C5 held the whole backup back, and gives the reason. The usual ones are a
+repository that others can read, or a file that looks like a secret. _Backup not complete_ means a
+part did not get there, and says which. See
+[Backing up to GitHub](/c5/security/backups#backing-up-to-github).
+
+_Something other than this C5 added, changed or deleted this on GitHub_ means that another C5 or a
+person wrote to the repository. Undo that change on GitHub, or use **Change Remote** to give this C5
+an empty repository of its own.
+
+_Everything but the databases was backed up_ and _Nothing was backed up_ are followed by the reason,
+most often that **git-lfs** is not installed. See
+[Sync Databases](/c5/security/backups#sync-databases).
+
+### "Only the install owner (an administrator of the Default workspace) can do this"
+
+Your C5 has several workspaces, and what you pressed copies the data of all of them: a backup to
+GitHub, the second place for backups under **Settings › Enterprise › Enterprise storage**, or the
+import of Claude, Codex or Antigravity sessions. An administrator of another workspace cannot do it.
+Ask an administrator whose account is in the **Default** workspace.
+
 ## Serious problems
+
+### C5 says a database is damaged
+
+C5 checks its databases every night. These notifications go to administrators.
+
+**"Database Index Auto-Repaired"** — nothing is missing, and there is nothing to do.
+
+**"Database Salvaged"** — C5 copied what it could read of the damaged database into a new file. If
+something could not be read, the message says how much. Restart C5 before you go on working.
+
+**"Database Restored from Backup"** — C5 put its newest good backup in the place of the damaged
+database. Restart C5 before you go on working. What was added after that backup may be missing:
+look at your latest tasks and settings. C5 saved the damaged file in the backup folder, and the
+notification names it. Keep it until you are sure nothing is missing.
+
+**"Database Corruption — No Backup"** — C5 found no good backup, and the database is still damaged.
+If the message lists folders that were _Not searched_, connect that disk or share: your backups may
+be there. Then stop C5 and put the newest one back with `growther restore`, as in
+[Restore one of C5's own backups](/c5/security/backups#restore-one-of-c5s-own-backups), or restore a
+copy of your own.
+
+**C5 does not start, and its output says "FATAL: repository.db is corrupt and auto-heal could not
+restore a verified backup"** — the message can name any of C5's four databases. Nothing was
+deleted. C5 kept the damaged file next to the database. Put a backup in its place with
+`growther restore`, as in
+[Restore one of C5's own backups](/c5/security/backups#restore-one-of-c5s-own-backups).
+
+**Your work is gone after a restart, and nothing told you** — C5 may have found a database it could
+not open and put a backup in its place, or started with an empty one. Look in the data folder for a
+file with `.corrupt.` in its name: that is the damaged database. Keep it, and see
+[When C5 restores a database by itself](/c5/security/backups#when-c5-restores-a-database-by-itself).
+
+A damaged database often means a failing disk or a disk that was full. Check it before you go on.
+
+### Encryption stopped, or C5 names a copy of your data
+
+These messages follow turning **Encrypt Repository Database** on or off in **Settings › Storage**.
+
+**"Encryption toggle failed: …"** — the change was not made, and your database is as it was before.
+The message gives the reason. Free some disk space if that is the cause, restart C5, and try again.
+If it says that _not every row could be carried over_, run `growther doctor` and send its output to
+[support](/c5/troubleshooting/getting-help).
+
+**"A copy of your data holds more than C5 shows"** — C5 may have been stopped in the middle of the
+change, or you deleted something since. A copy from before it holds entries that the database in use
+does not have. The notification names the copy. Look whether tasks or documents are missing. If
+nothing is missing, or only what you deleted yourself, delete the copy. Otherwise put the copy in place:
+
+1. Stop C5: `growther stop`.
+2. Open the folder the copy is in. Move `repository.db` out of it and keep it. If
+   `repository.db-wal` and `repository.db-shm` are there, move them with it.
+3. Rename the copy to `repository.db`. If there are files with the name of the copy and `-wal` or
+   `-shm` at the end, rename them to `repository.db-wal` and `repository.db-shm`.
+4. Start C5: `growther start`.
+
+What you added since the change is only in the files you moved away, so keep them.
+
+**"C5 cannot read a copy of your data"** — there is a copy from such a change, and C5 cannot tell
+what is in it. It may be damaged, so do not put it in the place of `repository.db`. If no tasks or
+documents are missing, delete it; otherwise keep it and ask [support](/c5/troubleshooting/getting-help).
+
+C5 never deletes these copies by itself. A copy from before the encryption can be read by anybody
+who has the file.
 
 ### "Integrity check failed"
 
@@ -952,5 +1214,6 @@ Then tell us what happened — see [Getting help](/c5/troubleshooting/getting-he
 
 Do not keep working in that install — that can overwrite what is recoverable.
 
-C5 keeps automatic backups. See [Backups and recovery](/c5/security/backups) for how to
-restore, and test the restore into a separate folder first.
+C5 keeps automatic backups. Stop C5 and put one back with `growther restore`: see
+[Restoring](/c5/security/backups#restoring) for the steps. The command keeps the databases you have
+now, so you can go back to them.

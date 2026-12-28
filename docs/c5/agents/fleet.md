@@ -20,7 +20,7 @@ The limit is your computer and your budget, not C5.
 
 | Tab            | What it is for                                              |
 | -------------- | ----------------------------------------------------------- |
-| **Roster**     | Every agent you have, and what it is for.                    |
+| **Roster**     | Every agent you have, what it is for, and whether it may use tools. |
 | **Deployment** | Each agent's own workspace: its changes, and merging or discarding them. |
 | **Assignment** | Giving a group of agents a model, in one batch.              |
 | **Health**     | How each agent is doing.                                     |
@@ -60,6 +60,20 @@ administrator's own [workspace](/c5/configuration/workspaces).
 4. Click **Save**.
 
 An agent with no image shows its emoji instead. Only administrators can change pictures.
+
+## Turning an agent's tools off, or slowing them down
+
+On **Roster**, each agent's card has a **Tool Use** row:
+
+- **ON** — the agent may use every tool its permissions allow.
+- **Throttled** — the same, with a limit on how many tool calls it makes in one step. Type the
+  number in the **calls/step** box.
+- **OFF** — C5 gives the agent no tools, and it answers from its own knowledge. An agent on
+  OpenClaw, Hermes Agent or PicoClaw also has tools of the gateway's own; C5 tells it not to use
+  them, but cannot enforce that.
+
+Only an administrator can change it. The switch for all agents at once is **Tool Use** in
+**Settings › Tools** (see [Tools](/c5/configuration/settings#tools)).
 
 ## Agents on an agent gateway
 
@@ -112,7 +126,8 @@ nothing._ Try again once the settings can be read. See
 How many agents work at the same time is set by **Concurrent Agents** and **Cloud Concurrent
 Agents** in **Settings › General** (see
 [how many agents run at once](/c5/configuration/settings#general-how-many-agents-run-at-once)).
-Start with the default. Raise it when you actually see work waiting in the queue.
+Left on **Fully-Auto**, C5 finds the number itself, up to the limit you set. Raise the limit when
+you actually see work waiting in the queue.
 
 Signs you could use more:
 
@@ -127,8 +142,8 @@ Signs you have too many:
 - Agents are idle
 
 > **Warning**
-> Every running agent can spend money. Set a budget in [Ops](/c5/using-c5/ops) before
-> you grow your fleet.
+> Every running agent can spend money. Set a budget in **Settings › Budget** before
+> you grow your fleet (see [Budgets & costs](/c5/using-c5/ops)).
 
 ## Health
 

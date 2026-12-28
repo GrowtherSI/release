@@ -42,7 +42,8 @@ chat they ask until you allow them (see
 > **Note**
 > Writing asks you by default, wherever the file is. A write goes ahead without asking only
 > where you have said so: a folder you listed under the write-allowed paths in
-> **Settings › Extensions** (empty until you add to it), an **Always Allow** you gave that
+> **Settings › Extensions** (empty until you add to it) and that is also inside the **Agent Working
+> Folder** or a **Development Folder**, an **Always Allow** you gave that
 > agent for that tool, or the tool set to **On** in **Settings › Extensions**. An
 > orchestrated run you have given filesystem autonomy can also write inside its own task
 > workspace without asking, and only there. Files an agent writes by putting them in its
@@ -53,7 +54,9 @@ chat they ask until you allow them (see
 >
 > **Settings › Locations** is a different setting. It decides which folders agents work with, but
 > it does not let one write without asking: a task's **Code Directory** under a **Development
-> Folder** still asks. See the warning further down this page.
+> Folder** still asks. The write-allowed paths work the other way: they only skip the question, and
+> a folder outside both is still refused while **Strict Path Boundary** is on. See the warning
+> further down this page.
 
 ## When an agent asks
 
@@ -128,6 +131,13 @@ sent, and the request waits for an administrator until it times out. In the noti
 list's **Tool Activity**, a call waiting for an answer shows its **Approve** and **Deny**
 buttons to an administrator only; a teammate who may act on that list reads _Only an
 administrator can approve or deny tool requests._ instead.
+
+**Taking an "Always" back.** Go to **Settings › Extensions** and find the answer under
+**Per-Agent Tool Authorizations**, on the **Saved Tool Authorizations** card. Each row names the
+agent, the tool, the one file, address or command if you limited it, when it ends and how often it
+was used. Click **Remove Rule** and confirm. From then on the agent asks again. Answers for the
+whole tool are hidden, and only counted, while that tool's master switch is **On**; turn the switch
+off to see them. Only an administrator at the machine can do this.
 
 > **Tip**
 > Be slow with **Always Allow**. It is the choice people regret. **Approve Once** costs you
@@ -293,15 +303,30 @@ request, System Control included. Only an administrator at the machine can chang
 **Settings › Autonomy** (headed **Autonomy Policies**) sets how far agents may go without
 you for each type of work: under **Work Type Thresholds**, the minimum autonomy level that
 work needs, from **Level 1 (Tools)** to **Level 5 (Deploy)**, and what happens when an agent's
-level is too low (**Downgrade** or **Block Task**). **Agent Overrides** forces that choice for
-one agent and type of work, and **Escalation Notifications** lists the tasks that were
-blocked or downgraded this way.
+level is too low: **Downgrade** lets it work with limits, **Block Task** stops the step. Under
+**Agent Overrides**, **Block Task** keeps one agent away from a type of work whatever its level,
+and **Downgrade Request** decides what happens when that agent is below the level.
+**Escalation Notifications** lists the steps that were blocked or downgraded this way. Each of
+these takes effect as soon as you choose it. For a blocked step you can choose:
+
+- **Swap Agent & Restart**: another agent takes over. C5 refuses an agent that the policy would
+  stop at the same step, and says why.
+- **Raise to L4 & Restart**, or the level the step needs: it holds until C5 restarts. To allow the
+  work for good, change the threshold. It is not offered when an agent override stopped the step.
+  Above level 3 it is an administrator's, at the machine that runs C5 (below).
+- **Dismiss Action**: takes the entry off the list and changes nothing else.
+
+An entry closes by itself once the step gets past the check. See
+[Autonomy](/c5/configuration/settings#autonomy) for every control on the tab.
 
 **Levels above 3 are an administrator's.** How high a person may set a task's autonomy is
 their **Max Settable Autonomy**, in their profile, which only an administrator changes. For
 a teammate it starts at 3 and cannot go higher; for an administrator it starts at 5. A
-request for more — a task, a run, or **Raise to L4 & Restart** — is refused, not quietly
-lowered: _Only an administrator can request autonomy above L3 (you asked for L4)._ A task
+request for more — a task or a run — is refused, not quietly lowered: _Only an administrator can
+request autonomy above L3 (you asked for L4)._ **Raise to L4 & Restart** is greyed out for a
+teammate, in the task and in **Settings › Autonomy**, with _Only an administrator can raise an agent
+above Level 3._ On a paired device it says _You can raise an agent above Level 3 only on the machine
+running C5._ A task
 saved at a higher level earlier starts its runs at its owner's limit, and an administrator
 who is made a teammate again comes back down to 3.
 
@@ -656,6 +681,7 @@ the reason beside them; a few are not shown at all (below).
 
 | Setting | Where it is |
 | --- | --- |
+| **Tool Use**, for everyone | **Settings › Tools** |
 | **Tool & Web Escalation** | **Settings › Tools**, in the **Tool Use** panel |
 | **Authorize-Use Timeout**: how long an approval prompt waits | **Settings › Tools**, in the **Tool Use** panel |
 | **System Control** (computer use) | **Settings › Tools** |
@@ -668,16 +694,25 @@ the reason beside them; a few are not shown at all (below).
 | **Agent Working Folder**, the **Development Folder** list and the **QMD Data Folders** list | **Settings › Locations** (see [Locations](/c5/configuration/settings#locations)) |
 | **Read text in images and scans**, **Describe images with your vision model** and **Allow a cloud vision model** | **Settings › Locations**, on the **QMD Data Folders** card (see [Images and scans](/c5/tools/memory-search#images-and-scans)) |
 | **Master Tool Authorizations** | **Settings › Extensions**, on the **Saved Tool Authorizations** card |
-| **Permitted Directory Paths**, read and write | **Settings › Extensions**, on the **Saved Tool Authorizations** card |
+| **Permitted Directory Paths**, read and write. They only skip the question: a folder also has to be inside the **Agent Working Folder** or a **Development Folder** | **Settings › Extensions**, on the **Saved Tool Authorizations** card |
 | **After untrusted content** | **Settings › Extensions** (see [How strict it is](#how-strict-it-is)) |
 | **State Machine HITL Decay** (off by default) and its **Threshold**: whether, and after how many approvals, a recipe step stops asking for sign-off | **Settings › Autonomy**, under **Global Rules** |
 | **Guardian Vetting**: the guardian's check of agents' tool calls | **Settings › Budget**, under **System-Level Prompting** |
+| **Self-Learning Pipeline**: whether C5 collects data from finished work | **Settings › Budget**, under **System-Level Prompting** |
 | **Voice Spending Limit**: its switch, amount, per-person limit and reset period (see [Keeping the cost down](/c5/using-c5/voice#keeping-the-cost-down)) | **Settings › Budget** |
-| **Back up secret files** | **Settings › Integrations**, on the **GitHub** card, under **C5 Data** (see [Backing up to GitHub](/c5/security/backups#backing-up-to-github)) |
+| **Sync Databases**. With several workspaces, only an administrator of the **Default** one | **Settings › Integrations**, on the **GitHub** card, under **C5 Data** (see [Sync Databases](/c5/security/backups#sync-databases)) |
+| **Back up secret files**. With several workspaces, only an administrator of the **Default** one | **Settings › Integrations**, on the **GitHub** card, under **C5 Data** (see [Back up secret files](/c5/security/backups#back-up-secret-files)) |
+| **Auto Backup** of **C5 Data**, **Hermes Backup** and **OpenClaw Backup**, and **Disconnect** for the GitHub account. With several workspaces, only an administrator of the **Default** one | **Settings › Integrations**, on the **GitHub** card (see [Backing up to GitHub](/c5/security/backups#backing-up-to-github)) |
 | Everything on the **Guardrails** tab, including **Quarantined reader for web pages** under **Web Content** | **Settings › Guardrails** (see [Guardrails](/c5/security/guardrails)) |
+| Everything under **Prompt Self-Improvement**, and **Run Sweep Now** | **Settings › Learning** (see [Learning](/c5/configuration/settings#learning)) |
+| **Notification Email**, **Incident Email Threshold**, **Brief Notifications** and everything under **Sense-Making & Triage** | **Settings › Alerts** (see [Alerts](/c5/configuration/settings#alerts)) |
+| What teammates may see and do, and **OpenClaw Gateway Restrictions** | **Settings › Access** (see [Access](/c5/configuration/settings#access-user-permissions-rbac)) |
+| The addresses of model servers and gateways, whether C5 starts them, turning a coordinator on or off, and the order C5 tries them in | **Settings › Integrations** (see [Model providers](/c5/configuration/model-providers)) |
+| Where C5 keeps its data, its encryption, and all the backup settings | **Settings › Storage** (see [Backups](/c5/security/backups#backup-settings)) |
 | **Audit Trail Retention** | **Settings › Storage** (the same number as **Audit chain, days**) |
 | **Audit chain, days** and **Legal hold** | **Settings › Enterprise**, on the **Retention and legal hold** card (see [Retention and legal hold](/c5/security/audit-shipping#retention-and-legal-hold)) |
-| Switching an **ROI Tracker** on or off | **Settings › General**, under **Schedules**, and the **ROI Trackers & System Audits** panel (see [Schedules](/c5/using-c5/schedules#roi-trackers-system-audits)) |
+| Retrying, stopping or deleting jobs | **Monitor › Queueing** |
+| Switching an **ROI Tracker** on or off. A tracker's owner can do it too, with **User Edit** on for **Schedules** | **Settings › General**, under **Schedules**, and the **ROI Trackers & System Audits** panel (see [Schedules](/c5/using-c5/schedules#roi-trackers-system-audits)) |
 
 Turning an extension (MCP server) on or off, and choosing its **OS sandbox**, is an
 administrator's too, in **Settings › Extensions**: a new extension is installed paused, and
@@ -698,36 +733,40 @@ A teammate is not offered these: a skill's switch shows disabled, with the reaso
 **Guardian Vetting is off only while it is saved off.** If C5 cannot read the setting, the
 guardian goes on vetting.
 
-**What a teammate sees.** For anyone but an administrator at the machine, these controls are
-greyed out, with the reason beside them:
+**What a teammate sees.** Only administrators can open **Settings**: on the **Access** tab, the
+**Settings** row has no switch to give to teammates. Somebody who can look at settings without
+changing them reads _You can view these settings. To change one, ask an administrator._ For anyone
+but an administrator at the machine, these controls are greyed out, with the reason beside them:
 
 | Where | What it says |
 | --- | --- |
 | **Settings › Tools** | Every panel is greyed out and **Save** is held back, with _Only an administrator can change tool settings._ under the heading. The list of rate-limited agents at the foot of the tab, which only reads, is not. **Command network confinement**, the **Egress gateway** card (with **Who owns the tasks it creates**) and **Chat interceptor account links** are not shown at all |
-| **Settings › Extensions** | The **Saved Tool Authorizations** card is read-only, with no **Save** for it and _Only an administrator can change tool authorizations._ under its heading. An extension's switch and its **OS sandbox** are held back, with _Only an administrator can turn extensions on or choose their sandbox._ The **After untrusted content** card's choices are greyed out, with _Only an administrator can change how C5 treats untrusted content._ |
-| **Settings › Autonomy** | The **State Machine HITL Decay** switch and slider, with _Only an administrator can change the HITL decay threshold._ |
+| **Settings › Extensions** | The **Saved Tool Authorizations** card is read-only, with no **Save** for it and _Only an administrator can change tool authorizations._ under its heading. An extension's switch and its **OS sandbox** are held back, with _Only an administrator can turn extensions on or choose their sandbox._ The buttons that add, change or remove one are held back too, with _Only an administrator can add, change or remove extensions and web search providers._ The **After untrusted content** card's choices are greyed out, with _Only an administrator can change how C5 treats untrusted content._ |
+| **Settings › Autonomy** | The **State Machine HITL Decay** switch and slider, with _Only an administrator can change the HITL decay threshold._ The thresholds, overrides and escalations are held back from anyone without **Edit** on **Fleet: Autonomy Policies** |
+| **Settings › Alerts** | The **Notification Email**, with _Only an administrator can change this address._, and the controls of **Sense-Making & Triage** |
+| **Settings › Storage** | The backup settings, with _Only an administrator can change this: the backups hold everyone's data._ **Audit Trail Retention**, with _Only an administrator can change audit retention._ |
 | **Settings › Budget** | The **Guardian Vetting** switch, with _Only an administrator can change Guardian vetting._ The **Voice Spending Limit** panel, with _Only an administrator can change the voice spending limit._ |
-| **Settings › Integrations** | The **Back up secret files** switch, with _Only an administrator can change whether secret files are backed up._ |
+| **Settings › Integrations** | On the **GitHub** card, **Auto Backup**, **Sync Databases** and **Back up secret files**, each with the reason, such as _Only an administrator can change whether secret files are backed up._ |
+| **Settings › Access** | The switches and **Save**, with _Only an administrator can change these permissions._ |
+| **Settings › Enterprise** | The whole tab is read-only, with _Only an administrator can change these settings._ Copying still works |
+| **Monitor › Queueing** | The buttons for jobs, with _Only an administrator can retry, stop or delete jobs._ |
 | **Settings › Locations** | The three folder boxes and **Sync Now** cannot be used, with _Only an administrator can change this: agents can read what is in it._ |
 
 On a paired device each reads _You can … only on the machine running C5._ instead, for
-example _You can change tool settings only on the machine running C5._ **Settings › Locations**
-is the exception: an administrator's paired device still lets you type in the folder boxes, and
-the save is refused (see [When a change is refused](#when-a-change-is-refused)). On **Settings ›
-Budget** and **Settings › Autonomy** only what you changed is sent, so these settings never
-block a teammate's other changes there.
+example _You can change tool settings only on the machine running C5._, or _This can be changed only
+on the machine running C5._ A **Save** sends only what you changed, so these settings never block
+other changes on the same tab.
 
 **What is recorded.** Every change an administrator makes to one of them is recorded in the
 audit log, with who made it, and so is every attempt from a paired device. A save that
 changes nothing — the same value, or the same list in another order — is not recorded as a
 change. See [Audit trail](/c5/security/audit-trail).
 
-**Two settings work one way round.** A teammate can tighten **Remote Control**'s
-restrictions but not loosen them (see
-[Who can change these switches](/c5/remote-control/setup#who-can-change-these-switches)),
-and can turn **Voice on remote devices** off but not on (see
-[Voice from a paired phone](/c5/using-c5/voice#voice-from-a-paired-phone)). Once the
-setting is saved the restrictive way, its switch is greyed out for them.
+**Two settings are held in one direction only.** Loosening **Remote Control**'s restrictions (see
+[Who can change these switches](/c5/remote-control/setup#who-can-change-these-switches)) and
+turning **Voice on remote devices** on (see
+[Voice from a paired phone](/c5/using-c5/voice#voice-from-a-paired-phone)) is for an administrator
+at the machine. C5 does not hold back a change the other way.
 
 ### When a change is refused
 
@@ -828,8 +867,9 @@ takes that as permission:
 - An agent's tool list that cannot be read refuses that call rather than allowing it.
 - A damaged list of denied tools refuses every call for that agent until the list is saved
   again.
-- A damaged **Master** mode setting makes every tool ask, and C5 records a system event so
-  you know to re-save it.
+- Damaged **Master Tool Authorizations** make every tool ask, and C5 records a system event. To
+  repair them, change a switch under **Master Tool Authorizations** in **Settings › Extensions** and
+  click that card's **Save**.
 - A data-loss-prevention setting C5 does not recognise is treated as **Block**. Only an
   explicit **Off** turns scanning off.
 - An **After untrusted content** setting C5 cannot read counts as **On**, and work whose
@@ -838,7 +878,7 @@ takes that as permission:
 
 ### Autonomy thresholds apply to every run
 
-The per-work-type thresholds under **Settings › Autonomy** apply to every step C5 runs,
+The **Work Type Thresholds** under **Settings › Autonomy** apply to every step C5 runs,
 not only to agents that claim work from outside. When a step matches several kinds of
 work (say, both "billing" and "running code"), **every** matching rule is checked and the
 strictest outcome wins. An agent below a rule's level is either stopped or told what it
