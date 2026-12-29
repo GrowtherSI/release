@@ -27,6 +27,9 @@ changed or escalated. You see those of the workspace you are working in; adminis
 see the ones that belong to no workspace, such as calls C5's tools ran for Hermes Agent or
 PicoClaw.
 
+The error texts on this tab are shown to administrators only, unless an administrator has opened the
+workspace so that members can read each other's work.
+
 When no notification email address is set, administrators at the machine running C5 see a reminder
 here, _No notification email configured_, with a box to fill it in. It is the same address as in
 **Settings › Alerts**; see [Alerts](/c5/configuration/settings#alerts).

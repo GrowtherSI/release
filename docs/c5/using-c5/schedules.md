@@ -318,8 +318,9 @@ empty project is removed with it.
 ## If a run fails
 
 A failed run does not stop the schedule: it runs again at its next normal time. Open the
-failed run to see what went wrong. Common causes are an expired API key or a spending
-limit that was already used up. A schedule with no owner makes no run at all (see
+failed run to see what went wrong. Common causes are an expired API key, a spending
+limit that was already used up, or a model that costs more than the **Maximum price for a request** in
+**Settings › Budget**. A schedule with no owner makes no run at all (see
 [Who a schedule belongs to](#who-a-schedule-belongs-to)).
 
 An action the run was not allowed to take does not make it fail: the run carries on without
@@ -340,6 +341,14 @@ nothing more is sent to the model, nothing is delivered, and the attempt does no
 failed one. The same goes for an ordinary answer: one that comes back after you stopped the
 request in any of those ways is neither delivered nor saved on the run, and the attempt
 does not count as a failure. When you resume the card, the request runs again.
+
+**"Scheduled Request Stopped"** in place of an answer means that the agent said it did something and
+C5's records say otherwise. The notification has the finding first and the answer under it. C5 does
+not repeat the request, and later runs do not use that answer. Check it before you rely on it. This
+happens only while **Halt on Hallucinations** is on in **Settings › Guardrails**; it is off unless
+an administrator turns it on. See [Halt on
+Hallucinations](/c5/security/guardrails#halt-on-hallucinations). A task that a schedule makes is
+sent back to the agent instead, at most twice, and is then **Blocked**.
 
 **Each occurrence starts one run.** A scheduled task is started once for each time it is due.
 
@@ -370,6 +379,28 @@ agent may do without asking is set in **Settings › Extensions** (see
   picks up again once someone does. After the run has read untrusted content, it does not
   wait at all: the action is skipped (see
   [Skipped, not stopped](#skipped-not-stopped)).
+
+### Changes to C5's data
+
+While **Require approval for DB writes** is on in **Settings › General**, a change a schedule's
+agent wants to make to tasks, notes, documents, projects, deliverables, attachments or memory waits
+for a person.
+
+- **In a Send Request schedule**, the request finishes without it, and says that the change was not
+  made yet. C5 makes it once somebody approves it.
+- **In a Create Task or Use Recipe schedule**, the task waits, and goes on after the answer.
+
+You find these changes in the [HITL window](/c5/using-c5/hitl#changes-to-c5s-data), on the **Tasks**
+tab under **Changes to C5's data**. The setting is off at first. Turn it on only if somebody looks
+there regularly, or your schedules will stand still. A change that would also need an administrator
+after the run read untrusted content is still skipped (see [Skipped, not
+stopped](#skipped-not-stopped)).
+
+### Your databases
+
+Scheduled work can read from a [database connection](/c5/tools/databases), but never change anything
+in it, because nobody is there to approve the change. The agent puts the statement in its answer
+instead. What a database returns counts as untrusted content.
 
 ### Commands and files
 
@@ -428,8 +459,14 @@ not need your documents, switch **QMD Enabled** off in its options.
 **System Control** lets an agent drive your screen, mouse and keyboard (see
 [Computer use](/c5/tools/computer-use)). It is off for every new schedule. Its box in **Add
 Schedule** and **Edit Schedule** stays greyed out until an administrator turns **System
-Control** on in **Settings › Tools**, and a run uses it only while both are on. A run that
-has read untrusted content cannot use it at all.
+Control** on in **Settings › Tools**, and a run uses it only while both are on. If something else
+keeps it off, the reason is beside the box. What you had chosen is kept, and counts again when the
+reason is gone.
+
+A run that has read untrusted content cannot use System Control at all, and any answer from System
+Control counts as such content. So while **After untrusted content** is **On**, the default, or
+**Strict**, a run gets one action from System Control; after that, everything on the screen is
+refused. [Agent-S](/c5/tools/agent-s) is not used in schedules then.
 
 An **Always Allow** that lasts **Forever** does not count for System Control in any schedule. Only one
 limited to **1 hour** or **10 uses** does. Without one, a **Create Task** or **Use Recipe** schedule
@@ -446,6 +483,10 @@ asks and its task waits for your answer; a **Send Request** schedule is refused.
   to the task), and asking for a page's list of links is refused, so agents take article
   links from web search. See
   [The quarantined reader](/c5/security/guardrails#the-quarantined-reader).
+- **A page that looks like an attack stays withheld.** While **Prevent Prompt Injection** is on in
+  **Settings › Guardrails**, as it is from the start, C5 leaves out text that tries to give your
+  agents orders. In chat you can approve such a page; a schedule cannot ask, so it goes on without
+  it.
 - **New addresses are checked.** An agent opens a web address without a check only when the
   work was shown it: written in the schedule's instructions, returned by a web or image
   search, or linked or pictured on a page it read. Any other address — one it guessed or

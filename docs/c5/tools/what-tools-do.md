@@ -32,8 +32,10 @@ Nothing is hidden. If an agent read a file, you will see which file.
 
 **Tool Use** in **Settings › Tools** turns tools on or off for all agents together. It is **ON** on
 a new installation. While it is **OFF**, C5 gives no agent a tool. The agent gateways also have
-tools of their own: C5 tells them not to use those, but cannot enforce it. Only an administrator
-can change it. See [Settings](/c5/configuration/settings#tools).
+tools of their own. C5 tells OpenClaw and Hermes Agent not to use those, but cannot enforce it.
+PicoClaw cannot be told, so while tools are off C5 gives it no work: the next coordinator that is
+turned on takes it, or C5 says why it could not go on. Only an administrator can change **Tool
+Use**. See [Settings](/c5/configuration/settings#tools).
 
 An agent can only use a tool its permissions allow. In a task run or a schedule that C5
 started itself, tools that only read — a file, a page, a search — are used without asking,
@@ -286,6 +288,12 @@ macOS and Linux:
 - **It says where it may write.** A command that fails because it tried to write somewhere
   it may not (on a Mac, the shared `/tmp`, for example) is told so, with the folders it may
   write in, so the agent tries again in the right place.
+- **Here-documents on a Mac.** The shell first stores the text of a here-document
+  (`cat > file <<EOF`) in the folder the command runs in. If that folder is read-only to the command,
+  it fails with _cannot create temp file for here document_. C5 tells the agent what to do: go to the
+  temporary folder first and use the whole path of the file, as in
+  `cd "$TMPDIR" && cat > /whole/path/of/the/file <<'EOF'`. The file itself must be in a folder the
+  command may write. You do not need to change a setting.
 - **Build tools keep working.** Compilers and package tools (clang and swiftc, `go`, pip,
   npm, pnpm 11 or later, yarn, uv, bun, deno, cargo) keep their caches in the command's own
   temporary folder, so every command starts with an empty cache and a first build may take a
@@ -301,8 +309,14 @@ macOS and Linux:
   worktrees, and setting up or editing hooks from an agent's command do not, so do those
   yourself. On Linux, a command is refused when the folder is too large to check every
   project in it.
-- **It cannot become root.** `sudo` does not work inside the sandbox, even with **Enable Root
-  Level Terminal** on in **Settings › Tools**. The agent is told so.
+- **It never runs as root.** C5 refuses a command that uses `sudo`, `su` or another way to become
+  an administrator, in the sandbox and outside it, before anybody is asked. No setting, approval or
+  policy changes that. It holds for the command tools of extensions too, and for those of OpenClaw
+  and Hermes Agent when they ask C5 before they run a command. The agent is told to do the step
+  without root, or to ask you to run it yourself, in your own terminal. C5 reads the command, not the
+  scripts it starts; in the sandbox, a `sudo` inside such a script fails too. A text that only
+  mentions such a command, an install guide for example, can still be written to a file. If C5
+  refuses a command that does so, ask the agent to write the file with its file tool instead.
 - **Nothing runs a command for it.** On a Mac it cannot open apps, files or web addresses
   (`open`), change any app's preferences (`defaults write`) or control other apps with
   AppleScript; on Linux it cannot ask the desktop's message bus or your user's systemd to
@@ -406,9 +420,9 @@ Tool Authorizations** (see [Permissions](/c5/security/permissions#setting-the-le
 
 Web pages, search results, results from an extension (MCP server), pictures from the web
 and files downloaded from it were written by people you do not know, and some are written
-to trick an agent. C5 calls that **untrusted content**, and it remembers which chats, task
-runs and scheduled runs have read it. What such work writes, and any task it creates,
-counts as untrusted too, and so does reading such a file — or listing a folder that holds
+to trick an agent. A picture of your screen can show such text too, so it counts as well. C5
+calls that **untrusted content**, and it remembers which chats, task runs and scheduled runs have
+read it. What such work writes, and any task it creates, counts as untrusted too, and so does reading such a file — or listing a folder that holds
 one, since a file's name can carry instructions. A read that fails does not count. So does everything sent to a gateway agent, and so do work and
 files from before C5 kept this record. Under the default setting, once work has read
 untrusted content:
@@ -418,7 +432,9 @@ untrusted content:
   folder (its Code Directory included), moving a file, another task's notes or documents,
   changing a task, an extension that writes, paid image or video generation, or a tool C5
   does not know. A person is asked instead. Driving your screen asks too, and is refused
-  outright in tasks and schedules. An **Always** for that exact file, address or command
+  outright in tasks and schedules: once such work has looked at the screen, it can do no more
+  there (see [Computer use](/c5/tools/computer-use#staying-in-control)). An **Always** for that
+  exact file, address or command
   still applies, except for a file that runs as code (a script, a build or package file, a
   git hook, a CI pipeline file, a Python start-up file), any hidden file or file in a
   hidden folder (an editor's settings, an SSH config), and after content was flagged as a
@@ -496,6 +512,10 @@ administrator can change it. C5 offers its file, command, web search, page reade
 and video tools even where the agent has a look-alike of its own, and runs those tool calls
 itself, with its usual permission checks, Guardian, data-loss checks and records.
 
+**PicoClaw gets no work while tools are off**, for all agents, for one agent or for a task, because
+C5 cannot tell it to leave its own tools alone. See
+[PicoClaw and Tool Use](/c5/configuration/agent-gateways#picoclaw-and-tool-use).
+
 **Hermes Agent and PicoClaw** run shell and web tools that C5 can neither turn off nor
 check, so by default C5 uses them for chat only, never for task steps or schedules (see
 [OpenClaw and Hermes](/c5/configuration/agent-gateways#hermes-agent-and-picoclaw-are-used-for-chat-only)). C5
@@ -507,12 +527,14 @@ notification saying what to grant.
 
 ## Adding more tools
 
-Two ways:
+Three ways:
 
 - **Integrations** connect C5 to services you already use. See
   [Integrations](/c5/tools/integrations).
 - **MCP servers** are a standard way to add new abilities. A new one is installed paused,
   and only an administrator can turn it on. See [MCP servers](/c5/tools/mcp-servers).
+- **Databases** let agents read, and where you allow it change, the data in a database you connect.
+  See [Connecting a database](/c5/tools/databases).
 
 ## Seeing which tools get used
 
@@ -525,4 +547,6 @@ rather than broken.
 - [Permissions](/c5/security/permissions) — set the rules.
 - [Guardrails](/c5/security/guardrails) — web content, the data-loss checks and what changes after untrusted content.
 - [MCP servers](/c5/tools/mcp-servers) — add new abilities.
+- [Connecting a database](/c5/tools/databases) — let agents look things up in your own data.
 - [Computer use](/c5/tools/computer-use) — let an agent drive your screen.
+- [Agent-S](/c5/tools/agent-s) — plan longer jobs on your screen with two models of your choice.

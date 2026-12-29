@@ -51,8 +51,10 @@ Two of its options decide which of your folders the task uses:
 the card only when an administrator has turned it on in **Settings › Tools**, and only
 while the card's **Tools** option is on. It starts off, and switches itself on only for the
 kinds of request an administrator has chosen: **Chat context-aware default** turned on in
-**Settings › Guardrails**, and the kind ticked under **Chat** in **Settings › Tools**. See
-[Computer use](/c5/tools/computer-use).
+**Settings › Guardrails**, and the kind ticked under **Chat** in **Settings › Tools**. When it is
+turned on and something still keeps it off, the switch is greyed out and the card says why. For goals
+that take several steps the agent can hand the screen to [Agent-S](/c5/tools/agent-s), if you have set it
+up. See [Computer use](/c5/tools/computer-use).
 
 With **Orchestration** on, the card also offers your [recipes](/c5/using-c5/labs#recipes),
 plans C5 saved from work that went well. It reads **No Recipe** until you pick one. The
@@ -451,6 +453,12 @@ for that as its own task.
 
 You can then correct course and start again. Just say what was wrong.
 
+## Talking from Slack, Telegram or Discord
+
+An administrator can connect a bot in **Settings › Communications** and name the people it may
+answer. They then talk to one of your agents from there. See [How a bot
+answers](/c5/tools/integrations#how-a-bot-answers).
+
 ## When C5 asks first
 
 Some actions are risky — deleting files, spending money, sending things outside your
@@ -475,7 +483,45 @@ document or deliverable — on a card or with its own tools — or adds to its m
 the same permission you would need on that page. If an administrator has not let you edit
 that part of C5, nothing is made and the chat says you lack permission for it; the reply's
 other actions still happen. The agent's memory files are shared by every workspace, so
-adding to them from chat works only for people in the Default workspace.
+adding to them from chat works only for people in the Default workspace. If the agent needs a page that
+is off for you, it says which one: an administrator can turn it on in **Settings › Access**.
+
+You see the requests for your own work, and administrators see everybody's. A colleague may not see
+a request that is on your screen.
+
+If the message says that an attached file has changed since it was approved, C5 did not attach it
+and asks again. Open the file, check it, and answer the new request.
+
+### When an agent changes C5's data
+
+An administrator can turn on **Require approval for DB writes** in **Settings › General**, under
+**Changes by agents**. It is off at first. While it is on, an agent's change to tasks, notes,
+documents, projects, deliverables, attachments or memory waits until a person has read and approved
+it.
+
+- **The prompt shows what would change**, with the values. Choose **Refuse** or **Approve**. When
+  the agent makes several changes of the same kind at once, one prompt lists them all, up to 20, and
+  your answer counts for all of them.
+- **You are asked every time.** An **Always Allow** for the tool does not skip it.
+- **A reply can also make changes by itself**, on cards. For those, the prompt has **Decide later**
+  too, and the card says _Sent for approval_.
+- **If nobody answers in time**, nothing is changed yet. The change waits in the [HITL
+  window](/c5/using-c5/hitl#changes-to-c5s-data), on the **Tasks** tab under **Changes to C5's
+  data**.
+- **A change approved later** is made at once, with your rights at that moment, not those of the
+  person who approved it.
+- **If you refuse and then change your mind**, ask the agent again, and C5 asks you again.
+
+Whoever has **Edit** on **Sidebar: HITL Button & Modal** in **Settings › Access** can answer. If the
+tool itself is also set to ask, only an administrator can. Files in a work folder and commands are
+not covered: they have their own rules in [Permissions](/c5/security/permissions).
+
+### When you ask about a database
+
+With a [database connection](/c5/tools/databases) set up, you can ask in plain words, such as _How
+many orders came in last week?_ The agent reads the answer from your database. If the connection
+also allows changes, C5 shows you the statement and asks every time before it changes anything. An
+answer from a database counts as outside content, as described next.
 
 ### After a chat reads outside content
 
@@ -518,6 +564,10 @@ In such a chat:
 - **Commands run offline.** A command the agent runs is checked before it runs and gets no
   network access; on a computer where C5 cannot confine commands, it does not run at all.
   See [Commands and the network](/c5/tools/what-tools-do#commands-and-the-network).
+- **A page can be withheld.** When a text looks like an attempt to give your agent orders, C5 leaves
+  out the passage or the whole text and tells you. If you trust the page, tell the agent to read it
+  again: C5 asks you, and after your approval the agent gets it, marked as suspicious. This is
+  **Prevent Prompt Injection** in **Settings › Guardrails**, which is on from the start.
 
 This is what **After untrusted content** set to **On (recommended)**, its default, does.
 The setting is in **Settings › Extensions**, and only an administrator at the computer
@@ -559,6 +609,27 @@ approval are still there too, under _Still waiting for your approval_.
 
 If your computer restarts or the power goes out in the middle of a job, C5 picks the work
 back up when it starts again. You do not lose your place.
+
+### If an answer is cut off
+
+If C5 stops or restarts while it answers you, leave the page open. Your message is sent again when C5
+is back, and you get a whole new answer.
+
+If the answer had already used a tool that can change something, C5 does not repeat it. You see _This
+answer was cut off before it was finished_, with the names of the tools it had used. Look whether it
+was done, and ask again if it was not.
+
+### If a provider fails, or a request costs too much
+
+If a provider fails in the middle of an answer, C5 goes on with the next one in your list and tells
+it what was already done. When it cannot be sure of that, it stops, names the tools the agent had
+used, and leaves the rest to you: check what was done before you ask again.
+
+If an administrator has set a **Maximum price for a request** in **Settings › Budget**, C5 does not
+send a request that could cost more. It tries your next provider, unless you chose the provider or
+the model yourself. The message names the model, its price and the limit. When the agent has already
+used tools, the answer stops there, so that nothing is done twice. See [A maximum price for one
+request](/c5/using-c5/ops#a-maximum-price-for-one-request).
 
 ### Long conversations
 

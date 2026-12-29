@@ -1,6 +1,6 @@
 ---
 title: Secrets and keys
-description: Move API keys out of the config file into your keystore or vault, store one secret and get its reference, and escrow the device key so a rebuilt machine can be recovered.
+description: Move API keys out of the config file into your keystore or vault, store one secret and get its reference, escrow the device key so a rebuilt machine can be recovered, and replace the device key when somebody else may have seen it.
 order: 9
 ---
 
@@ -67,6 +67,33 @@ a secret: an administrator sets it in Settings › Enterprise › Identity*.
 On a locked-down Windows fleet there is a second route to the keystore. See
 [Locked-down Windows fleets](#locked-down-windows-fleets).
 
+## A key stored in C5's database
+
+An older version of C5, or a script, may have left a provider's key in C5's database instead of in
+`c5.yaml`. The provider's card in **Settings › Integrations** then says so, for example _C5 uses an
+API key for OpenAI that is stored in its database, not the one in c5.yaml._
+
+Which key counts depends on the provider:
+
+- **Cloud providers**: the stored key counts first.
+- **Model servers of your own** (LM Studio, Ollama, llama.cpp, Inferencer): the one in `c5.yaml` or in
+  C5's environment counts first.
+- **A Kimi key under an older name**: C5 does not use it itself, but gives it to Hermes Agent. When
+  you remove it, Hermes no longer gets it either.
+
+To take it out:
+
+1. Put the right key in `c5.yaml` first. A stored key cannot be shown, and C5 cannot bring back what
+   it removed.
+2. Select **Remove it** on the card (**Remove them**, when there are several values). C5 says what
+   counts afterwards.
+3. Confirm with **Remove**.
+
+Only an administrator at the machine running C5 can do this. The provider stays switched on. Without
+any key a cloud provider answers with an error. A request that is already running finishes with the
+old key. For what the card says about each provider, see
+[Model providers](/c5/configuration/model-providers#if-c5-uses-a-key-stored-in-its-database).
+
 ## Store one secret
 
 Several forms ask for a **reference** to a secret instead of the secret: the sign-in provider's
@@ -131,6 +158,16 @@ Nothing needs migrating in either direction.
 If it says nothing on this machine can reach the keystore, your keys are still in the
 configuration file — set up escrow (below), and `growther doctor` will keep reminding you.
 
+## The key of an Agent-S grounding server
+
+The key you store on the [Agent-S](/c5/tools/agent-s#a-key-for-the-grounding-server) card is kept with
+the provider keys in `c5.yaml`, as `GROWTHER_AGENT_S_GROUNDING_KEY`, with its address in
+`GROWTHER_AGENT_S_GROUNDING_ORIGIN`. It moves to your secret store with them. After that the card no
+longer changes it: change the key in the store and, for another server, the address line in `c5.yaml`.
+
+If you set the key in the environment C5 is started with, set both names. Without the address the key
+is not sent anywhere.
+
 ## Escrow the device key
 
 Escrow wraps the device key set, sealed to a public key **you** hold, into a file that is
@@ -155,8 +192,9 @@ Three things to know for the life of that key:
 growther key escrow rotate <next-kek.pub>   # re-seal under a new key; the old one still
                                             # opens the blob for one window, so a fleet can
                                             # roll over without a flag day
-growther key escrow reseal                  # re-seal under the pinned key — do this after a
-                                            # device-key change, and to close a rotation window
+growther key escrow reseal                  # re-seal under the pinned key — do this after you
+                                            # went back to an old device key, and to close a
+                                            # rotation window
 growther key escrow disable                 # remove the blob entirely
 ```
 
@@ -209,6 +247,87 @@ growther key recover --escrow key-escrow.blob --private-key <kek.pem>
 ```
 
 That is what the escrow is for, and why C5 will not let you wrap without one.
+
+## Replace the device key
+
+Do this when somebody else may have seen the device key: it was in a repository that became public,
+on a disk that went away, or in a copy of the C5 folder that others can reach. C5 makes a new key and
+encrypts its databases with it. You lose no data, and there is a way back.
+
+1. See what it would do. This changes nothing, and C5 may be running:
+
+   ```bash
+   growther key replace --dry-run
+   ```
+
+2. Stop C5: `growther stop`
+3. Replace the key: `growther key replace`. The command shows what it will do and asks you to type the
+   fingerprint of the key in use, which it prints. A script gives it with
+   `--confirm <fingerprint>`; `growther key status` prints it too.
+4. Start C5 and sign in. Then make a backup in **Settings › Storage**: every earlier backup is from
+   before the change.
+
+**What it needs.** The command checks all of this first, names everything that is missing, and changes
+nothing until it is right:
+
+- Every database opens with the key in use and is whole. If one is damaged, the command names it.
+  Start C5, which repairs what it can, or [restore a backup](/c5/security/backups#restoring) of that
+  database, and run the command again.
+- There is free space of about three times the size of the databases.
+- If you use escrow, it can be sealed again. When it is sealed with a key in Azure Key Vault, add
+  `--keyvault <vault>/<key>`.
+- If the key is in a keystore, the keystore answers and there is an
+  [escrow](#escrow-the-device-key).
+
+**All or nothing.** The databases, the key and the escrow change together, also when the computer is
+switched off in the middle: C5 then completes the change at its next start. Until it has,
+`growther key wrap`, `unwrap` and `escrow`, and the commands that open a database, refuse. If another
+program changed a database, the key or the escrow meanwhile, the command stops and changes nothing.
+Run it again.
+
+**What changes for you.** Everybody signs in once more. Passwords, PINs, passkeys and paired devices
+stay. If you keep a copy of the escrow file or of the key somewhere else, make a new one, and keep
+the old one with the old backups.
+
+> **Warning**
+> With [Back up secret files](/c5/security/backups#back-up-secret-files) on, the next backup sends the
+> new key to the same repository. If the old key was seen there, turn that switch off first, or
+> connect an empty private repository.
+
+### The old key
+
+C5 keeps the old key, because backups from before open only with it. It is in a folder in the secrets
+folder whose name ends in `-old-key`; a key that was in a keystore stays there. The databases from
+before are in a folder of the same name in the data folder. `growther restore` finds the old key by
+itself. Keep both folders as safe as the key.
+
+When you no longer need backups from before, run `growther key status`:
+
+- If it lists the folder as **Old key**, delete it, the folder of the same name in the data folder, and
+  the old entry in the keystore if there is one.
+- If it says **Copy of the key in use**, the replacement was undone or did not go through. C5 still
+  needs that key, so do not delete it from the keystore.
+
+**To go back** to the old key and the databases from before, stop C5 and run:
+
+```bash
+growther restore --from "<the -old-key folder in the data folder>" --force
+```
+
+The command printed this line with the right folder. Going back undoes everything C5 has saved since.
+If you use escrow, run `growther key escrow reseal` afterwards.
+
+### What it cannot do
+
+- **Copies in other places still open with the old key**: backups on another disk, and everything that
+  was ever sent to a GitHub repository, its history included. Delete those that others can reach.
+- **Whoever has the old key and such a copy can read the provider keys in it.** Replace those at the
+  provider.
+- **C5 on another computer has a device key of its own.** Run the command there too if that key may
+  have been seen.
+- **A `repository.db` that is not encrypted stays that way.** Turn on **Encrypt Repository Database**
+  in **Settings › Storage** to encrypt it.
+- **The key by which Growther.si knows this C5** is another one. `growther rekey` replaces that.
 
 ## Recover a rebuilt machine
 

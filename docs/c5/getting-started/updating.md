@@ -215,6 +215,82 @@ database"](/c5/troubleshooting/common-issues#c5-could-not-finish-updating-its-da
 If C5 does not start at all after an update, run `growther doctor` on the computer it runs on. The
 **Schema** line names the database that could not be updated and says what to do.
 
+### Updating to the release with crash reports
+
+Look at these after the update. Where a setting is named, an administrator changes it at the machine
+running C5.
+
+**What C5 sends and to whom:**
+
+- **Crash Reports is on Ask each time.** After a crash, C5 offers a report for Growther.si's support
+  and shows you all of it. Nothing is sent until you press **Send**. It starts **Off** where
+  somebody had switched the older anonymous error reporting off, and it is always off while C5 is
+  offline or a policy says so. Change it in **Settings › System**. See [Crash
+  reports](/c5/troubleshooting/crash-reports).
+
+**What agents may do:**
+
+- **No command runs as root.** The switch **Enable Root Level Terminal** is gone. C5 refuses `sudo`,
+  `su` and the like, and the agent does the step another way or asks you to run it. A policy that
+  names `enable_root_terminal` still loads; the key has no effect. Computers that still run an older
+  version do read it, so keep it locked to `false` until all of them are updated.
+- **System Control may wait for your choice.** It works only on the screen of the computer C5 runs
+  on. If it was set to an isolated virtual machine, it stays off until an administrator opens
+  **Settings › Guardrails**, ticks **Use System Control on this computer's own screen** and saves.
+- **PicoClaw gets no work while Tool Use is off**, because C5 cannot switch off its own tools.
+  Another coordinator takes the work. If PicoClaw is your only one, add another or turn **Tool Use**
+  on.
+
+**Guardrails that act without Galileo:**
+
+- **Prevent Prompt Injection** is on from the start. C5 leaves out passages from web pages,
+  extensions and chat platforms that match known tricks, and tells you. If a page you trust is
+  withheld, see [A page was withheld](/c5/troubleshooting/common-issues#a-page-was-withheld).
+- **Halt on Hallucinations** acts too if you had switched it on. A step that says something untrue
+  about its own work is sent back, at most twice, and then waits for you. It is off unless somebody
+  turned it on.
+
+  Both are in **Settings › Guardrails**. See [Prevent Prompt
+  Injection](/c5/security/guardrails#prevent-prompt-injection) and [Halt on
+  Hallucinations](/c5/security/guardrails#halt-on-hallucinations).
+
+**What teammates see:**
+
+- **A page that is off for a teammate is closed everywhere**: on the screen, for requests from their
+  account, in live updates and in chat commands. If somebody misses something they need, open
+  **Settings › Access** and turn on **User View** or **User Edit** for that row.
+- **Check who has User Edit on Security.** It lets a teammate withdraw a saved **Always Allow** on
+  the **Security** page. The agent then asks again, unless another answer or a switch still allows the
+  call.
+- **Requests that wait for approval** are shown to the person whose work it is and to
+  administrators.
+
+**What it costs:**
+
+- **Sparring Mode is off after this update.** If it was on, administrators get the notification
+  _Sparring Mode was turned off by this update_. It writes
+  and tries new prompts for your agents, inside a spending limit of its own, $5 a month to begin
+  with. If you want it, check the limit in **Settings › Budget** and turn it on again. See [Sparring
+  Mode and its limit](/c5/using-c5/ops#sparring-mode-and-its-limit).
+- **C5 tries a rewritten prompt before it asks you.** With **Auto-Propose Variants** on, as it is
+  from the start, the new prompt and the old one answer the same recent tasks, and with a cloud
+  provider those requests are billed. A winner waits in **Labs › Review** for an administrator. Turn
+  the switch off in **Settings › Learning** if you do not want it.
+
+**Connections:**
+
+- **If you use the older PostgreSQL extension**, it goes on working, and its row in **Settings ›
+  Extensions** offers **Move to the new connector**. C5 copies the connection, paused, and tests it;
+  turn the new one on when it works. See [Connecting a database](/c5/tools/databases).
+- **An extension may say that it is no longer offered.** You can delete it.
+
+New in this release and off until you set them up or switch them on: **Require approval for DB
+writes** ([Chat](/c5/using-c5/chat#when-an-agent-changes-c5s-data)), **Maximum price for a request**
+and **Automatic Overage Approval** ([Budgets & costs](/c5/using-c5/ops)), Slack and Telegram bots
+([Integrations](/c5/tools/integrations)) and database connections
+([Connecting a database](/c5/tools/databases)). **Agent-S** is used only once it is installed and set up
+([Agent-S](/c5/tools/agent-s)).
+
 ### Updating to v372
 
 Look at these after the update. Each needs an administrator at the computer running C5.

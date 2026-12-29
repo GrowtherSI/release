@@ -67,13 +67,15 @@ backups, are not stopped; see [What offline does not cover](#what-offline-does-n
 | A classifier model from your providers | Asked, and tested, only at an address on this machine. One on your network or online is not asked; the built-in model answers in its place while it is on and **Use as fallback** is on |
 | Remote Control tunnel program | `cloudflared` is not downloaded. A tunnel that still needs it cannot start; a tunnel whose program is already on the machine still runs (see below) |
 | Hugging Face as a model provider (Inferencer) | No background health check (normally at start and once a minute), no model list for the model pickers, and no latency test in Settings, to any Hugging Face host — `huggingface.co`, `hf.co`, `huggingface.cloud` or any name under them, such as `router.huggingface.co` or a dedicated Inference Endpoint. The provider shows as unhealthy, with no models and no latency figure. An Inferencer endpoint on any other host — your own server — is still checked |
+| Crash reports | Always off. C5 offers none and sends none, and does not look for support's answers |
 | Directory group sync | Skipped |
 | Sign-in provider test | Refused with *This deployment's network posture is offline; no outbound probe was made.* |
 | **Test connectivity** | Refused with *The egress posture is offline, so C5 makes no outbound contact.* |
 | `growther doctor` proxy check | Skipped, and the report says so |
 
-There is no error-report row: C5 sends no crash reports at all, whatever the posture. Errors stay
-in C5's own log on this computer.
+Errors stay in C5's own log on this computer, whatever the posture. Online, C5 sends a
+[crash report](../troubleshooting/crash-reports.md) only when somebody presses **Send**, or by itself
+when an administrator chose **Send without asking** under **Crash Reports** in **Settings › System**.
 
 Offline is a posture, not a firewall rule: C5 refuses to start the connection
 itself, so it holds even where the network would have allowed it. Each
@@ -87,7 +89,7 @@ offline posture being honoured without the log filling with it:
 The name in the middle says which job it was: `licence refresh`,
 `Mothership check-in`, `flywheel sync`, `update check`, `QMD model download`,
 `offline speech model download`, `local classifier model download`,
-`cloudflared download`, `identity graph sync` or `identity oidc probe`. The Hugging Face
+`cloudflared download`, `crash report answers`, `identity graph sync` or `identity oidc probe`. The Hugging Face
 provider's skipped checks write nothing at all: a skipped check every minute is not news.
 
 ### What offline does to the model downloads
@@ -138,7 +140,8 @@ These connections are not stopped by the offline posture either:
   Sentinel / Azure Monitor, OpenTelemetry or syslog; backups copied to a network folder, an
   Azure Blob container or an S3 bucket under **Settings › Enterprise › Enterprise storage**;
   and scheduled backups to GitHub all keep running while offline. Turn those off where you
-  configured them if the machine must make no outbound contact.
+  configured them if the machine must make no outbound contact. Chat bots on
+  **Settings › Communications** also stay connected while offline. Pause them there.
 - **Hermes Agent's and PicoClaw's own tools, in a chat with them.** A gateway's own web
   search, browser and command line run inside the gateway and connect from there, not
   from C5, so the offline posture, the
@@ -160,6 +163,10 @@ These connections are not stopped by the offline posture either:
   of work and are covered by the offline posture only while the gateways are routed, and
   the providers' own web search is outside the offline posture again. See
   [Native network tools](agent-gateways.md#native-network-tools).
+
+A [connected database](../tools/databases.md) is different: offline, C5 connects only to one on this
+computer or on a private network, and refuses any other. It cannot sign in with Microsoft Entra ID
+then, because that needs the internet.
 
 `growther update` run by hand still contacts the platform. The three model
 `pull` commands do not: the offline posture refuses them too. To get a model
@@ -551,7 +558,7 @@ its **Control-plane hosts** row.
 | Host | Why |
 | --- | --- |
 | `api.growther.si` | The signed version manifest and update catalogue, the licence check-in clock, and the shared catalogue of improvements (flywheel sync) |
-| `license.growther.si` | Device-code activation, licence refresh and key rotation. C5 checks the licence's signature itself, so this host only carries it |
+| `license.growther.si` | Device-code activation, licence refresh and key rotation. C5 checks the licence's signature itself, so this host only carries it. Crash reports go here too, only when they are sent as described [above](#turn-off-every-outbound-connection), and C5 gets support's answers from here: with its regular licence check, when somebody opens **Help › Crash reports**, and every 10 minutes while a report is open and C5 is in use |
 | `raw.githubusercontent.com` | The release mirror: installer scripts and self-update binary assets. Every asset is SHA-256 checked against the signed manifest |
 | `github.com` | Remote Control: C5 downloads Cloudflare's `cloudflared` from its releases there, only when a Cloudflare tunnel starts and the program is not already on the machine. Its size and SHA-256 are checked before it runs |
 | `release-assets.githubusercontent.com` | Where `github.com` redirects that download today. Reached only by following that redirect. The host is GitHub's choice and can change ([above](#hugging-face-redirects-to-a-download-network)) |
@@ -576,8 +583,20 @@ If you point C5 at a relay or mirror with **Platform address**
 still listed — a binary that has not yet read your policy, such as the
 installer, will use the default.
 
+A chat bot you add also needs its platform: Discord `gateway.discord.gg`, `discord.com` and
+`cdn.discordapp.com`; Slack `slack.com` and the names under it; Telegram `api.telegram.org`. They are
+not in the count above, and **Test connectivity** does not ask them.
+
+The addresses of the model providers you turn on are not in the list either. For Amazon Bedrock with an
+[inference profile](model-providers.md#amazon-bedrock-inference-profiles), also allow
+`bedrock.<region>.amazonaws.com`, with your own region: C5 asks there which model is behind the
+profile.
+
 Nothing on this list carries your work. The databases, your notes and your
-deliverables never leave the machine.
+deliverables never leave the machine by these connections. A crash report holds the error and the
+technical details around it. C5 adds none of your tasks, chats or files to it, but an error message
+can quote something, so read a report before you send it; see
+[What a report contains](../troubleshooting/crash-reports.md#what-a-report-contains).
 
 ## Why C5 listens on two addresses
 

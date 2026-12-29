@@ -178,8 +178,8 @@ folders, and read nothing that holds your secrets.
   settings.
 - Connecting to the agent gateways on this machine (OpenClaw, Hermes Agent, PicoClaw) or to
   C5's own services. A gateway runs what it is asked outside any sandbox.
-- Becoming root. `sudo` cannot run inside the sandbox, on a Mac or on Linux with bubblewrap, even
-  with **Enable Root Level Terminal** on in **Settings › Tools**; the agent is told so.
+- Becoming root. C5 refuses `sudo`, `su` and similar commands before they start, and `sudo` cannot
+  run inside the sandbox either. No setting changes that; the agent is told so.
 - Docker's socket and those of other container engines (Podman, containerd, Colima, Lima,
   OrbStack, Rancher Desktop), in every network setting, confinement off included: control of
   a container engine is control of the machine. Work that needs a container engine must run
@@ -305,6 +305,10 @@ off (see [The settings](#the-settings)); that puts back exactly what C5 changed.
 means for each gateway is in
 [Native network tools](/c5/configuration/agent-gateways#native-network-tools).
 
+If you allow a gateway its own shell, the rule against commands as root holds there too: C5 answers
+a call with `sudo`, `su` or the like with a refusal, whatever the gateway's tool is called, as long
+as the call holds the command in a field with a usual name, such as `command`, `cmd` or `script`.
+
 ## Routing the agent gateways
 
 **Route agent gateways through C5** (Settings › Tools › Egress gateway) has three choices:
@@ -428,6 +432,11 @@ mode; **Gateway** and the data-loss mode then show **Managed** and cannot be cha
   and Windows, the commands OpenClaw runs, the main Hermes gateway, PicoClaw on macOS and
   Windows, MCP servers) is checked by destination only.
 - Programs that ignore proxy settings, as listed under routing above.
+- **Connected databases.** Databases do not speak HTTP, so these connections do not go through the
+  gateway. C5 connects only to the host and port an administrator saved, never to a cloud's metadata
+  address or to C5's own ports, and offline only to this computer and private networks. A SQL Server
+  may pass C5 on to another host only within Azure SQL, or to a host the administrator named. See
+  [Connecting a database](/c5/tools/databases).
 - Your SI model providers are reachable under Network Containment and offline, so a prompt
   can carry data to a provider you configured.
 - While routing is switched back after a failure, the gateways' traffic is direct; you are

@@ -11,7 +11,8 @@ guardian can block an agent's tool call, and C5's self-improvement proposes rule
 training examples for an administrator to confirm. All of them wait in one place: the
 **HITL** (human-in-the-loop) window. An agent's request to use a tool is answered in a
 prompt of its own instead (see
-[When an agent asks to use a tool](#when-an-agent-asks-to-use-a-tool)).
+[When an agent asks to use a tool](#when-an-agent-asks-to-use-a-tool)), with one exception: a
+[change to C5's data](#changes-to-c5s-data) that waits for approval is listed here too.
 
 ## Opening it
 
@@ -43,7 +44,8 @@ The **Sidebar: HITL Button & Modal** permission, under **Settings › Access ›
 Locks**, opens the window. **View** opens it and lists what waits there; with **View** off
 the button does nothing. **Edit** is what most decisions in it need: approving or rejecting
 a task, **Run Retrospective Analysis**, and **Mute Noise** and **Unmute**. With **Edit** off
-the window opens read-only. Two buttons in a task's own window need **Edit** as well, because
+the window opens read-only. **Cancel run**, on a run that waits for an answer to an autonomy
+conflict, needs **Edit** too. Two buttons in a task's own window need **Edit** as well, because
 they answer the open question about that task: **Retry Rework** and **Allow Overage &
 Continue** (**Continue** when the Hard Budget Cap stopped the task). **Chat Pipeline Runner** plays no part in the HITL window itself. Administrators
 always pass. Three tabs follow other rules, the ones C5 itself applies to their decisions:
@@ -64,11 +66,21 @@ install bound beyond this machine (`GROWTHER_BIND_HOST`), an administrator signe
 another computer's browser sees them too: what counts is the role, not where the browser
 runs.
 
+### Which requests you can answer
+
+You can answer what your list shows. A member with **Edit** sees and answers the sign-offs and held
+steps of their own tasks. An administrator sees and answers all of them in the workspace. If your
+administrator shares reading between members, you also see other members' items, and can answer them
+with **Edit**.
+
+If C5 says that an item was not found, it was removed or belongs to somebody else's task. Ask the
+owner of the task, or an administrator.
+
 ## The tabs
 
 | Tab | Who sees it | What waits there |
 | --- | --- | --- |
-| **Tasks** | Anyone who may use the window | Tasks paused for a person's sign-off |
+| **Tasks** | Anyone who may use the window | Tasks paused for a person's sign-off, runs that wait for an answer to an autonomy conflict, and changes to C5's data that wait for approval |
 | **Guardian blocks** | Administrators | Tool calls the guardian refused, waiting for a verdict |
 | **Teach the classifier** | Administrators, while something is asked | Questions whose answers measure the [classifier](/c5/tools/local-classifier) |
 | **Evaluations** | Anyone who may use the window | How C5's review rules have classified recent runs |
@@ -77,6 +89,9 @@ runs.
 | **Rules** | Anyone who may use the window | Review rules C5 proposed, and the rule book in force |
 | **Training** | Anyone who may use the window | Defects C5 found in past steps, to confirm or reject |
 | **Errors** | Anyone who may use the window | The Auto-Suppression Ledger of repeating errors |
+
+**On a phone**, swipe the row of tabs sideways to reach them all. **Approve All** and the button that
+closes the window stay at the top, and **Reject** and **Approve** are under each sign-off's text.
 
 ## Tasks
 
@@ -113,6 +128,12 @@ If a task has [post-completion recipes](/c5/using-c5/productivity#running-recipe
 lined up on it, those recipes start automatically once the task reaches **Done**, with the
 deliverables you just signed off.
 
+**A run that stopped over autonomy** asks another question, headed **Run stopped**. It is there when
+**Conflict Mode** in **Settings › Autonomy** is **Halt the run** and an agent was not allowed to do a
+step. It has no note, no **Approve** and no **Reject**. Choose **Swap Agent & Restart**, **Raise to …
+& Restart** or **Cancel run**; **Approve All** leaves it out. See
+[Setting the level](/c5/security/permissions#setting-the-level).
+
 **A step that waits for sign-off waits every time.** A recipe step that asks for a person's
 approval asks on every run, however often it was approved before, unless its task has
 **Automated Review** on. Only an administrator, at the machine running C5, can let earlier
@@ -124,10 +145,36 @@ and whatever its input. C5 keeps counting approvals while it is off, so a step a
 approved that many times stops asking as soon as it is turned on. If C5 cannot read either
 setting, the step asks.
 
+### Changes to C5's data
+
+While **Require approval for DB writes** is on (**Settings › General**, under **Changes by agents**;
+off by default), an agent's change to tasks, notes, documents, projects, deliverables, attachments or
+memory waits until a person approves it. The **Tasks** tab lists every change that waits, above the
+sign-offs, under **Changes to C5's data**. They count as pending like the sign-offs.
+
+Each one names the agent and shows every value it would write. A text that would be emptied reads
+_(empty)_. Choose **Refuse** or **Approve**; no note is needed. When a request holds several changes,
+the button reads **Approve all 5**, and your answer counts for all of them.
+
+- **Who sees and answers them.** Administrators see every change in the workspace. Everybody else sees
+  the changes that belong to their own work, and can answer them with **Edit** on **Sidebar: HITL
+  Button & Modal**. Without it, the line under the change says _Needs the HITL edit permission
+  (Settings › Access)._
+- **What happens then.** A task that waited goes on. For a chat that went on, for scheduled work and
+  for agents of a gateway, C5 makes the change now and says _C5 made the change._ If it cannot, the
+  window stays open and says why.
+- **When two people answer**, the first answer counts. The other person reads _This change was no
+  longer waiting for an answer, so yours was not used._
+- **When another rule asks about the same call**, for example because the tool is at **Prompt**, the
+  change is not listed here. It is answered in its prompt, by an administrator.
+
+See [Changes to C5's data](/c5/security/permissions#changes-to-c5s-data) for what the setting covers
+and how to turn it on.
+
 ### Every decision needs a reason
 
 The note is your reason, and C5 keeps it with your decision. Every approval and every
-rejection needs one, wherever you make it:
+rejection of a task needs one, wherever you make it:
 
 - **Here, on a card or in a task**, **Approve** and **Reject** wait for the note. With
   **Approve All**, each task's note is the reason for that task.
@@ -160,7 +207,8 @@ them.
 
 A run at level 4 or 5 already works on its own, so a recovery team (OpenClaw's own
 multi-agent mode) takes over, and the request is here for you to review. That team works
-outside C5's permissions, so C5 hands a run to it only when nothing stands in the way:
+outside C5's permissions, and C5 checks nothing more in a run once it has been handed over. So C5
+hands it over only when nothing stands in the way:
 
 - **C5 refused a tool during the run**, at any step and not only the one that failed: a
   **Deny**, a tool set to **Disabled**, an approval nobody answered, the guardian or a
@@ -171,6 +219,18 @@ outside C5's permissions, so C5 hands a run to it only when nothing stands in th
   its own beyond a few safe ones (its own files and notes, and handing work to helpers). C5
   then delivers the work already done, with a note of what is missing; with nothing done, the
   task waits in **Blocked**. The same happens when OpenClaw cannot be reached.
+- **The failed step had already changed something**, for example sent a message or written to a
+  system outside C5. The team would do it a second time, so the task waits in **Blocked** for you.
+- **The run's work does not fit the team's level.** The run stays in C5 when a step is held, when it
+  handles personal data, when a step needs a higher level than its agent has, or when any of the work
+  needs a higher level than the agent the team runs as. That agent is at level 3 on a new
+  installation, and running code needs level 4, so runs with code stay with you. The task then waits
+  and says why. Let C5 run the steps again, or have an administrator lower the level that kind of
+  work needs in **Settings › Autonomy**.
+
+A step that [Halt on Hallucinations](/c5/security/guardrails#halt-on-hallucinations) stopped never
+goes to the recovery team, whatever the level. Its task waits in **Blocked** with the finding, and the
+refused output is a comment on the task.
 
 ### When a task has used up its rework
 
@@ -213,8 +273,10 @@ run again, and the steps after it are not given what it produced.
 ## When an agent asks to use a tool
 
 An agent's request to use a tool is not listed in this window. It comes as a **Tool
-Authorization Required** prompt, which only an administrator at the machine running C5 can
-answer (see [When an agent asks](/c5/security/permissions#when-an-agent-asks)). Whether
+Authorization Required** prompt. The person whose work it is and administrators see it, and only an
+administrator at the machine running C5 can answer it (see
+[When an agent asks](/c5/security/permissions#when-an-agent-asks)). A change to C5's own data follows
+the rules [above](#changes-to-c5s-data) instead. Whether
 anything waits for the answer depends on the work:
 
 - **In chat**, you are asked at once. A request nobody answers is not run when the
@@ -401,6 +463,15 @@ expired._ Run it again once the queue has drained.
 lists those in force. Approve a proposal to put it in force, or reject it. These buttons,
 and the tab's others, are for an administrator at the machine running C5: anyone else sees
 both lists without them.
+
+**Proposals C5 is less sure of are left out of the list.** Each proposal shows how sure the model was
+that the rule helps (_Confidence 80%_, or _No score_). A proposal below the **Rule Confidence
+Threshold** is not listed; a line says how many there are, and **Show them** lists them too. A
+proposal without a score is always listed. The threshold is in **Settings › Autonomy**, from 50% to
+95%, and starts at 75%. It decides only what is listed: it never turns a rule on.
+
+The **Pending Rules** notification shows how many rules wait now. It goes away when one or none is
+left.
 
 **No rule C5 learns is used until an administrator approves it.** C5 learns a rule from
 what its runs produced, which can include text from a web page, so a new rule is held: no

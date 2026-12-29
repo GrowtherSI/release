@@ -22,10 +22,48 @@ Gateway** starts LM Studio's server together with C5; it is off until an adminis
 on. The card's other options are in
 [Options on a local provider's card](/c5/configuration/model-providers#options-on-a-local-providers-card).
 
-**If LM Studio asks for a token.** LM Studio 0.4 and newer can require one. Create it in LM
-Studio under **Developer › Server Settings › Manage Tokens**, then put it in `c5.yaml`, on the
-line `LMSTUDIO_API_KEY`. Settings has no field for it. **Open Config** at the top of **Settings ›
-Integrations** opens the file; see [Config files](/c5/configuration/config-files#changing-the-file).
+### If LM Studio asks for a token
+
+LM Studio 0.4 and newer can require an API token. You need to be an administrator, at the computer
+that runs C5. If LM Studio asks for none, leave the field empty.
+
+1. In LM Studio, create a token under **Developer › Server Settings › Manage Tokens** and copy it.
+2. In **Settings › Integrations**, on the **LM Studio** card, paste it into **API Token**.
+3. Click **Store token**. It counts at once, without **Save**.
+
+C5 then asks LM Studio whether it takes the token, and says so under the field:
+
+| Message | What to do |
+| --- | --- |
+| _Token stored. LM Studio answers._ | Nothing. It works |
+| _Token stored, but LM Studio refuses it. …_ | Copy the whole token again, and check that it is still under **Manage Tokens** |
+| _Token stored. LM Studio did not answer, so C5 could not check it._ | Start LM Studio's server. The token is kept |
+
+The token is never shown again; the field then reads _A token is stored_. To use another one, paste it
+and click **Store token** again. **Remove token** deletes it. You can store and remove a token while
+the provider is off, too.
+
+- **Where it is kept.** In `c5.yaml`, on the line `LMSTUDIO_API_KEY`. That file is plain text; see
+  [Secrets and keys](/c5/security/secrets-and-keys). If the token comes from your organisation's
+  policy, from the environment C5 is started with, or from a secret store, the card says so instead of
+  showing the field. Change it there.
+- **Who gets it.** C5 sends it only to the address the card names, and gives it to Hermes Agent and
+  OpenClaw when they use the same LM Studio.
+
+> **Warning**
+> If the address is on another computer and starts with `http://`, the token and your prompts cross
+> the network unencrypted. The card says so. Use an `https://` address, or only a network you trust.
+
+### Opening LM Studio from C5
+
+**Open LM Studio** on the card opens LM Studio's app on the computer that C5 runs on. Only an
+administrator can use it. It opens the app and nothing more: LM Studio's server starts from its
+**Developer** page, or with **Auto-Start Gateway**. When C5 uses LM Studio on another computer, the
+button is not there; open the app on that computer.
+
+If C5 cannot find the app, open it yourself. C5 looks in the Applications folder on a Mac, where LM
+Studio's own installer puts it on Windows, and on Linux for an installed app or for its AppImage in
+`~/Applications`, `~/.local/bin` or `/opt`.
 
 ## Why your model keeps unloading
 
@@ -114,6 +152,10 @@ reach LM Studio through OpenClaw or another gateway, or models you load yourself
 
 ## If something goes wrong
 
+**The card says that LM Studio refuses the token.** Copy the whole token again: one part of it is
+before the colon, and one after it. If it is no longer under **Developer › Server Settings › Manage
+Tokens** in LM Studio, create a new one. Then paste it into **API Token** and click **Store token**.
+
 **A button says that its checks did not run.** The message names the reason. If LM Studio's
 settings file was not found, check that LM Studio has been opened at least once on this machine
 (it creates the file), and look for the file at the paths above. If the file does not parse, LM
@@ -141,4 +183,5 @@ model, or close other apps that use a lot of memory.
 
 - [Model providers](/c5/configuration/model-providers) — connecting LM Studio and other providers.
 - [OpenClaw and Hermes](/c5/configuration/agent-gateways) — when your agents run through a gateway.
+- [Agent-S](/c5/tools/agent-s) — use a model in LM Studio to find places on your screen.
 - [Common issues](/c5/troubleshooting/common-issues#gateways-and-local-models)

@@ -115,6 +115,9 @@ administrator can move it into the operating system's keystore — see
 [Secrets and keys](/c5/security/secrets-and-keys#then-if-you-want-wrap-the-device-key-itself).
 Until someone does, everything below applies as written.)
 
+If somebody else may have seen the key, you can replace it: see
+[Replace the device key](/c5/security/secrets-and-keys#replace-the-device-key).
+
 That one fact decides everything below. **Whoever has the folder has the key.**
 
 ## What it protects against

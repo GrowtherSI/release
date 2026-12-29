@@ -1,7 +1,7 @@
 ---
 title: Memory search
 description: How C5 searches everything your agents have written and the folders of your own you list, which files it reads (documents, images and scans), the one-time model download it needs, how C5 checks those models, and how to place them by hand.
-order: 5
+order: 7
 ---
 
 # Memory search

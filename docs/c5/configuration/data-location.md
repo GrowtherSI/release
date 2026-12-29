@@ -47,6 +47,10 @@ to a categorisation or to a task's title, only its length. C5's own output (in
 `service.out.log` on macOS) shows one only while `GROWTHER_DEBUG_CATEGORIZATION` is on, masked
 and cut to 300 characters.
 
+**`config/crash-reports/`** holds the crashes C5 wrote down, the reports on their way, and C5's copy
+of your conversations with support. Agents cannot read it, and the backup to GitHub does not take it.
+See [Crash reports](/c5/troubleshooting/crash-reports).
+
 ## See it in Settings
 
 Open **Settings › Storage › Configuration & Data**. The card shows:

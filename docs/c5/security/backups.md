@@ -91,8 +91,8 @@ repository of its own.
 
 Do this on the machine that runs C5, as an administrator. A device paired through Remote Control
 cannot change these settings. If your C5 has several workspaces, only an administrator of the
-**Default** workspace can connect a repository, push to it, change **Auto Backup** or disconnect
-GitHub, because the backup holds the data of every workspace. For everybody else these buttons are
+**Default** workspace can connect a repository, push to it, change **Back Up C5 Data** or
+**Auto Backup**, or disconnect GitHub, because the backup holds the data of every workspace. For everybody else these buttons are
 greyed out, with the reason beside them.
 
 1. On GitHub, create a **private** repository. Leave it empty: no README.
@@ -121,11 +121,20 @@ greyed out, with the reason beside them.
 
 | Control | What it does | Default |
 | --- | --- | --- |
+| **Back Up C5 Data** | Switches this backup off or on. Off: the schedule stops, **Push Now** is greyed out, and a push that is running stops within a few seconds. The repository and the schedule stay as they are, so you can switch it on again and go on. What GitHub has already received stays there. Takes effect after **Save** | On |
 | **Auto Backup** | How often C5 pushes: **Never**, **1×**, **2×**, **4×** or **8×** a day. Point at a choice to see the times. The line **Auto Backups Running** at the top of the card lists what is switched on, with the nightly database backup on this machine first | **Never** for **C5 Data** and **Hermes Backup**, **4×** for **OpenClaw Backup** |
 | **Push Now** | Pushes at once. It is greyed out when nothing has changed and nothing waits to be sent | |
 | **Sync Databases** | Also pushes C5's databases, whole, to a private repository only. The **git-lfs** program must be installed on the machine, because GitHub refuses large files without it. Takes effect after **Save**. See [Sync Databases](#sync-databases) | Off |
 | **Commit author** | Whose name the backups carry: **git config** uses the name set in git on this machine, **fields** uses the name and email on the card | **git config** |
 | **Back up secret files** | Also pushes your keys, to a private repository only. C5 asks before it turns on. See [Back up secret files](#back-up-secret-files) | Off |
+
+**Who can change Back Up C5 Data.** Only the install owner, an administrator of the **Default**
+workspace, at the machine that runs C5. If your organisation decides it, the switch shows its value
+with **Managed** and cannot be moved.
+
+**What it covers.** The C5 folder. The databases go along only with **Sync Databases**, and your keys
+only with **Back up secret files**. Logs, downloaded models and the backups on this machine are never
+in it.
 
 **Visibility** in each panel shows who can read the repository. C5 asks GitHub, and asks again after
 each push you start there.
@@ -162,15 +171,18 @@ uses the repository, give each its own: click **Change Remote** and use an empty
 if C5 says that commits on GitHub that did not come from this C5 have secret files in them, because
 what was in a commit stays in the history.
 
-**Stop it.** Set **Auto Backup** to **Never** and click **Save**. To disconnect GitHub
-altogether, click **Integrated › Disconnect**. Only the install owner can. A backup that is running
+**Stop it.** Turn **Back Up C5 Data** off and click **Save**: C5 then sends nothing, not even with
+**Push Now**. To stop only the schedule, set **Auto Backup** to **Never** and click **Save**. To
+disconnect GitHub altogether, click **Integrated › Disconnect**. Only the install owner can. A backup that is running
 stops. Disconnecting clears the name and email and sets all three schedules to **Never**, and changes you had not saved in those fields are dropped. Remove the token
 from `c5.yaml` as well, because C5 connects again at its next start while it is there.
 
-**When the panel says the backup is switched off.** _Your organization has switched this
-backup off. C5 pushes nothing from here._ means your
-[organisation's policy](/c5/configuration/enterprise-policy) decides it, and the panel shows
-**Managed**. The schedule, **Push Now** and the repository cannot be used. **Sync Databases**
+**When the panel says the backup is switched off.** _This backup is switched off. C5 pushes nothing
+from here._ means **Back Up C5 Data** is off. Turn it on and click **Save**. _Your organization has
+switched this backup off. C5 pushes nothing from here._ means your
+[organisation's policy](/c5/configuration/enterprise-policy) decides it. If the line goes on with _You
+can switch it on again below._, the policy is only a default: turn **Back Up C5 Data** on and click
+**Save**. If the panel shows **Managed**, only the organisation can change it. The schedule, **Push Now** and the repository cannot be used. **Sync Databases**
 can still be turned off, not on. A backup that is being sent when the policy arrives stops within a
 few seconds. What GitHub has already received stays there.
 
@@ -267,8 +279,13 @@ sends. It sends the files only while the repository is private and is still the 
    repository gets a new history, without the old files.
 2. Replace every provider key: make a new one at the provider, delete the old one there, and put the
    new one in C5.
-3. C5 cannot replace the device key. Whoever has it can open any copy of your databases they can
-   get, so delete the copies others can reach, first of all the ones in that repository.
+3. Replace the device key: stop C5 and run `growther key replace`. See
+   [Replace the device key](/c5/security/secrets-and-keys#replace-the-device-key). Copies of your
+   databases from before still open with the old key, so delete the ones others can reach, first of
+   all those in that repository.
+
+Before the next backup, turn **Back up secret files** off or connect an empty private repository.
+Otherwise the new key goes to the same place.
 
 **Turn it off.** Press the switch. C5 does not ask, and the next backup takes the files out. Copies
 already on GitHub stay in the repository's history until you delete the repository.
@@ -500,6 +517,12 @@ stay as they are.
 - A database that is a link to another disk, or that is mounted on its own in Docker, is put back in
   that place. If the disk is not connected, C5 refuses.
 - The command does not read a [GitHub backup](#backing-up-to-github).
+- **A backup from before you
+  [replaced the device key](/c5/security/secrets-and-keys#replace-the-device-key)** opens with the old
+  key that C5 kept. The command finds that key by itself, says so, and encrypts the restored databases
+  with the key in use. If you deleted the old key, such a backup can no longer be opened: the command
+  says so and changes nothing. On another computer, use the old escrow file, which is in the folder
+  whose name ends in `-old-key`.
 
 ### On another or a rebuilt computer
 

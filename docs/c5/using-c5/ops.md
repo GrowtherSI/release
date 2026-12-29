@@ -57,6 +57,9 @@ The swarm's work also counts as work nobody is watching, and as having read
 hands the swarm a run that has already read untrusted content, unless an administrator has
 marked the run trusted. Every run with a step sent to an OpenClaw agent counts as having read
 some, so in practice the swarm takes over only a run whose steps ran on cloud or local models.
+C5 also checks the whole run against your autonomy settings before it goes, and keeps it when they do
+not allow it; see
+[Handing a run to OpenClaw's swarm](/c5/configuration/agent-gateways#handing-a-run-to-openclaws-swarm).
 
 ### Limits for each task
 
@@ -67,7 +70,7 @@ each task on its own:
 | --- | --- | --- |
 | **Max Tokens per Task** | 500,000 | Every token the task uses, over all its runs and retries |
 | **Max Duration per Task** | 240 minutes | The working time of all its agents, added up. Time spent waiting does not count |
-| **Max Cost per Task** | $5 | What paid models charged for it. Work on local models costs nothing |
+| **Max Cost per Task** | $5 | What paid models charged for it. Work on local models costs nothing. Work through a gateway counts only as [Model prices](#model-prices) says |
 | **Token**, **Duration** and **Cost Retry Overage** | 20% each | How far past those three a task may go once it has been sent back for rework |
 
 Each has its own button. **Block** (the default) stops the task at that limit; **Notify** lets it
@@ -84,10 +87,126 @@ under **Task Cost**, and it goes on with the same limits again, counted from tha
 rejecting does, see
 [What rejecting does](/c5/using-c5/hitl#what-rejecting-does).
 
+If you switch on [Automatic Overage Approval](#automatic-overage-approval), a model may let a task go
+on once, with a small extra amount, before you have to.
+
 **To give one task other limits**, open it, click the settings icon beside **Task Cost**, fill in
 **Max Tokens**, **Max Duration (min)**, **Max Cost (cents)** or **Retry Overage %**, and click
 **Save Override**. A field you leave blank keeps the usual limit. This is for administrators. Anyone
 else sees the limits but cannot change them, with the reason.
+
+### A maximum price for one request
+
+**Maximum price for a request**, on **Settings › Budget**, limits what a single request to a model may
+cost. There is no limit until you set one. An administrator types the amount in US dollars into **Most
+one request may cost** and clicks **Save**; it applies from the next request on. Blank or **0** is no
+limit.
+
+Before each call, C5 works out the most it could cost: everything it sends, plus the longest answer the
+model may give. If that is more than your amount, C5 does not send it. It tries the next provider in
+your list, unless you chose the provider or the model yourself. If none is left, the message names the
+model, its price and your limit.
+
+**Models without a known price** says what happens to a model C5 has no price for, while a limit is set:
+
+- **Refuse** (the default): it is not used. Enter its price under [Model prices](#model-prices) to use it.
+- **Allow**: it is used, whatever it costs.
+
+What to know:
+
+- An answer that uses tools takes several calls, and each is judged by itself. The whole answer can
+  cost more than your amount. If a later call is too expensive, the answer in a chat or a scheduled
+  request stops there, with the message.
+- Models on this computer cost nothing and are never refused.
+- Behind OpenClaw, Hermes Agent and PicoClaw, C5 counts only what it sends itself, so a call can cost
+  more. What a provider charges for tools of its own is not counted either.
+- C5 has no prices for models that make pictures, and you cannot enter one. They count as models
+  without a known price: with **Refuse**, a limit stops paid pictures too.
+- If C5 cannot read the amount, it sends nothing to a paid model.
+
+Your organisation's policy can lock the amount; models without a known price are then refused. Each
+change is in the [audit trail](/c5/security/audit-trail).
+
+### Model prices
+
+C5 comes with the prices of many models, and reads OpenRouter's from OpenRouter. On the **Model
+prices** card of **Settings › Budget** you enter a price where C5 does not know it, or where you pay
+another one. **Prices C5 comes with** on the card lists the built-in ones.
+
+This is for administrators, at the machine running C5:
+
+1. Open the provider's own price page.
+2. On the card, choose the **Provider** and type the **Model** as the provider writes it. If C5 refused
+   a request for want of a price, its message shows the name to enter.
+3. Fill in **Input, $ for a million tokens** and **Output, $ for a million tokens**.
+4. Click **Add the price**. It is saved at once, without **Save**, and counts from the next call.
+
+**Change** and **Remove** are beside each price you entered. After **Remove**, the built-in price counts
+again, if there is one.
+
+The price holds for that model of that provider only, its dated versions included. C5 uses it for the
+**Maximum price for a request**, for every spending limit and for the costs you see. **0** and **0** means
+that the model costs nothing.
+
+- Costs already booked do not change.
+- Models that make pictures cannot have a price here.
+- C5 does not check your price, and does not notice when the provider changes it.
+- What OpenRouter reports for a request is booked as reported.
+- **Work through OpenClaw or Hermes Agent costs $0 here until you enter a price** for the model behind
+  it, under the provider it comes from or under the gateway itself. Until then it uses up no limit.
+- **PicoClaw does not say how much it used**, so C5 estimates it from the text it sent and got back.
+  The estimate counts toward your token limits. Enter a price for the model, and it counts toward your
+  cost limits and the **Hard Budget Cap** too. Estimates are marked: _estimate_ on the usage page, `~`
+  before the amount on the status card, and a line in **Task Cost**. The real number is higher, because
+  PicoClaw also sends its own instructions and earlier messages, which C5 does not see. If a limit
+  matters to you, set it lower than what you are ready to spend.
+- If your organisation's policy holds a spending limit, a price you enter counts only where it is
+  higher than the one C5 knows.
+
+Each change is in the audit trail.
+
+### Automatic Overage Approval
+
+When a task pauses at its **Max Cost per Task**, it waits for a person. **Automatic Overage Approval**,
+on **Settings › Budget**, lets a model decide on a small extra amount instead. It is off by default.
+Only an administrator at the machine running C5 can switch it on: set **Most it may allow** (it starts
+at $1) and click **Save**.
+
+The model reads the task and what it has cost, and may let it go on with an extra amount up to that
+maximum, once. When that is used up too, a person decides. You are asked at the same moment, and your
+answer counts if it comes first. When the model allows it, the task says so under **Task Cost**, and a
+comment gives the reason.
+
+- It never touches the **Hard Budget Cap**, or a task's token and time limits.
+- When the answer is unclear, or something fails, the task waits for you, and administrators are told.
+- When a review sends work back and nothing is left for the rework, the model is not asked: you choose
+  between the work as it is and the rework.
+- Where you chose **Notify** or **Disable Tools**, tasks do not pause at their cost limit, so there is
+  nothing to approve. The card says so.
+
+### Sparring Mode and its limit
+
+**Sparring Mode** has C5 look for better prompts nobody asked for (see
+[A new role prompt is tried first](/c5/agents/how-c5-learns#a-new-role-prompt-is-tried-first)). Every half
+hour at most, and only when nothing else runs, it rewrites the prompt of one agent and tries it against
+the one in use. That agent then rests for a day.
+
+It is off by default. To use it, turn it on under **System-Level Prompting** on **Settings › Budget**
+and click **Save**. Its card has a **Spending limit per calendar month**, $5 at first, and shows **Used
+this month**. Only an administrator at the machine running C5 can change the limit.
+
+- The limit covers the writing and both sides of every trial. C5 stops before a call that could pass
+  it, so it can stop a little below the figure.
+- A call counts at the most it can cost until its answer is in. If C5 is stopped before that, it stays
+  counted at that amount.
+- A paid model whose price C5 does not know is not used. At **0**, only models on this computer are.
+- The **Hard Budget Cap** applies as well.
+
+If administrators got the notification _Sparring Mode was turned off by this update_, check the limit
+and turn it on again if you want it.
+
+**If nothing happens**, check that **Auto-Propose Variants** is on in **Settings › Learning**, that the
+limit is not used up, and that a model provider without tools of its own does some of the agent's work.
 
 ### The voice budget is separate
 
@@ -162,7 +281,8 @@ The **Token Budget** tab breaks spending down several ways:
 - **Cost Per Task** — the tokens each recent task used.
 - **Coordinator Split** — how much of the use went through each coordinator.
 - **Top Agent Consumers** — which agents use the most.
-- **System Automation Budget** — what C5's own background work used.
+- **System Automation Budget** — what C5's own background work used. **Prompt Trials** is what trying new
+  prompts cost.
 - **Voice Spend** — what speech cost (see above).
 
 ## Whose numbers you see
@@ -197,7 +317,7 @@ same switch is on [Labs](/c5/using-c5/labs#whose-results-you-see) and
 | **Errors**   | Problems that came up, grouped so you can spot patterns. **Cluster Merge Candidates** lists groups that look like the same error; merging one into another, or dismissing the pair, needs **Edit** on **Sidebar: HITL Button & Modal** in **Settings › Access**, and anyone else sees the list without those buttons. |
 
 **Background LLM Jobs**, on **Triage**, counts the background improvement work waiting for a
-gap in real work — delegation autopsies, skill crystallisation, sparring matches — and how
+gap in real work — delegation autopsies, skill crystallisation, trials of new prompts — and how
 many expired: a job still waiting after 7 days expires without running. It is read when
 you open Ops.
 
@@ -265,14 +385,17 @@ A few habits help:
 - **Check your schedules.** A frequent schedule is usually the biggest line on the bill.
 - **Run models locally** for routine work, and save paid models for the hard parts.
 - **Know what runs in the background.** C5 improves itself in the gaps between real work —
-  autopsies of delegated work, skill crystallisation, sparring matches, alert triage — and
+  autopsies of delegated work, skill crystallisation, trials of new prompts, alert triage — and
   that work uses tokens too, on the models in the **System Priority** column of **Settings ›
   Integrations › Coordinator Priority** (by default not on Hermes Agent or PicoClaw; see
   [Agent gateways](/c5/configuration/agent-gateways#hermes-agent-and-picoclaw-are-used-for-chat-only)).
   It waits while chats, tasks or schedules hold the models, and the prompt optimizer waits
   as well. The **System-Level Prompting** switches on **Settings › Budget** turn most of it off,
-  one feature at a time, among them **Prompt Optimizer** and **Metacognitive Reviews**; see
+  one feature at a time, among them **Prompt Optimizer**, **Sparring Mode** and **Metacognitive
+  Reviews**; see
   [Settings › Budget](/c5/configuration/settings#budget).
+- **Set a maximum price for a request** if an expensive model is in your list. A request that could cost
+  more goes to the next provider instead; see [above](#a-maximum-price-for-one-request).
 - **Auto-Calibration runs once** at the next start and sends up to 36 short test prompts to your
   main agent's model. A cloud provider bills them. Turn the switch off first if you do not want
   that.

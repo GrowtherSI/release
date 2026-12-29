@@ -17,10 +17,12 @@ it.
 
 Each server adds a set of abilities. There are servers for things like:
 
-- Working with a particular database
 - Using a specific company's service
 - Reading a certain kind of file
 - Talking to an internal system your team runs
+
+For a database you do not need a server: C5 connects to PostgreSQL, MySQL, MariaDB, SQL Server and
+SQLite by itself. See [Connecting a database](/c5/tools/databases).
 
 ## Adding one
 
@@ -49,7 +51,6 @@ it on (see [Running an extension in the OS sandbox](#running-an-extension-in-the
 | --- | --- | --- |
 | **GitHub API** | Reads and acts on GitHub repositories, issues and pull requests | `GITHUB_PERSONAL_ACCESS_TOKEN` |
 | **Puppeteer Web Scraper** | Opens web pages in a browser of its own | Nothing |
-| **PostgreSQL Database** | Queries a PostgreSQL database | **Database address**, and `PGPASSWORD` if the database has a password |
 | **Knowledge Graph Memory** | Keeps notes as a graph | Nothing |
 | **Slack Integration** | Reads channels and posts messages in Slack | `SLACK_BOT_TOKEN`, `SLACK_TEAM_ID` |
 | **Google Maps API** | Finds places and directions | `GOOGLE_MAPS_API_KEY` |
@@ -57,14 +58,17 @@ it on (see [Running an extension in the OS sandbox](#running-an-extension-in-the
 One you have already installed is not on the list. Remove it, and it comes back. The list also
 holds the [search services](#adding-a-search-service) you have not added yet.
 
-For PostgreSQL, enter the address as `postgresql://user@host:5432/database`. Leave the password
-out, because everyone who can open this tab can read the address: an address that holds one is
-refused. Put the password in the `PGPASSWORD` box.
+The group **Databases** at the end of the list is different: C5 connects to those by itself, and you
+can add as many as you like. See [Connecting a database](/c5/tools/databases).
+
+**Slack Integration** lets agents read and post in Slack. It does not let people talk to an agent
+from Slack; a bot on **Settings › Communications** does that (see
+[Connect Slack](/c5/tools/integrations#connect-slack)).
 
 **Keys you have already stored.** The key boxes start empty. If C5 has a key for one, the box says
-_Stored:_ with the first four characters of the key; for `PGPASSWORD` it shows none of the password.
-Leave the box empty to keep that key, or type a new one to replace it. C5 also tries a stored GitHub,
-Slack or Google Maps key and says whether it works.
+_Stored:_ with the first four characters of the key. Leave the box empty to keep that key, or type a
+new one to replace it. C5 also tries a stored GitHub, Slack or Google Maps key and says whether it
+works.
 
 ### A server that is not on the list
 
@@ -144,13 +148,17 @@ Each extension's row under **Settings › Extensions** shows its state:
 
 A paused extension stays stopped until an administrator turns it on. Restarting C5 does not
 start it, and nor does C5's automatic reconnection. Turning on **System Control** in
-**Settings › Tools** starts only System Control's own servers that are switched on, never an
+**Settings › Tools** starts only System Control's own server, never an
 extension that is waiting for an administrator. C5's built-in extensions (marked **BUILT IN**)
-and System Control's servers (marked **MANAGED BY SYSTEM CONTROL**) come switched on, and
-System Control decides when its own servers run (see [Computer use](/c5/tools/computer-use)).
+and System Control's server (marked **MANAGED BY SYSTEM CONTROL**) come switched on, and
+System Control decides when its own server runs (see [Computer use](/c5/tools/computer-use)).
 
 If an extension is offline, the usual causes are a wrong command, a missing key, the server
-needing something installed first, or a sandbox this computer cannot provide (below).
+needing something installed first, or a sandbox this computer cannot provide (below). For a
+database, see [When it does not connect or answer](/c5/tools/databases#when-it-does-not-connect-or-answer).
+
+If a row says _This extension is no longer offered, so C5 does not start it. You can remove it._,
+delete it with its delete button. It cannot be switched on or installed again.
 
 ## Memory search is built in
 
@@ -217,14 +225,22 @@ shows **OFFLINE**.
 
 A change here takes effect at once, without **Save**. A running extension, or one that is
 still starting, is stopped and started again with the new choice. A paused one keeps the
-choice for when it is turned on. The menu is not offered for C5's built-in extensions or
-System Control's.
+choice for when it is turned on. The menu is not offered for C5's built-in extensions, System
+Control's, or a [database connection](/c5/tools/databases).
 
 ## Permissions still apply
 
 Adding a server does not bypass your rules. Anything an MCP tool does still goes through
 the same permission checks as everything else, and still gets recorded. See
 [Permissions](/c5/security/permissions).
+
+**An extension's tool runs no command as root.** When a call holds a command line, a script or
+something to type into a terminal, C5 checks it for `sudo`, `su` and the like and refuses it before
+you are asked, even if the tool is set to **Always** or **On** and with **Guardian Vetting** off.
+Files, messages, issues and database queries that only mention `sudo` are not affected. C5
+recognises a command by the usual names of a call's fields, such as `command`, `cmd` or `script`. It
+sees what the agent sends to the extension, not what the extension then does by itself, so add only
+extensions you trust.
 
 Whatever an extension returns, memory search included, counts as untrusted content:
 someone outside could have written it. Once a chat or run has read untrusted content, and
@@ -256,11 +272,15 @@ until an administrator turns it on again. Only an administrator can do either.
 The keys you entered when you installed it are removed from `c5.yaml` too, unless another extension
 or C5 itself uses them. A key that was there before, for which you left the box empty, stays.
 
-System Control's own servers cannot be removed for good: a deleted one is back when C5 next starts.
-Turn **System Control** off in **Settings › Tools** instead.
+Deleting a [database connection](/c5/tools/databases#change-pause-or-delete-one) removes its password
+too. Your database is not touched.
+
+C5's own System Control server cannot be removed for good: C5 adds it again at its next start. Turn
+**System Control** off in **Settings › Tools** instead. A server you added yourself stays removed.
 
 ## Where to go next
 
 - [What tools do](/c5/tools/what-tools-do) — the basics.
+- [Connecting a database](/c5/tools/databases) — let agents look things up in your own data.
 - [Integrations](/c5/tools/integrations) — connecting services you already use.
 - [Permissions](/c5/security/permissions) — who may change what, and when agents ask.

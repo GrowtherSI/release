@@ -39,7 +39,7 @@ While C5 is running, press a single key on your keyboard to toggle a category ON
 | `e` | **evolution** | Adaptive learning and self-improving algorithms |
 | `g` | **github** | Background sync with GitHub repositories and tasks |
 | `k` | **skills** | Skill discovery, indexing, and runtime execution |
-| `m` | **messages** | Chat platforms like Discord, Slack, Teams, and Telegram |
+| `m` | **messages** | Chat platforms: Discord, Slack, and Telegram |
 | `o` | **orchestration** | Chat routing, intent analysis, and response generation |
 | `q` | **quality** | Automated test evaluation and quality gates |
 | `r` | **recovery** | Smart retries, self-heal routines, and shutdown handling |

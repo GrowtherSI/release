@@ -35,7 +35,14 @@ angle:
 
 Administrators can always open Analytics. For anyone else it is off until an administrator
 turns on **User View** for **Analytics** in
-[Settings › Access](/c5/configuration/settings#access-user-permissions-rbac).
+[Settings › Access](/c5/configuration/settings#access-user-permissions-rbac). The same switch shows
+them the figures in the sidebar and above the chat.
+
+**Who sees why a tool call failed.** In **Tools**, everybody in the workspace sees that a call was
+stopped or failed. The reason can quote private text, so only the person whose work it was and
+administrators see it. For a call made in a chat, and for the errors listed under **Monitor ›
+Tools**, only administrators do. Where an administrator has opened the workspace so that members can
+read each other's work, all members see the reasons.
 
 ## Review rules in Intell
 
@@ -58,6 +65,10 @@ text is shown.
 **Deactivate** switches an active rule off, and **Archive** removes a rule. These buttons,
 and **Fine-Distill Rules & Defects**, work only for an administrator using C5 on the machine
 itself: anyone else who presses one is told it could not be done, and nothing changes.
+
+The rulebook leaves out proposed rules the model was not sure enough of: those with a score below the
+**Rule Confidence Threshold** in [Settings › Autonomy](/c5/configuration/settings#rule-confidence-threshold).
+A line says how many, and **Show them** lists them too. A rule without a score is always listed.
 
 A rule an administrator rejected in Labs › Review is not listed here and can never be
 approved. A proposal nobody reviews for 30 days expires and leaves the list (see

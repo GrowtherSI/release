@@ -24,7 +24,8 @@ Growther.si cannot read them, because Growther.si never receives them. Your chat
 encrypted databases in your data folder. Keys in `c5.yaml` and the files your agents make are
 ordinary files: see [Local encryption](/c5/security/encryption).
 
-**Crash reports are not sent either.** Errors stay in C5's own log on your machine.
+**Errors stay in C5's own log**, unless a [crash report](#crash-reports) is sent. By default that
+happens only when you have read the report and press **Send**.
 
 ## What is shared when you connect
 
@@ -63,6 +64,45 @@ If C5 cannot read a switch for sharing or for the Mothership connection, it trea
 
 Your licence keeps working. An organisation can lock the switch, or turn the whole connection off,
 with a [policy](/c5/configuration/enterprise-policy).
+
+## Crash reports
+
+When C5 crashes, it can offer a report for Growther.si's support. This has nothing to do with
+**Share Improvements**: it has a setting of its own, **Crash Reports**, under **Settings › System**.
+
+- **Ask each time** is the default. You see the whole report, and nothing is sent until you press
+  **Send**.
+- **Send without asking** sends each crash by itself, without a note and without lines of the log.
+- **Off** sends nothing, and C5 does not look for answers either. Crash reports are always off while
+  C5 is offline.
+
+**What a report holds:** an identifier of your installation, the error and where it happened, the
+last 20 steps (which pages, buttons and requests, not what was in them), C5's version, the kind of
+computer and browser, which coordinators are set up, and, if you leave the box ticked, up to 50
+recent warnings and errors of C5's log. If you add them, also your note and your email address.
+
+**What C5 leaves out:** prompts, chats, tasks, results, documents, files, memory, the values of your
+settings, keys and pictures of your screen. It takes out the passwords, keys, names and addresses it
+recognizes, and the service that receives the report does so again. An error message can still quote
+something neither of them recognizes, so read the report before you send it.
+
+**Who reads it:** Growther.si's support staff. They see the whole report, the address you gave and
+the account your C5 is connected to. Emails about your ticket go out through a mail provider, Brevo.
+
+**How long it is kept:** the report, the address and the conversation are erased 365 days after the
+last message. They are erased earlier when the installation is deleted from your account, or when
+you ask support. These remain:
+
+- the ticket number, its dates and its last status;
+- the fingerprint of the crash, where in C5 it happened, whether C5 had to stop, and whether you
+  were asked before it was sent;
+- the link to your account;
+- a one-way code that stops the same report from arriving a second time.
+
+Copies in the backups of the database provider disappear when those backups expire. C5 keeps its own
+copy of your conversation with support on your computer.
+
+See [Crash reports](/c5/troubleshooting/crash-reports) for every step.
 
 ## An example
 
@@ -115,11 +155,11 @@ Remote Control gets the same short answer as anyone else.
 
 ## Fully offline
 
-If you never connect to Mothership, Growther.si receives nothing about your work. C5 is
-complete this way. Some people run it with no network access at all, and that is a
-supported way to use it: set the egress posture to **Offline** so C5 makes no downloads
-or check-ins of its own, and place any models you want by hand. Offline also stops licence
-renewals, so your licence runs on its offline grace period; for a machine that will stay
+If you never connect to Mothership, Growther.si receives nothing about your work, and C5 cannot send
+crash reports either. C5 is complete this way. Some people run it with no network access at all, and
+that is a supported way to use it: set the egress posture to **Offline** so C5 makes no downloads or
+check-ins of its own and sends no crash reports, and place any models you want by hand. Offline also
+stops licence renewals, so your licence runs on its offline grace period; for a machine that will stay
 offline for a long time, ask us for an air-gapped licence — see
 [C5 needs internet just to stay licensed?](/c5/troubleshooting/faq#c5-needs-internet-just-to-stay-licensed).
 See

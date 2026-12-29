@@ -25,9 +25,21 @@ A few things solve most problems and save you a wait:
 
 ## Where to ask
 
+### When C5 crashed
+
+If a page stopped working or C5 hit an error by itself, send a crash report. It already holds the
+version, the error and the steps before it, so there is little left for you to describe:
+
+- On the error screen, select **Send crash report**.
+- Later, open the **Options** menu (`⋮`) and choose **Crash reports**, under **Help**.
+- If C5 does not start, run `growther crash-report` in a terminal.
+
+You see the whole report before it is sent, you get a ticket number, and support answers in C5 and,
+if you give an address, by email. See [Crash reports](/c5/troubleshooting/crash-reports).
+
 ### From inside C5
 
-The quickest way to reach us is the **Feedback** form in the app:
+For everything else, the quickest way to reach us is the **Feedback** form in the app:
 
 1. Open the **Options** menu (`⋮`) at the bottom of the sidebar.
 2. Choose **Feedback**.
@@ -49,7 +61,7 @@ to be activated, and an internet connection to send.
 
 ## What to include
 
-A good report gets a good answer. Include:
+A crash report collects most of this by itself. For anything else, include:
 
 **Your version**
 
@@ -80,6 +92,8 @@ See [Checking the built-in components](/c5/cli/doctor#checking-the-built-in-comp
 
 **How to make it happen again**, if you can. This is the single most useful thing you can
 provide.
+
+**Your ticket number**, if you sent a crash report about it (`CR-` and two groups of characters).
 
 **The exact error message**, copied and pasted rather than described. C5 also keeps its
 errors in `logs/errors.log` in your C5 folder (`~/.growther` unless you moved it); the lines

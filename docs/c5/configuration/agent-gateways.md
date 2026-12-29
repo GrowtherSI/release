@@ -91,9 +91,34 @@ trail never see them. So C5 works the other way round:
   [Egress gateway](/c5/security/egress-gateway#c5s-tools-for-hermes-agent-and-picoclaw)).
   C5 cannot turn their own tools off, so by default they are used for chat only; see
   [Hermes Agent and PicoClaw are used for chat only](#hermes-agent-and-picoclaw-are-used-for-chat-only).
+- **No commands as root.** When a gateway asks C5 before it runs a command of its own, C5 refuses one
+  that uses `sudo`, `su` or the like, whatever the gateway's tool is called. It recognises the command
+  by the usual names of a call's fields, such as `command`, `cmd` or `script`. A command that the
+  gateway runs without asking C5 is not covered. See
+  [Commands and the network](/c5/tools/what-tools-do#commands-and-the-network).
 
 If you turn **Supplement Gateway with C5 Tools** off while OpenClaw's own network tools are
 off, OpenClaw agents have no web search and no command line at all.
+
+### PicoClaw and Tool Use
+
+**Tool Use** in **Settings › Tools** turns tools off for all agents together. It can also be off for
+one agent, in **Fleet › Roster**, or for one task. C5 tells OpenClaw and Hermes Agent to leave their
+own tools alone then. PicoClaw has no way to be told: it always runs with its own shell, file and web
+tools.
+
+So while tools are off for a request, C5 does not send it to PicoClaw. This counts for chats and for
+tasks. The next coordinator that is turned on takes it. If there is none, nothing answers, and C5 says
+why: _PicoClaw was not used: tools are off for this request, and C5 cannot switch off the tools
+PicoClaw has of its own. If another coordinator is enabled, C5 uses it instead._
+
+- **With Tool Use on**, a single chat or step that asks for an answer without tools does not go to
+  PicoClaw either.
+- **C5's own short questions** still go there while Tool Use is on, such as the one for a task's title
+  or those of the new-task wizard.
+
+If PicoClaw is your only coordinator, leave **Tool Use** on, or turn on another coordinator in
+**Settings › Integrations**.
 
 ## Work sent to a gateway counts as untrusted
 
@@ -121,7 +146,7 @@ It also changes a few other things:
 - **OpenClaw's own multi-agent mode** (the swarm) is never given a run that has read untrusted
   content, and every run sent to OpenClaw has. Instead, C5 delivers the work already done with
   a note of what is missing, or, with nothing done, the task waits in **Blocked** (see
-  [The recovery team](/c5/agents/how-it-works#the-recovery-team)). An administrator who has
+  [Handing a run to OpenClaw's swarm](#handing-a-run-to-openclaws-swarm)). An administrator who has
   checked what a run read can mark it trusted.
 - **What an agent creates in C5 directly.** A gateway agent can create notes, documents,
   deliverables, projects and tasks, and write memory files, in C5 directly, without going
@@ -160,6 +185,54 @@ It also changes a few other things:
   to OpenClaw (below); without either, agents get no page text, and scheduled news and
   research work from search results alone. Hermes Agent and PicoClaw are never used to read
   web pages.
+
+## Handing a run to OpenClaw's swarm
+
+OpenClaw's **swarm** is its own multi-agent mode. It takes a whole job and works on it its own way.
+C5 hands a run to it in two cases:
+
+- **By itself**, after the last retry of a step, when the run is at autonomy level 4 or 5.
+- **When an administrator asks for it** through C5's API. There is no button for it. The run then works at
+  level 5.
+
+C5 cannot check the single steps of a swarm. So it checks the whole run before it goes, and keeps it
+when one of these is true:
+
+- A step of the run is held and waits for a person, or a conflict between an agent's level and its work
+  is not settled.
+- The run handles personal data.
+- A step that is not finished needs a higher level than its agent has, or an agent override in
+  **Settings › Autonomy** blocks it.
+- Any part of the work needs a higher level than the OpenClaw agent the swarm runs as. That is
+  OpenClaw's `main` agent, at level 3 on a new installation. Running code needs level 4 there, so runs
+  that run code stay with you.
+- C5 refused or held a tool during the run, tools are off, or the run has read untrusted content.
+- A step had already changed something when its provider failed, or **Halt on Hallucinations** stopped
+  it.
+- C5 cannot read the autonomy settings.
+
+[The recovery team](/c5/agents/how-it-works#the-recovery-team) explains the conditions on tools,
+untrusted content and the OpenClaw agent itself.
+
+**What you see.** After the last retry the task waits in **Blocked** with a sign-off, and the reason is
+on it, for example _main is level 3, and code-execute work needs level 4._ When the run has read
+untrusted content, or OpenClaw cannot be reached, C5 delivers the work already done instead, with a
+note of what is missing; with nothing done, the task waits in **Blocked**. A request through the API
+is refused with the reason, and the run stays as it was.
+
+**What to do.** Let C5 run the steps again. Or, if you accept that the swarm does that kind of work with
+nobody asked, an administrator lowers the level it needs in **Settings › Autonomy**. That counts for all
+agents, not only for the swarm.
+
+**One run is handed over once.** The swarm finishes a run it was given. A second hand-over of the same
+run is refused: _The swarm has this run already. If C5 should work on it again, run one of its steps
+again._ This holds after a restart of C5 too. If the step that was handed over ends in C5 later, C5 does
+not continue the run from it. To let C5 continue by itself, open the run and run one of its steps
+again.
+
+> **Warning**
+> Once a run is handed over, C5 checks nothing more in it: no levels, no approvals for single steps.
+> **Conflict Mode** has no effect there.
 
 ## Suggestions on the OpenClaw Config tab
 

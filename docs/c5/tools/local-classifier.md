@@ -1,7 +1,7 @@
 ---
 title: Classifier
 description: How C5 answers its own routine questions with a small model — the built-in one it downloads and runs on your machine, or one you choose from your providers. What it downloads, what it records, what it sends where, when it starts to act, how to turn it off or delete it, and what to do when it cannot run.
-order: 6
+order: 8
 ---
 
 # Classifier

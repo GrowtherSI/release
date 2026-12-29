@@ -56,7 +56,10 @@ profile.
 
 A new person goes into the **Default Workspace** unless the administrator adding them picks
 another under **Workspace Assignment**, and anyone taken out of a workspace goes back to the
-**Default Workspace**. A person already in another workspace shows as _Assigned elsewhere_
+**Default Workspace**. Somebody whose account is made by single sign-on or a directory joins the
+workspace chosen under
+[Workspace for new people](/c5/configuration/settings#workspace-for-new-people), which is the
+**Default Workspace** at first. A person already in another workspace shows as _Assigned elsewhere_
 and cannot be picked until they are taken out of it, or moved with **Workspace Assignment**.
 Only an administrator can move anyone, themselves included: a member cannot move themselves
 into another workspace. A phone or tablet paired through

@@ -22,6 +22,10 @@ growther activate
 The code proves the request came from your machine. Nobody can connect your install
 without you approving it in a browser you control.
 
+Connecting to your Growther account is also what lets you send a
+[crash report](/c5/troubleshooting/crash-reports) and read support's answer. Without an account you can
+only copy or save a report.
+
 ## Checking it worked
 
 ```bash

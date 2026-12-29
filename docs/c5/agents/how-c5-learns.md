@@ -32,12 +32,49 @@ A variant is retired only when the evidence says, with high confidence, that it 
 than 15% of the time. A newer variant replaces its parent only when it is clearly better
 over at least ten graded trials each.
 
-New versions of an agent's role prompt are written by the **Prompt Optimizer**, while it is on
-in **Settings › Budget**. A version that C5 writes for itself has to be approved first. It
-starts **switched off**: no task uses it, and it cannot be switched on in Labs, until an
-administrator approves it (see
-[Held until an administrator approves](#held-until-an-administrator-approves)). Its fair
-trial starts from there.
+A version of an agent's role prompt that C5 writes for itself has to pass two more gates before
+its fair trial starts: it is tried beside the prompt in use, and an administrator has to approve it.
+Until then it is **switched off**: no task uses it, and it cannot be switched on in Labs (see
+[Held until an administrator approves](#held-until-an-administrator-approves)).
+
+## A new role prompt is tried first
+
+C5 writes a new role prompt in three cases:
+
+- **An agent's work scores poorly.** The **Prompt Optimizer** in **Settings › Budget** does this. It is
+  on by default.
+- **An agent's work keeps failing**, so that people have to step in more and more. This has no switch of
+  its own.
+- **Nothing is wrong, but a better prompt may exist.** **Sparring Mode** in **Settings › Budget** does
+  this. It is off by default and has a spending limit of its own; see
+  [Sparring Mode and its limit](/c5/using-c5/ops#sparring-mode-and-its-limit).
+
+All three need **Auto-Propose Variants** in
+[Settings › Learning](/c5/configuration/settings#prompt-self-improvement), which is on unless an
+administrator turned it off. Turning it off stops all of this, and ends the trials that are running.
+
+Then the new prompt has to earn its place:
+
+1. The new prompt and the one in use answer the same recent tasks of that agent, five unless you
+   change **Shadow Sample Size**.
+2. The same rules score both answers, without being told which prompt wrote which.
+3. The new one wins if it scores at least 3 points out of 100 better on average (**Minimum Improvement
+   Delta**) and wins more tasks than it loses. Otherwise C5 drops it and asks nobody.
+4. A winner waits in [Labs › Review](/c5/using-c5/labs#approving-a-prompt-c5-wrote), with its scores,
+   for an administrator. No setting puts it to use without that.
+
+**A trial cannot act.** Its answers go nowhere: the prompts have no tools, make no deliverables and send
+no notifications. It runs when nothing else does, its cost counts in your budget, and it stops at the
+**Hard Budget Cap**.
+
+**Your tasks go to nobody new.** A trial sends the agent's recent tasks only to a model provider without
+tools of its own that this agent's work already goes to. OpenClaw, Hermes Agent and the command-line
+agents have tools of their own, so an agent that works only through them gets no new prompts. **Settings
+› Learning** names the agents left out. To include one, let a model provider do some of its work.
+
+**If you never see a new prompt**, look at the line under **Minimum Improvement Delta** in **Settings ›
+Learning**. It says how many trials were won, lost or are still going in the last 30 days, or what is
+missing. An agent also needs as many different recent tasks as the **Shadow Sample Size**.
 
 ## Two kinds of evidence, kept apart
 
@@ -73,9 +110,8 @@ were used alongside them, so a skill is not credited for a companion's work.
 
 When a skill is clearly helping an agent role, C5 **suggests** adding it to that role.
 Administrators get a notification, and you decide: C5 never adds a skill to a role by itself.
-Labs › Skills shows which agents a skill is assigned to. There is no button for assigning one:
-it is done through the API, and the notification gives the exact request
-(`POST /api/v1/skills/assignments` with `agent_role` and `skill_id`).
+To follow the suggestion, open the skill in **Labs › Skills**, choose the agent under **Assigned
+Agents** and click **Assign** (see [Give a skill to an agent](/c5/using-c5/labs#give-a-skill-to-an-agent)).
 
 On a computer that has run C5 for a long time, administrators may get one notification that lists
 assignments that look as if C5 made them. Review them, and keep the ones you want: nothing is
@@ -141,8 +177,10 @@ if it changed after the page loaded, the approval is refused and you are asked t
 something stays off until an administrator also approves it with **Approve & Enable** in
 Labs › Skills, which releases a held skill too.
 
-Approving a new role prompt version switches it on, unless five versions of that role are
-already switched on. One that had already been in use, or retired, before it was held is
+Approving a new role prompt version switches it on. A role has at most five versions in use: when all
+five places are taken, the card names the weakest, which is switched off at the same moment. If none of
+the five has enough scored work to compare, the new version is approved but left off until you make room
+in Labs › Variants. One that had already been in use, or retired, before it was held is
 approved but left off; switch it on in Labs › Variants if you want it back. A rejected
 rule is switched off and is never offered for approval again, and a rejected skill or
 prompt version stays off.
@@ -151,6 +189,18 @@ This hold applies whatever **After untrusted content** (Settings › Extensions,
 an administrator can change) is set to.
 The role prompts that come with C5, and those adopted from the fleet, are not held (see
 [Sharing with the fleet](#sharing-with-the-fleet)).
+
+## Rules come with a score
+
+When C5 proposes a review rule, the model that wrote it also says how sure it is that the rule helps.
+You see it beside the rule, as **Confidence 80%** for example, or **No score**. It is the model's own
+estimate, not a measurement.
+
+The **Rule Confidence Threshold** in [Settings › Autonomy](/c5/configuration/settings#rule-confidence-threshold),
+75% unless you change it, keeps the weaker proposals out of the way. **Human review › Rules**, **Labs ›
+Review** and the rulebook in Analytics leave them out, say how many there are, and list them when you
+press **Show them**. The threshold only shortens the lists. It never switches a rule on or off, and a
+proposal without a score is always listed.
 
 ## Merged rules are proposals
 

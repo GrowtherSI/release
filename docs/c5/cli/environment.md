@@ -109,7 +109,7 @@ See [Set up email](#set-up-email) below.
 | `HERMES_GATEWAY_URL`   | Where the Hermes gateway is.                     |
 | `HERMES_DASHBOARD_URL` | Where the Hermes dashboard is.                   |
 | `PICOCLAW_GATEWAY_URL` | Where the PicoClaw gateway is.                   |
-| `LMSTUDIO_API_KEY`     | The token LM Studio asks for, if you turned that on in LM Studio. |
+| `LMSTUDIO_API_KEY`     | The token LM Studio asks for, if you turned that on in LM Studio. You can also store it on the **LM Studio** card in **Settings › Integrations**; while this variable is set, the card says so and the token can be changed only here. |
 | `LMSTUDIO_BIN`, `OLLAMA_BIN`, `LLAMACPP_BIN`, `INFERENCER_BIN` | The program **Auto-Start** runs. See [Programs C5 starts for you](#programs-c5-starts-for-you). |
 
 See [Local model servers and gateways](#local-model-servers-and-gateways) below.

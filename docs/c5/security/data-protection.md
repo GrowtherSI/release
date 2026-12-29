@@ -17,9 +17,12 @@ can change how it responds.
 ## What it looks for
 
 **Credentials.** API keys and tokens for the services people actually use —
-OpenAI, Anthropic, AWS, GitHub, Stripe, Slack, Google, and others — plus private
+OpenAI, Anthropic, AWS, GitHub, Stripe, Slack, Telegram, Google, and others — plus private
 keys, JWTs and `Authorization: Bearer` headers. It also catches the common shape
-of a secret written into a config line, like `api_key = "..."`.
+of a secret written into a config line, like `api_key = "..."`. For Slack that includes
+app-level tokens, which begin with `xapp-`. The tokens of Slack and Telegram bots are also looked for
+in skills when C5 checks them, and in the lessons it would share through Mothership: a lesson that
+holds one is not sent.
 
 **Personal information.** Email addresses, payment card numbers, IBANs, US Social
 Security numbers and internationally formatted phone numbers. C5 looks for these while
@@ -115,6 +118,22 @@ Block PII Exfiltration switched off. With that switch off and no mode chosen, C5
 nothing apart from the check after untrusted content, so choose a mode, and switch on
 **Scan PII** to keep looking for personal information too.
 
+## Questions to a database
+
+When an agent uses a [database connection](/c5/tools/databases), C5 checks the statement like any
+other call, with one difference: a statement is not masked, because it would then ask something
+else. While **Block PII Exfiltration** is on, a statement that holds a secret or personal
+information, such as an email address, is not run. Let the agent look for something else instead,
+such as a customer number or a date.
+
+## Crash reports
+
+A [crash report](/c5/troubleshooting/crash-reports) goes to Growther.si only if your **Crash
+Reports** setting allows it, and by default only when you press **Send**. C5 builds it from a fixed
+list of facts about the crash and takes out the passwords, keys, names, addresses and phone numbers
+it recognizes. Like the checks on this page, it cannot recognize everything, so read the report
+first.
+
 ## Pictures that load from other sites
 
 A picture in formatted text is fetched by your browser from wherever it lives, the moment
@@ -138,9 +157,11 @@ See [Pictures from other websites](/c5/using-c5/library#pictures-from-other-webs
 
 Worth being straight about:
 
-- It checks what agents **send to tools**. It does not scan what tools send back,
-  or the agent's own written replies (though a picture in a reply is never fetched from
-  another site, as above).
+- It checks what agents **send to tools**. It does not look for secrets or personal information in
+  what tools send back, or in the agent's own written replies (though a picture in a reply is never
+  fetched from another site, as above). What comes back from outside is checked for something else,
+  text that tries to give your agents orders: that is **Prevent Prompt Injection**, in
+  [Guardrails](/c5/security/guardrails).
 - It checks every tool call C5 carries out. What commands send, and the agent gateways' own
   connections while they are routed through C5 (by default, whenever these checks are on),
   are checked only where the [egress gateway](/c5/security/egress-gateway) can read them.
@@ -155,11 +176,10 @@ Worth being straight about:
   password in a sentence, say — will not be spotted.
 - **Logs are plain text**, outside the encrypted databases. See
   [Where your data lives](/c5/configuration/data-location#the-four-kinds-of-files).
-- **Prevent Prompt Injection** and **Halt on Hallucinations** in Settings ›
-  Guardrails need an external policy engine. With the policy engine set to
-  Native they do nothing, and the Guardrails screen marks either one that is
-  switched on **Not enforcing**, so you can see that at a glance rather than
-  assuming a switch in the on position means you are covered.
+- **Prevent Prompt Injection** and **Halt on Hallucinations** in **Settings › Guardrails** are
+  separate checks with limits of their own. The first compares phrases, so a disguised instruction
+  can pass. The second compares what an agent says it did with what C5 recorded; it does not check
+  facts about the world. Neither looks for private information.
 
 The checks themselves never contact the internet. All checking happens on your machine,
 which means it works the same in an air-gapped install as anywhere else.

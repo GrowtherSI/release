@@ -42,6 +42,28 @@ growther stop
 growther
 ```
 
+If it still does not start, run `growther doctor`, and read the last lines C5 printed. When C5
+crashed while starting, `growther crash-report` shows what happened and, if you want, sends it to
+support. See [When C5 does not start](/c5/troubleshooting/crash-reports#when-c5-does-not-start).
+
+### "Something Went Wrong" or "This page stopped working"
+
+A page of C5 hit an error. Your work is on the computer C5 runs on and is not affected. On
+_Something Went Wrong_, select **Restart** to show the page again, or **Go to Dashboard**. On _This
+page stopped working_, select **Reload**. If it happens again, select **Send crash report**. You see
+the whole report before anything is sent, and support can answer you. See [Crash
+reports](/c5/troubleshooting/crash-reports).
+
+### A crash report is not sent
+
+- **The button reads "Show crash report".** Reports cannot be sent from here, and the form says why:
+  **Crash Reports** is **Off** in **Settings › System**, your organisation switched them off, C5 is
+  offline, or it is not connected to an account. Copy or save the report instead.
+- **It stays under "On their way"** in **Help › Crash reports**. C5 tries again by itself for 7
+  days. The reason is on the card; **Try again now** does it at once.
+- **No confirmation email came.** Look in **Your tickets** on the same page: a report that is listed
+  there has arrived. Confirmations are limited to 5 a day for one mailbox.
+
 ### "BOOT ABORTED: CRITICAL LICENSE FAILURE"
 
 C5 stops rather than run unlicensed, so it exits instead of staying up in a
@@ -163,6 +185,45 @@ read_ means the text begins with `ref:` but something in it is misspelt or missi
 
 See [Identity](/c5/security/identity).
 
+### A teammate cannot see or do something
+
+A message says that a permission is missing, a button is not there, or, in a chat, the agent says
+which page is off for them. In **Settings › Access**, an administrator finds the row of that page
+and turns on **User View** to let them see it, or **User Edit** to let them change it. For the pages
+under Library, Ops and Labs, the main row of the group has to be on as well. The change also takes
+effect in windows that are already open. See [When a teammate cannot see or do
+something](/c5/configuration/settings#when-a-teammate-cannot-see-or-do-something).
+
+### Remote Control cannot be turned on and shows "Managed"
+
+Your organisation's policy keeps Remote Control off. Paired devices are signed out, and nobody can
+turn it on in C5 while the policy is in force. When the policy is lifted, Remote Control stays off
+until an administrator turns it on, and the devices have to be paired again. Ask whoever looks after
+the policy. See [Enterprise policy](/c5/configuration/enterprise-policy).
+
+### My device key was seen by somebody else
+
+An administrator replaces it on the computer C5 runs on with `growther key replace`. See [Replace
+the device key](/c5/security/secrets-and-keys#replace-the-device-key).
+
+### A provider's card says that a key is stored in C5's database
+
+An earlier version or a script put it there. The card says whether C5 uses it. Make sure that the
+key you want is in `c5.yaml` (see [Changing the
+file](/c5/configuration/config-files#changing-the-file)), then select **Remove it**; C5 first tells
+you what counts once it is gone. C5 cannot bring back what it removed. Only an administrator can do
+this. See [A key stored in C5's
+database](/c5/security/secrets-and-keys#a-key-stored-in-c5s-database).
+
+### "guardrails.yaml cannot be read"
+
+Usually a mistake from editing the file by hand. Until it is repaired, C5 uses the strict side:
+agents cannot reach the web, and **System Control** is off. The notification and **Settings ›
+Guardrails** name the file and the error. Either correct the file, and your choices come back
+without a restart, or press **Save** on that tab to replace it. A replaced file keeps the web closed
+until you add your allowed domains again. See [If the file cannot be
+read](/c5/security/guardrails#if-the-file-cannot-be-read).
+
 ## Models
 
 ### "The policy on this computer does not allow …"
@@ -232,6 +293,18 @@ connection, or was down. C5 tries it after every other coordinator for a while, 
 clock as **Skipped**. Its status check can still answer, which is why the card may read
 **Online** beside the chip. Check that the gateway or server behind it is running and
 healthy. The chip goes on its own once the block ends; restarting C5 clears it too.
+
+### "C5 did not send the request to …: it could cost up to …"
+
+The request could cost more than **Maximum price for a request** in **Settings › Budget**. C5 counts
+everything it sends plus the longest answer the model may give, so the figure is higher than the
+usual cost. Choose a cheaper model, send less with the request, or have an administrator raise the
+amount.
+
+If the message says _it knows no price for_ the model, an administrator can enter the model's price
+on the same tab, or set **Models without a known price** to **Allow**. If it says that your
+organisation holds the limit, choose another model. See [A maximum price for one
+request](/c5/using-c5/ops#a-maximum-price-for-one-request).
 
 ### Results got worse
 
@@ -367,6 +440,47 @@ Agents work without tools: they can answer, but not search, open files or run co
 want them to use tools, turn **Tool Use** on in **Settings › Tools**. It is off until somebody
 turns it on.
 
+### PicoClaw gets no work
+
+**Tool Use** is off, for everybody, for the agent or for the task. PicoClaw always runs with tools
+of its own, which C5 cannot switch off, so C5 does not give it work that may use no tools. The
+message says that PicoClaw _was not used: tools are off for this request_. Another coordinator takes
+the work, if you have one. Otherwise add one, or turn **Tool Use** on in **Settings › Tools**.
+
+### A command was refused because it wants to become root
+
+C5 never runs an agent's command as root (`sudo`, `su` and the like), also when you approved it, and
+there is no setting for it. Run that step yourself in your own terminal. If the agent only wanted to
+write a text that mentions `sudo`, such as an install guide, ask it to write the file with its file
+tool instead of a command.
+
+### System Control is greyed out, or off "until you choose"
+
+The reason is next to the switch.
+
+- _System Control is off until an administrator chooses it for this computer's own screen, in
+  Settings > Guardrails._ This computer was set to an isolated virtual machine, which is no longer
+  offered. An administrator opens **Settings › Guardrails**, ticks **Use System Control on this
+  computer's own screen** and presses **Save**. An agent then uses your real mouse, keyboard and
+  screen.
+- _System Control is off because C5 cannot read guardrails.yaml …_ See ["guardrails.yaml cannot be
+  read"](#guardrailsyaml-cannot-be-read).
+- **Neither of these.** System Control is off in **Settings › Tools**. An administrator turns it on there.
+
+What you chose for a task or a schedule is kept, and counts again as soon as the reason is gone. For
+problems with **Agent-S**, see [Agent-S](/c5/tools/agent-s).
+
+### A database does not connect
+
+Select **Test connection** on its row in **Settings › Extensions**. The message names the cause, for
+example the host name, the login, the certificate or a firewall. What to do about each is under
+[Connecting a database](/c5/tools/databases#when-it-does-not-connect-or-answer).
+
+### "This extension is no longer offered, so C5 does not start it"
+
+It belonged to a feature C5 no longer has. Delete it with its delete button in **Settings ›
+Extensions**.
+
 ### "… starts without a stored key"
 
 An extension looks as if it needs a key that C5 keeps for GitHub, Slack, Brave or Google Maps, and
@@ -379,11 +493,48 @@ asks for it by name. If the extension works, you can dismiss the notification. I
 
 See [When a server starts without its key](/c5/tools/mcp-servers#when-a-server-starts-without-its-key).
 
-### "A Discord bot answers nobody"
+### A Discord, Slack or Telegram bot answers nobody
 
-The bot runs, but no user IDs are entered for it, and a bot answers only the people on its list.
-Enter their IDs in **Settings › Communications**, or pause the bot there. The notification closes
-when that is done.
+Administrators get a notification that names the platform, such as _A Slack bot answers nobody_. The bot
+runs, but no user IDs are entered for it, and a bot answers only the people on its list. Enter their
+IDs in **Settings › Communications**, or pause the bot there. The notification closes when that is
+done.
+
+### A chat bot says it could not answer
+
+The person who wrote to the bot sees _Sorry, I could not answer this message. Please try again
+later._ Open **Settings › Communications**. The bot's card shows **Last problem**, when it happened
+and what to do. The line goes away with the next answer that works.
+
+- **The agent did not finish an answer.** Ask the same agent something in **Chat** to see why; often
+  its model could not be reached.
+- **A file could not be read.** It is too large, or the bot may not fetch it. A Slack app needs the
+  scope `files:read`. Telegram gives bots files of up to 20 MB.
+- _C5 was restarted before it could answer you here._ C5 does not start the request again by itself.
+  Check whether it was done, then send the message again.
+
+### A Slack bot says "Connected" and does not answer
+
+Check these in turn:
+
+1. The person's member ID is on the bot's card in **Settings › Communications**.
+2. At Slack, **Event Subscriptions** is on, with the message events for the places you write in.
+3. The app has the scope `chat:write`.
+4. You installed the app in your workspace again after changing its scopes or events.
+5. The bot is invited to the channel.
+
+If Slack says _Sending messages to this app has been turned off_, switch on the **Messages Tab**
+under **App Home** in the app's settings at Slack, and let people send messages from it.
+
+### Another message on a chat bot's card
+
+| Message | What to do |
+| --- | --- |
+| _Another program receives this bot's messages_ (Telegram) | Only one program can receive a bot's messages. Switch the other one off, or make a bot of its own for C5. C5 keeps trying. |
+| _Socket Mode is switched off for this app_ (Slack) | Switch it on in the app's settings at Slack, then pause and resume the bot in C5. |
+| _C5 already has a Slack bot with this token_, or a Telegram bot | A Slack or Telegram bot can be added once. Remove the other one, which may belong to another workspace, or make a second bot. |
+
+See [When a bot does not answer](/c5/tools/integrations#when-a-bot-does-not-answer).
 
 ## Voice
 
@@ -590,6 +741,76 @@ a person to decide; a task waiting to start is picked up again with a fresh run,
 one C5 runs on its own. The reason is also under
 **Latest Error** in the job's details in **Monitor › Queueing**, and **Ops › Audit** lists
 what C5 did, under **Stuck-run recoveries** in its **Source** column.
+
+### A task stopped because a provider failed in the middle of an answer
+
+When a provider fails, C5 goes on with the next one, which is told what was already done. Sometimes
+that is not possible: the work ran in Hermes Agent or PicoClaw, for example, or the connection broke
+between a change and its result. C5 then stops and says _C5 did not start this answer again, because
+it had already used_, followed by the names of the tools. Check whether those things were done. Then
+approve a retry, or move the card.
+
+### "This run waits for an answer to an autonomy conflict"
+
+An agent was not allowed to do a step, and **Conflict Mode** in **Settings › Autonomy** stops the
+whole run then. **Retry**, **Allow Overage & Continue**, **Approve** and **Reject** cannot start it.
+Open the task and answer the question under **Run stopped** first: see [When an agent may not do a
+step](/c5/using-c5/productivity#when-an-agent-may-not-do-a-step).
+
+### A step is refused because it says something untrue
+
+**Halt on Hallucinations** is on in **Settings › Guardrails**. An agent said it did something, and
+C5's records say otherwise. The step is tried again, twice at most, and then the task is blocked.
+Read the finding on the task, and the refused text in its comments. Either the work is missing, or
+the agent should say plainly that it was not done. A schedule's answer arrives as **Scheduled
+Request Stopped** instead: see [If a run fails](/c5/using-c5/schedules#if-a-run-fails).
+
+### A change to my tasks or notes waits for approval
+
+**Require approval for DB writes** is on in **Settings › General**. Open the **HITL** window, tab
+**Tasks**, and look under **Changes to C5's data**. Answering needs **Edit** on **Sidebar: HITL
+Button & Modal** in **Settings › Access**; if the tool itself is also set to ask, an administrator
+has to answer. See [When an agent changes C5's
+data](/c5/using-c5/chat#when-an-agent-changes-c5s-data).
+
+### I am asked about the same file again
+
+You approve a file as it was when you were asked. If it changes before C5 attaches it, C5 asks again
+and says so. Open the file, check it, and answer the new request while it is on the screen. If it
+keeps happening, the agent is probably making the file again each time its step restarts.
+
+### Another person cannot see a request that I can see
+
+A request shows what the agent would do, which can be private. So only the person whose work it is,
+and administrators, see it. Ask an administrator to answer it.
+
+### C5 says that my answer was not applied
+
+Somebody else answered the request a moment before you, its time ran out, or its run ended. The
+first answer counts. If the agent still needs the tool, it asks again.
+
+### C5 restarted while a request was waiting
+
+Open requests come back after the restart. If you had already answered, your answer normally counts
+and the work goes on. You are asked again if an attached file has changed since, or if C5 could not
+go on with your answer.
+
+You do not need to reload the page. When it is connected again, it shows every request that still
+waits for you. One that ended meanwhile can stay on the page until you answer it. C5 then says that it
+is no longer waiting, and your answer changes nothing.
+
+### A task asks me what an agent had changed before a restart
+
+C5 continues interrupted work by itself after a restart, with one exception. If the agent had already
+used a tool that can change something, such as writing a file, running a command or sending a message,
+C5 does not begin that step again, because it might do the same thing twice. The step stops, the task
+waits for your decision, and the sign-off names the tools that were used.
+
+1. Look whether the change was made: is the file there, was the message sent?
+2. Start the step again if it still needs doing.
+
+C5 cannot always know whether the last tool finished, so it may also ask about something that was
+never done. Steps that only read or searched continue without asking.
 
 ### A decision will not submit
 
@@ -1003,6 +1224,15 @@ After untrusted content:
 **Tool Activity** shows what was refused, under the tool's name. See
 [What changes once work has read it](/c5/security/guardrails#what-changes-once-work-has-read-it).
 
+### A page was withheld
+
+**Prevent Prompt Injection** is on in **Settings › Guardrails**, as it is from the start. The page
+or answer holds text that looks like an attempt to give your agents orders, so C5 left out the
+passage, or all of it, and told you. If you trust the page, tell the agent, in a chat or in a task
+you started, to read it again. C5 asks you, and after your approval the agent gets the page, marked
+as suspicious. Scheduled work cannot ask, so the page stays withheld there. See [Prevent Prompt
+Injection](/c5/security/guardrails#prevent-prompt-injection).
+
 ## Performance
 
 ### Everything is slow
@@ -1052,6 +1282,14 @@ Open [Ops](/c5/using-c5/ops) and look at spending by task and by model.
 
 The usual culprits are a frequent schedule, a large fleet, or an expensive model doing
 simple work. Set a budget so it cannot happen again.
+
+### Sparring Mode or a rewritten prompt does nothing
+
+Both are tried with a model provider that gives its model no tools. OpenClaw, Hermes Agent and
+command-line agents have tools of their own, so they are not used. Add a cloud provider or a local
+model server. For **Sparring Mode**, also check in **Settings › Budget** that it is on and how much
+of its monthly limit is used, and that **Auto-Propose Variants** is on in **Settings › Learning**.
+See [Sparring Mode and its limit](/c5/using-c5/ops#sparring-mode-and-its-limit).
 
 ## Email and backups
 
@@ -1208,7 +1446,11 @@ classifier** under **Settings › Extensions** in v319. After any rollback, the 
 may warn that a database is newer than it knows. That is expected. See
 [Go back to the older version](/c5/getting-started/updating#go-back-to-the-older-version).
 
-Then tell us what happened — see [Getting help](/c5/troubleshooting/getting-help).
+Then tell us what happened. If C5 crashed, [send the crash
+report](/c5/troubleshooting/crash-reports); otherwise see [Getting
+help](/c5/troubleshooting/getting-help). To see what an update changes on purpose, read [What
+happens on the first start after an
+update](/c5/getting-started/updating#what-happens-on-the-first-start-after-an-update).
 
 ### I think I lost data
 

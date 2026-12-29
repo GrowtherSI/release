@@ -153,13 +153,22 @@ does, so C5 hands a run to it only when nothing stands in the way:
   administrator has turned off **Deny providers' native network tools**, the team is not
   used at all (see
   [Agent gateways](/c5/configuration/agent-gateways#turning-it-off)).
+- **The autonomy settings allow the whole run**: no step is held or waits for a person, the run
+  handles no personal data, and no part of the work needs a higher level than its agent has, or than
+  the OpenClaw agent the team runs as. That agent is at level 3 on a new installation and running code
+  needs level 4, so runs that run code stay with you.
+- **Nothing was changed halfway**: a step that had already changed something when its provider
+  failed, or that **Halt on Hallucinations** stopped, is not handed over. In both cases, and when the
+  autonomy settings do not allow the run, the task waits in **Blocked** with the sign-off. See
+  [Handing a run to OpenClaw's swarm](/c5/configuration/agent-gateways#handing-a-run-to-openclaws-swarm).
 - **Your organisation's policy allows it**, if you have one: OpenClaw, and the model the team works
   with, must be on the policy's lists (see
   [Allowed providers and models](/c5/configuration/enterprise-policy#allowed-providers-and-models)).
 
-When the hand-off is refused for one of the last three reasons, or OpenClaw cannot be
-reached, C5 delivers the work already done, with a note of what is missing, for you to
-review; with nothing done, the task waits in **Blocked**.
+When the hand-off is refused because the run has read untrusted content, because of the tools the
+OpenClaw agent has, or by your organisation's policy, or when OpenClaw cannot be reached, C5 delivers
+the work already done, with a note of what is missing, for you to review; with nothing done, the task
+waits in **Blocked**.
 
 Once a run is handed over, the team's work counts as part of that run: as work nobody is
 watching, and as having read untrusted content, like any work sent to OpenClaw.

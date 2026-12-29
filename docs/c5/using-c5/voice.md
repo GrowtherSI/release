@@ -394,17 +394,17 @@ computer. A paid provider sounds far more natural and charges per character.
 > Think about where you are before you turn auto-speak on. A long reply narrating itself in an
 > open-plan office is the reason this is off by default.
 
-## Voice notes from Discord
+## Voice notes from a chat platform
 
-When someone sends a voice note to a Discord bot you connected, C5 can write it down the same
-way, using the same providers and the same budget. This is off for a new bot:
+When someone sends a voice note to a Discord, Slack or Telegram bot you connected, C5 can write it
+down the same way, using the same providers and the same budget. This is off for a new bot:
 
 1. Go to **Settings › Communications**. Only an administrator at the computer running C5 can.
-2. On the bot's card, tick **Voice/Audio**. It is saved at once.
+2. On the bot's card, under **Multimodal Listeners**, tick **Voice/Audio**. It is saved at once.
 
 While it is off, C5 does not download the voice note at all. **Images** is on for a new bot, and
-**Video** is off. The bot answers only the people whose Discord user IDs are on its card. Other
-chat platforms, such as Slack, Teams and Telegram, are not supported yet.
+**Video** is off. The bot answers only the people whose user IDs are on its card. Microsoft Teams is
+not supported. See [Integrations](/c5/tools/integrations#let-people-talk-to-an-agent-from-a-chat-platform).
 
 > **Note**
 > A voice note has nobody to check it. When you dictate, you see the text and can fix it

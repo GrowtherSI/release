@@ -16,8 +16,9 @@ different jobs.
 These steps are for a provider that needs an API key. For a model on your own computer, see
 [Running models on your own computer](#running-models-on-your-own-computer).
 
-Keys go in one text file, `c5.yaml`. Settings has no field for them. Put the key in the file
-first, then turn the provider on: a provider whose key is missing cannot be turned on.
+Keys go in one text file, `c5.yaml`. Settings has no field for them; only LM Studio's token has one,
+on its card. Put the key in the file first, then turn the provider on: a provider whose key is missing
+cannot be turned on.
 
 1. Get a key from the provider's website (see [Where keys come from](#where-keys-come-from)).
 2. On the computer running C5, go to **Settings › Integrations** and click **Open Config** at
@@ -71,6 +72,27 @@ are allowed; one it leaves out cannot be turned on.
 
 **If C5 starts with the same key in its environment**, that value is used instead of the one in
 the file. See [Environment variables](/c5/cli/environment).
+
+### If C5 uses a key stored in its database
+
+A provider's card can say that C5 uses a key from its own database, for example _C5 uses an API key
+for OpenAI that is stored in its database, not the one in c5.yaml._ No page of C5 stores a key there,
+but a script can. The card shows the note only when there is such a key, and never shows the key.
+
+For a cloud provider the stored key counts first, so a new key in `c5.yaml` has no effect while it is
+there. For LM Studio, Ollama, llama.cpp and Inferencer it is the other way round: the environment and
+`c5.yaml` count first.
+
+To use the key in `c5.yaml` instead:
+
+1. Put the right key in `c5.yaml` first. C5 cannot bring back what it removes.
+2. On the card, choose **Remove it** (**Remove them** when there are several).
+3. Read the question. It says what C5 uses afterwards. Choose **Remove**.
+
+The provider stays on, and a request that is already running finishes with the old key. With no other
+key, a cloud provider answers with an error until you add one. Only an administrator at the computer
+running C5 can remove a stored key. See
+[Secrets and keys](/c5/security/secrets-and-keys).
 
 ### Opening the key file yourself
 
@@ -171,7 +193,10 @@ text-generation server on the **Hugging Face | Inferencer** card. To connect one
 | **llama.cpp** | `http://127.0.0.1:8080/v1` | `LLAMACPP_API_KEY` |
 | **Hugging Face \| Inferencer** | Hugging Face's cloud. For your own server, enter its **Base URL** | `INFERENCER_API_KEY` |
 
-These keys go in `c5.yaml` as well. Not sure what is running? At the bottom of the tab, **Check
+These keys go in `c5.yaml` as well. For LM Studio, paste the token on its card instead; see
+[If LM Studio asks for a token](/c5/configuration/lm-studio#if-lm-studio-asks-for-a-token).
+
+Not sure what is running? At the bottom of the tab, **Check
 addresses** under **Local Providers** asks each of these addresses, or the ones you saved, and
 shows which ones answer and with which models. It does not look at other ports. The addresses
 themselves are shown only to people who may open **Settings**, here and in the first-run setup.
@@ -181,8 +206,8 @@ themselves are shown only to people who may open **Settings**, here and in the f
 own, enter the address exactly as the server needs it: C5 uses it as written. An address must start
 with `http://` or `https://`. Otherwise nothing is saved, and C5 says what is wrong.
 
-Using LM Studio? See [LM Studio](/c5/configuration/lm-studio) to keep its model loaded between
-turns.
+Using LM Studio? See [LM Studio](/c5/configuration/lm-studio) to store its token, open its app from C5
+and keep its model loaded between turns.
 
 ### Options on a local provider's card
 
@@ -253,6 +278,9 @@ this work still runs, as below. A cloud or local model is needed for:
   those columns are Hermes Agent, PicoClaw or both, that work cannot run until a cloud or
   local model, or OpenClaw, is turned on. See
   [Hermes Agent and PicoClaw are used for chat only](/c5/configuration/agent-gateways#hermes-agent-and-picoclaw-are-used-for-chat-only).
+- **Work without tools.** While **Tool Use** is off, PicoClaw gets no work at all, chats included. If
+  it is the only coordinator you turned on, nothing answers until you turn on another or turn **Tool
+  Use** on. See [PicoClaw and Tool Use](/c5/configuration/agent-gateways#picoclaw-and-tool-use).
 
 ## The order C5 tries them in
 
@@ -358,8 +386,32 @@ temperature.
 
 - **MS Azure**: a deployment's name does not say which model it runs. If Azure refuses an option,
   C5 repeats the request without it and remembers that.
-- **Amazon Bedrock**: when the model is set as an ARN that does not name it, such as an
-  application inference profile, C5 sends only the reply limit and no other sampling field.
+- **Amazon Bedrock**: the ARN of an application inference profile does not name its model either. C5
+  asks AWS which model is behind it; see [below](#amazon-bedrock-inference-profiles).
+
+### Amazon Bedrock inference profiles
+
+You can use an application inference profile that you made in AWS: enter its ARN as **Default model** or
+under **Complexity Routing**. C5 asks AWS once which model is behind it, and then applies that model's
+rules, so that **Temperature**, **Top P** and **Top K** are sent where the model takes them.
+
+For this the AWS key needs the permission `bedrock:GetInferenceProfile`. Without it, requests still
+work, but those three fields are not sent.
+
+After you press **Save**, **Models behind your inference profiles** on the Amazon Bedrock Config tab
+lists each profile with _runs_ and the name of its model. It is there only when you use such a
+profile. If C5 does not know the model, it says why:
+
+| Message | What to do |
+| --- | --- |
+| _The AWS key may not read it: it needs the permission bedrock:GetInferenceProfile._ | Add the permission to the key's user or role in AWS |
+| _AWS refused the key itself: …_ | Correct `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` in `c5.yaml` |
+| _AWS does not know this profile in the region set for Amazon Bedrock._ | Check the ARN and the region |
+| _AWS did not name one model for it._ | Nothing. C5 goes on without the three fields |
+| _AWS did not answer. C5 asks again within a minute._ | Wait. If a firewall limits what this computer can reach, allow `bedrock.<region>.amazonaws.com`, with your own region |
+
+For the ARN of a provisioned or imported model, C5 cannot look up the model. It then sends the longest
+reply you set and no other sampling field.
 
 ### OpenClaw
 
@@ -528,7 +580,8 @@ stored 0 there.
 
 The usual causes:
 
-- **The key is wrong.** Copy it again — trailing spaces are a classic.
+- **The key is wrong.** Copy it again — trailing spaces are a classic. If a new key in `c5.yaml`
+  changes nothing, see [If C5 uses a key stored in its database](#if-c5-uses-a-key-stored-in-its-database).
 - **The key expired or was revoked.** Make a new one.
 - **You are out of credit.** Check your account with the provider.
 - **The provider is down.** Check their status page.
@@ -554,6 +607,20 @@ for how long:
 
 When both apply, only **Skipped** is shown. See
 [Choosing models](/c5/agents/model-routing#when-a-model-is-unavailable).
+
+### When a provider fails in the middle of an answer
+
+An answer that uses tools asks the model several times. If the provider fails on the way, C5 goes on
+at the next one in your list. When the agent has already changed something with a tool, such as a file
+or a message sent, the next provider is given what was done, so that nothing is done twice.
+
+Sometimes that is not possible: when the work ran in Hermes Agent or PicoClaw, when an agent that was
+asked for help had changed something, or when the connection was cut between a change and its result.
+C5 then does not start the answer again. It names the tools that were used, and a task waits for you.
+Look at what was done, then approve a retry or move the card.
+
+If C5 itself is restarted in the middle of a step, the step begins again. What OpenClaw does with its
+own tools, C5 does not see.
 
 ## Where to go next
 

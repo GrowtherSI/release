@@ -41,6 +41,13 @@ Two things outside the tab:
 If nothing helps, `growther doctor` on the machine and `growther remote status` say what the
 install believes its state to be.
 
+## The switch shows _Managed_ and cannot be moved
+
+Your organisation has switched Remote Control off. `growther remote status` then says _off (switched
+off by your organization)_. Nobody can turn it on or pair a device while that holds. Ask whoever
+manages your computers. See
+[Keep Remote Control off](/c5/configuration/enterprise-policy#keep-remote-control-off).
+
 ## The pairing code does not appear
 
 After **Show pairing code**, C5 waits until the roaming address — the issued address,

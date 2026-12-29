@@ -621,7 +621,8 @@ As you use C5 more, the board fills up. A few ways to keep it under control:
 - **Archive** finished work you no longer need to see. **Archived** on the board (_Show
   archived tasks_) opens the archived tasks, and **Filter archived…** finds one again.
 - **Deleted** tasks have a drawer of their own (_Show deleted tasks_), with **Filter
-  deleted…**, for those allowed to see it.
+  deleted…**, for those with **User View** on **Kanban Deleted Column** in **Settings › Access**. For
+  anyone else, a deleted task cannot be opened, nor its run, notes or files.
 - **Scheduled** work is hidden until you ask for it: _Show scheduled tasks & requests_ puts it on
   the board. A scheduled card that is running, waiting on you, or that you paused with
   `/c5 pause` shows either way, so you can always drag a paused one to **In Progress** to
@@ -692,13 +693,40 @@ nothing except tell you to restore the card first: _This card is archived. Resto
 then retry — restoring it into To Do or In Progress resumes its work._ Restoring it into **To
 do** or **In progress** is how you resume it.
 
+## When an agent may not do a step
+
+Each kind of work needs a level of autonomy, set in **Settings › Autonomy**. When a step goes to an
+agent that may not do it, the card and the task window show **Autonomy Blocked**, or **Run stopped**
+when the whole run waits: that is decided by **Conflict Mode** on the same tab. In a stopped run no
+step starts until you answer, and finished work is kept, also when C5 restarts.
+
+- **Swap Agent & Restart** gives the step to another agent. Choose it in the list, then select
+  **Swap & Restart**. **Back** leaves the step as it is.
+- **Raise to L… & Restart** gives the agent the level it needs, until C5 restarts. The button is
+  missing when a higher level would not help, for example because an override blocks the work.
+- **Cancel run**, offered for a stopped run, ends it. The task stays in **Blocked**; move it to **To
+  do** to start it again.
+
+The first two need **Edit** on **Fleet: Autonomy Policies** in **Settings › Access**, and raising
+above level 3 needs an administrator. **Cancel run** needs **Edit** on **Sidebar: HITL Button &
+Modal**. **Retry** and **Approve** cannot start a stopped run. See [Setting the
+level](/c5/security/permissions#setting-the-level).
+
 ## When an agent asks for approval
 
 Some actions need a person's say-so when no approval already covers them, such as running a
 command or writing outside the task's own folder. The agent asks with a **Tool Authorization
 Required** prompt, which only an administrator at the machine running C5 can answer (see
-[When an agent asks](/c5/security/permissions#when-an-agent-asks)). The task waits for the
-answer.
+[When an agent asks](/c5/security/permissions#when-an-agent-asks)). You see the requests for your
+own tasks, and administrators see everybody's. The task waits for the answer.
+
+While **Require approval for DB writes** is on in **Settings › General**, a task also waits before
+an agent changes a task, note, document, project, deliverable, attachment or memory. The request
+shows what would change, and whoever has **Edit** on **Sidebar: HITL Button & Modal** can answer it,
+in the prompt or in the [HITL window](/c5/using-c5/hitl). Several changes of one kind are asked
+about together, up to 20. For a file that an agent attaches, the request shows its size and
+checksum; if the file changes before it is attached, C5 asks again. See [When an agent changes C5's
+data](/c5/using-c5/chat#when-an-agent-changes-c5s-data).
 
 If nobody answers within the **Authorize-Use Timeout**, the agent stops and the task goes
 back to **To do**, paused: none of its agents starts a new step until the request is
@@ -766,6 +794,29 @@ wrong in plain words.
 Most failures are simple: a missing API key, a file that moved, a spending limit reached.
 Fix the cause and click **Retry**.
 
+**To keep it from happening again**, open the failed task and click **Analyse this failure**. A
+model looks at why the agent failed and may propose a rule that catches the same failure next time.
+The rule does nothing until somebody approves it in the [HITL window](/c5/using-c5/hitl), on the
+**Rules** tab.
+
+- You must own the task or be an administrator, and have **Edit** on **Chat Pipeline Runner** in
+  **Settings › Access**.
+- The analysis runs when no other work needs the model, and waits while the budget cap is reached.
+- Each agent can be analysed 3 times in 2 hours, with a pause in between: 10 minutes, unless
+  **Autopsy Cooldown** in **Settings › Autonomy** says otherwise. The window tells you when you can
+  start the next one.
+- If the work read content from outside, only a model that cannot use tools may look at it. If you
+  have none, the window says so.
+
+**When a step says something untrue about its own work.** With **Halt on Hallucinations** on in
+**Settings › Guardrails**, C5 compares what an agent says it did with what C5 recorded, and sends
+the step back. After at most two more tries the task is **Blocked** and asks you. The refused text
+is in the task's comments. The switch is off unless an administrator turned it on.
+
+**When a provider fails in the middle of a step**, C5 goes on with the next one and tells it what
+was already done. If it cannot, the task waits and names the tools the agent had used. Check whether
+those things were done, then approve a retry or move the card.
+
 **When a task has used up its rework attempts.** Its window shows **Max Rework Cycles Exhausted**. To
 give the agent at least one more attempt, with stricter instructions:
 
@@ -786,6 +837,10 @@ somebody has decided, here or in the HITL window.
 - **At the Hard Budget Cap**, the button reads **Continue**. It does not lift the cap. Raise the cap in
   **Settings › Budget** first, or wait for the next period. While the cap is reached, the task pauses
   again after its next step.
+- **If the task goes on without you**, an administrator has turned **Automatic Overage Approval** on
+  in **Settings › Budget**. At **Max Cost per Task**, a model may then allow a small extra amount
+  once. The **Task Cost** panel shows it as **Allowed by the budget evaluator**, and a comment gives
+  the reason. It never lifts the Hard Budget Cap, and it is off at first.
 
 These buttons are for the task's owner or an administrator. A teammate also needs **Edit** on **Sidebar:
 HITL Button & Modal** and on **Chat Pipeline Runner** in **Settings › Access**, because each also

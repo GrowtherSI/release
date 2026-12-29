@@ -63,6 +63,7 @@ See [Log filtering](/c5/cli/log-filtering) for the full list of hotkeys and conf
 | `growther update`     | Get the newest version (restarts if running, asks to start if stopped). |
 | `growther rollback`   | Go back to the version you had before.                                |
 | `growther doctor`     | Check your setup and report anything wrong.                           |
+| `growther crash-report` | See, save or send the report of a crash, also when C5 does not start. See below. |
 | `growther home`       | Show, check or move where C5 keeps its files. See below.              |
 | `growther lock`       | Show or clear the single-instance lock. See below.                    |
 | `growther policy`     | Managed configuration for IT: validate, sign, pin. See below.         |
@@ -79,7 +80,7 @@ See [Log filtering](/c5/cli/log-filtering) for the full list of hotkeys and conf
 | `growther connect`    | Reach a C5 on another machine over your own SSH connection.           |
 | `growther remote`     | Say whether Remote Control is on, and list the paired devices.        |
 | `growther secrets`    | Move API keys into a keystore, and check what is stored where.        |
-| `growther key`        | Escrow, reseal or disable the device key. See below.                  |
+| `growther key`        | Escrow, wrap or replace the device key. See below.                    |
 | `growther restore`    | Put the databases of a backup back, on this computer or a new one. See below. |
 | `growther evidence`   | Export audit evidence for an auditor or a legal hold.                 |
 | `growther cache`      | Show the downloaded models and caches, or move them. See below.       |
@@ -449,7 +450,9 @@ growther policy reload                                # re-read the policy now
 growther policy templates --out ./c5-mdm               # the ADMX, profile, schema and samples
 ```
 
-`show` and `validate` take `--json` for a machine-readable answer.
+`show` and `validate` take `--json` for a machine-readable answer. `validate` warns about a key that
+C5 [no longer uses](/c5/configuration/enterprise-policy#keys-that-are-no-longer-used); that is not an
+error.
 
 C5 re-reads its policy every 15 minutes on its own. `reload` asks a running C5 to do it now.
 On macOS and Linux it signals the running C5 directly. On Windows it cannot signal C5, so it
@@ -914,6 +917,29 @@ If you are writing a script, the exit codes are `0` verified, `1` failed or alte
 
 See [Verifying releases](/c5/security/verifying-releases) for the whole trust story.
 
+### `growther crash-report`
+
+Shows the report of the last crash and asks whether to send it to Growther support. It reads what C5
+wrote down when it crashed and does not start C5, so it also works when C5 does not start.
+
+```bash
+growther crash-report                        # the newest crash
+growther crash-report 2                      # another one from the list
+growther crash-report --save ./crash.json    # write the report to a file; sends nothing
+```
+
+The whole report is on the screen before the question _Send this report to Growther? [y/N]_. Only `y`
+sends it. Before that you can leave out the log lines, add what you were doing, and give an email
+address for the answer. `--save` never writes over a file that exists.
+
+If crash reports are off or the installation is offline or not connected to an account, the command
+shows the report, says why it cannot be sent, and you can still save it. A report that could not be
+delivered is kept, and C5 sends it when it runs again. It exits with `0` when it did what you asked,
+also when there is no crash or you answer no, and `1` when something went wrong.
+
+What a report contains and what happens afterwards is in
+[Crash reports](/c5/troubleshooting/crash-reports).
+
 ### `growther key`
 
 The device key that encrypts your databases: where it is kept, and how to make it
@@ -928,7 +954,16 @@ growther key escrow reseal                   # after a device-key change
 growther key wrap                            # move the key into the OS keystore
 growther key unwrap                          # move it back to a file
 growther key recover --escrow key-escrow.blob --private-key ./kek/kek.pem
+growther key replace --dry-run               # what a new device key would change; changes nothing
+growther key replace                         # make a new device key, with C5 stopped
 ```
+
+`growther key replace` is for a device key that somebody else may have seen. It encrypts the
+databases with a new key and keeps the old one for older backups. It asks for the fingerprint of the
+key in use; a script adds `--confirm <fingerprint>`. With an escrow that is sealed with a key in Azure
+Key Vault, add `--keyvault <vault>/<key>`. It exits with `0` when it is done, `1` when it refused or
+failed, and `2` when an option is wrong. After a `1`, read the message: it says what is in place now.
+See [Replace the device key](/c5/security/secrets-and-keys#replace-the-device-key).
 
 `growther key recover` refuses when the computer already has other keys. `--force` replaces them and
 keeps the old ones in a folder of their own; see
@@ -1154,7 +1189,8 @@ growther remote devices    # each paired device: its label, when it was added, w
 Neither can turn Remote Control on or off or revoke a device. Those need the running server
 to take effect immediately, so they live only in **Settings › Remote Control** on the machine,
 where only an administrator can turn Remote Control on — see
-[Managing devices](/c5/remote-control/managing-devices).
+[Managing devices](/c5/remote-control/managing-devices). When your organisation's policy holds Remote
+Control off, `status` says _off (switched off by your organization)_.
 
 ### `growther uninstall`
 
@@ -1212,6 +1248,8 @@ likely to script:
 | `growther cache relocate` | Moved (or `--dry-run` done) | Refused, cancelled or failed | Target missing, or unknown subcommand |
 | `growther evidence export` | Written, every chain verified | Written, but a chain is broken or a part missing | Refused |
 | `growther restore` | Databases put back | Refused, cancelled or failed; the output says why | An option is missing, or the private key file cannot be read |
+| `growther key replace` | The key is replaced, or `--dry-run` found nothing in the way | Refused or failed; the output says why | An option is wrong |
+| `growther crash-report` | Shown, sent or saved, or there was no crash | It could not be sent or saved, or the number or an option is wrong | — |
 | `growther stop` | Stopped, or was not running | Still shutting down after 10 seconds | — |
 | An unknown command | — | Always | — |
 

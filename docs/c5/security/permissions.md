@@ -18,6 +18,7 @@ and [Who counts as an administrator](#who-counts-as-an-administrator)).
 > **Human teammate access & user permissions (RBAC)**
 > Looking to control what human team members can see, edit, or execute in the C5 interface?
 > This page covers autonomous **agent** permissions, who owns the work agents do, and who counts as an administrator. To configure role-based access control (RBAC), feature locks, and server controls for human teammates, see [Access & user permissions (RBAC)](/c5/configuration/settings#access-user-permissions-rbac) in Settings.
+> Those switches hold everywhere, not only on the screen: a page that is off for a teammate is also closed to requests sent from their account, and live updates follow the same switches.
 
 ## The ladder
 
@@ -123,10 +124,17 @@ asking._ The waiting row in **Tool Activity** shows the same line, and a task ru
 still names the untrusted-content rule that asked when C5 restarted while it waited. See
 [After work reads untrusted content](#after-work-reads-untrusted-content).
 
-**Only an administrator at the machine can answer.** Anyone else sees the request, with
-_Only an administrator can answer tool requests._ in place of the buttons (on a paired
-device, _You can answer tool requests only on the machine running C5._), and a **Close**
-button, which Escape presses too. Close only takes the prompt off that screen: nothing is
+**Who sees a request.** A request shows exactly what the tool would do, and that can include
+private text. So only two kinds of people see it: the person whose work it is, and
+administrators. A request from work that belongs to nobody, or to several people at once, is shown
+to administrators only.
+
+**Only an administrator at the machine can answer.** A teammate sees a request of their own work
+with _Only an administrator can answer tool requests._ in place of the buttons (on a paired
+device, an administrator reads _You can answer tool requests only on the machine running C5._), and
+a **Close** button, which Escape presses too. If your own work is waiting, ask an administrator to
+open the request. A change to C5's own data has a rule of its own; see
+[Changes to C5's data](#changes-to-c5s-data). **Close** only takes the prompt off that screen: nothing is
 sent, and the request waits for an administrator until it times out. In the notification
 list's **Tool Activity**, a call waiting for an answer shows its **Approve** and **Deny**
 buttons to an administrator only; a teammate who may act on that list reads _Only an
@@ -138,6 +146,22 @@ agent, the tool, the one file, address or command if you limited it, when it end
 was used. Click **Remove Rule** and confirm. From then on the agent asks again. Answers for the
 whole tool are hidden, and only counted, while that tool's master switch is **On**; turn the switch
 off to see them. Only an administrator at the machine can do this.
+
+You can also take one back on the **Security** page, in the table **External Extension Audit
+Logs**. It lists the answers for a whole tool and those for one file, address or command. Press
+**Withdraw** beside an answer that reads **Always**, then **Yes, withdraw**.
+
+- **Who may do it:** administrators, and teammates with **User Edit** on **Security** in
+  **Settings › Access**.
+- **What happens:** the agent asks again before the next call, unless something else still allows
+  it: the tool's switch is **On** under **Master Tool Authorizations**, you withdrew the answer for
+  one file and the one for the whole tool is still there, or the file is in a permitted folder.
+- **An answer that denies a tool** has no **Withdraw** button. An administrator changes it in
+  **Settings › Extensions**.
+- **If the answer changed** while the page was open, nothing is removed, and C5 says _This answer
+  changed in the meantime. Read the list again._
+
+Every withdrawal is recorded in the [audit trail](/c5/security/audit-trail).
 
 > **Tip**
 > Be slow with **Always Allow**. It is the choice people regret. **Approve Once** costs you
@@ -155,7 +179,9 @@ Some requests no saved answer can cover. The prompt offers only what applies to 
   can read it again without asking for the text, and gets the summary. Reading a downloaded
   file with `read_file` — or a copy of it, renamed or moved, from any task or chat — gives the
   agent the same summary, not the file's text. In scheduled work nobody is asked: a request for the
-  text gets only the summary, and a request for the list of links is refused.
+  text gets only the summary, and a request for the list of links is refused. A page that
+  [Prevent Prompt Injection](/c5/security/guardrails#prevent-prompt-injection) withheld is asked
+  about in the same way when the agent wants to read it all the same.
 - **A command that would run unconfined.** On a computer where C5 cannot sandbox the
   commands agents run — Windows, Linux without a working sandbox, or where it has been
   switched off — task runs, schedules, and Hermes Agent or PicoClaw calling C5's tools never
@@ -184,7 +210,72 @@ Some requests no saved answer can cover. The prompt offers only what applies to 
   skipped and a notification says why. An approval you give a command that runs a script the
   task wrote covers the script as it was then: if the task changes it afterwards, the same
   command asks again.
+- **Changing data in a [connected database](/c5/tools/databases#letting-agents-change-data).** No
+  **Always Allow** and no switch at **On** skips it, and scheduled work cannot do it.
+- **A change to C5's own data**, while **Require approval for DB writes** is on
+  ([below](#changes-to-c5s-data)).
 - **An escalation request** (below).
+
+**Never asked, always refused: commands as root.** C5 never runs an agent's command as root
+(`sudo`, `su` and the like). There is no setting for it. The call is refused before you are asked,
+and the agent is told to do the step without root or to ask you to run it yourself. The same holds
+for a tool of an extension or a gateway when the call holds such a command. A text that only
+mentions `sudo` can be written to a file.
+
+### Approving a file that an agent attaches
+
+When you approve `attach_file`, you approve the file as it was when you were asked. If the file
+changes before it is attached, C5 does not attach it. It asks again and says that the file has
+changed. Open the file, check it, and answer the new request.
+
+If you keep being asked about the same file, the agent is probably making it again each time its
+step restarts. Answer while the request is open on your screen, so the step does not have to
+restart.
+
+### Changes to C5's data
+
+**Require approval for DB writes**, in **Settings › General** under **Changes by agents**, makes
+every change an agent wants to make to C5's own data wait for a person: tasks, notes, documents,
+projects, deliverables, attachments and memory. It is off by default. Off, agents change this data
+as their tool permissions allow.
+
+To turn it on, an administrator at the machine running C5 switches it on and saves the tab. It then
+counts from the next change. Your organisation can lock it by
+[policy](/c5/configuration/enterprise-policy#security-keys). If C5 cannot read the setting, it asks.
+
+**What you are asked.** _Approve this change?_ shows in words what would change, with every value.
+Choose **Refuse** or **Approve**. Nothing is changed until you approve it. No **Always**, no switch
+at **On** and no **Allow for this run** answers this question, because it is about the change and
+not about the tool.
+
+**Several changes at once.** When an agent wants to make several changes of the same kind in one
+step, C5 asks once and lists all of them, up to 20 (**Approve all 5**). Read the whole list: your
+answer counts for every change in it. C5 asks again if something important has changed in between,
+for example if the agent has read content from the web since.
+
+**An attached file.** The request shows the size of the file and its SHA-256 checksum, so you can
+compare it.
+
+**If nobody answers**, the change waits. It is listed under **HITL › Tasks**, in
+[Changes to C5's data](/c5/using-c5/hitl#changes-to-c5s-data). A task waits for the answer like any
+other. In a chat, in scheduled work and for gateways that use C5's tools, the agent goes on and is
+told that the change is not made yet; C5 makes it as soon as somebody approves it.
+
+**Who can answer:**
+
+| | Sees the change | Can answer it |
+| --- | --- | --- |
+| An administrator | Every change in the workspace | Yes |
+| A teammate | Changes that belong to their own work | With **Edit** on **Sidebar: HITL Button & Modal** in **Settings › Access** |
+| Everybody with **View** on that row, where an administrator has widened who sees whose work | Every change in the workspace | With **Edit** on that row |
+
+A paired phone or tablet shows and answers the same changes as its account. When another rule asks
+about the same call, for example because the tool is at **Prompt**, there is one request for both,
+and only an administrator at the machine can answer it.
+
+**What it does not cover:** files in a work folder and commands, which have their own rules above,
+what an extension (MCP server) keeps, results that C5 saves itself, and what an agent gateway does
+with its own tools.
 
 ### If nobody answers
 
@@ -309,8 +400,9 @@ and **Downgrade Request** decides what happens when that agent is below the leve
 **Escalation Notifications** lists the steps that were blocked or downgraded this way. Each of
 these takes effect as soon as you choose it. For a blocked step you can choose:
 
-- **Swap Agent & Restart**: another agent takes over. C5 refuses an agent that the policy would
-  stop at the same step, and says why.
+- **Swap Agent & Restart**: another agent takes over. Choose it in the list, then press **Swap &
+  Restart**. Choosing alone changes nothing, and **Back** or Escape leaves the step as it is. C5
+  refuses an agent that the policy would stop at the same step, and says why.
 - **Raise to L4 & Restart**, or the level the step needs: it holds until C5 restarts. To allow the
   work for good, change the threshold. It is not offered when an agent override stopped the step.
   Above level 3 it is an administrator's, at the machine that runs C5 (below).
@@ -318,6 +410,30 @@ these takes effect as soon as you choose it. For a blocked step you can choose:
 
 An entry closes by itself once the step gets past the check. See
 [Autonomy](/c5/configuration/settings#autonomy) for every control on the tab.
+
+**What happens to the rest of the run.** **Conflict Mode**, under **Global Rules**, decides it when
+a step's agent has a lower level than its work needs, or when an agent override blocks the step:
+
+| Choice | What it does |
+| --- | --- |
+| **Continue the run** | Only that step is blocked or limited, as its rule says. The other steps go on. A new installation starts with this |
+| **Halt the run** | The whole run stops before the step, also where the rule says **Downgrade**. The task moves to **Blocked**, and C5 asks one question |
+
+The question is on the task, on its card and under **HITL › Tasks**, headed **Run stopped**. Answer
+it with **Raise to L4 & Restart** (or the level the step needs), **Swap Agent & Restart**, or
+**Cancel run**. After a raise or a swap the run goes on from that step, and finished work is kept.
+After **Cancel run** the task stays in **Blocked**; move it to **To Do** to start it again. A
+restart of C5 changes nothing: the run still waits.
+
+- **Conflict Mode** is an administrator's, at the machine that runs C5. If the setting is missing or
+  cannot be read, C5 halts.
+- A raise or a swap needs **Edit** on **Fleet: Autonomy Policies**, and a raise above level 3 an
+  administrator. **Cancel run** needs **Edit** on **Sidebar: HITL Button & Modal**.
+- _This run waits for an answer to an autonomy conflict. Raise the agent, swap the agent or cancel
+  the run first._ means that something else, such as a retry or an approval, tried to start the run.
+  Answer the question first.
+- **No Raise button?** Raising the agent would not help: an override blocks the work, or the agent
+  has the level by now. Swap the agent, or move the task to **To Do** to have it checked again.
 
 **Levels above 3 are an administrator's.** How high a person may set a task's autonomy is
 their **Max Settable Autonomy**, in their profile, which only an administrator changes. For
@@ -686,7 +802,7 @@ the reason beside them; a few are not shown at all (below).
 | **Authorize-Use Timeout**: how long an approval prompt waits | **Settings › Tools**, in the **Tool Use** panel |
 | **System Control** (computer use) | **Settings › Tools** |
 | **Egress Data-Loss Prevention**: its mode (**Off**, **Warn**, **Redact**, **Block**) and **Scan PII** | **Settings › Tools** |
-| **Strict Path Boundary** and **Enable Root Level Terminal** | **Settings › Tools** |
+| **Strict Path Boundary** | **Settings › Tools** |
 | **Command network confinement** | **Settings › Tools** (see [Egress gateway](/c5/security/egress-gateway)) |
 | **Who owns the tasks it creates**, under **Serve C5's tools to Hermes and PicoClaw (MCP)**, on the **Egress gateway** card, and **Chat interceptor account links** | **Settings › Tools** (see [Who owns the work](#who-owns-the-work)) |
 | **FFmpeg location** | **Settings › Tools** (see [Pictures and video](/c5/tools/what-tools-do#pictures-and-video)) |
@@ -696,19 +812,24 @@ the reason beside them; a few are not shown at all (below).
 | **Master Tool Authorizations** | **Settings › Extensions**, on the **Saved Tool Authorizations** card |
 | **Permitted Directory Paths**, read and write. They only skip the question: a folder also has to be inside the **Agent Working Folder** or a **Development Folder** | **Settings › Extensions**, on the **Saved Tool Authorizations** card |
 | **After untrusted content** | **Settings › Extensions** (see [How strict it is](#how-strict-it-is)) |
+| **Require approval for DB writes** (off by default) | **Settings › General**, under **Changes by agents** (see [Changes to C5's data](#changes-to-c5s-data)) |
+| **Conflict Mode**: whether a run goes on past a step its agent may not do | **Settings › Autonomy**, under **Global Rules** (see [Setting the level](#setting-the-level)) |
 | **State Machine HITL Decay** (off by default) and its **Threshold**: whether, and after how many approvals, a recipe step stops asking for sign-off | **Settings › Autonomy**, under **Global Rules** |
-| **Guardian Vetting**: the guardian's check of agents' tool calls | **Settings › Budget**, under **System-Level Prompting** |
+| **Guardian Vetting**: the guardian's check of agents' tool calls, and **Coordinator Guardian asks first** | **Settings › Budget**, under **System-Level Prompting** |
+| **Automatic Overage Approval** (off by default) and the most it may allow, the spending limit of **Sparring Mode**, and **Model prices** | **Settings › Budget** (see [Budget](/c5/configuration/settings#budget)) |
 | **Self-Learning Pipeline**: whether C5 collects data from finished work | **Settings › Budget**, under **System-Level Prompting** |
 | **Voice Spending Limit**: its switch, amount, per-person limit and reset period (see [Keeping the cost down](/c5/using-c5/voice#keeping-the-cost-down)) | **Settings › Budget** |
 | **Sync Databases**. With several workspaces, only an administrator of the **Default** one | **Settings › Integrations**, on the **GitHub** card, under **C5 Data** (see [Sync Databases](/c5/security/backups#sync-databases)) |
 | **Back up secret files**. With several workspaces, only an administrator of the **Default** one | **Settings › Integrations**, on the **GitHub** card, under **C5 Data** (see [Back up secret files](/c5/security/backups#back-up-secret-files)) |
-| **Auto Backup** of **C5 Data**, **Hermes Backup** and **OpenClaw Backup**, and **Disconnect** for the GitHub account. With several workspaces, only an administrator of the **Default** one | **Settings › Integrations**, on the **GitHub** card (see [Backing up to GitHub](/c5/security/backups#backing-up-to-github)) |
+| **Back Up C5 Data**, **Auto Backup** of **C5 Data**, **Hermes Backup** and **OpenClaw Backup**, and **Disconnect** for the GitHub account. With several workspaces, only an administrator of the **Default** one | **Settings › Integrations**, on the **GitHub** card (see [Backing up to GitHub](/c5/security/backups#backing-up-to-github)) |
 | Everything on the **Guardrails** tab, including **Quarantined reader for web pages** under **Web Content** | **Settings › Guardrails** (see [Guardrails](/c5/security/guardrails)) |
 | Everything under **Prompt Self-Improvement**, and **Run Sweep Now** | **Settings › Learning** (see [Learning](/c5/configuration/settings#learning)) |
 | **Notification Email**, **Incident Email Threshold**, **Brief Notifications** and everything under **Sense-Making & Triage** | **Settings › Alerts** (see [Alerts](/c5/configuration/settings#alerts)) |
 | What teammates may see and do, and **OpenClaw Gateway Restrictions** | **Settings › Access** (see [Access](/c5/configuration/settings#access-user-permissions-rbac)) |
 | The addresses of model servers and gateways, whether C5 starts them, turning a coordinator on or off, and the order C5 tries them in | **Settings › Integrations** (see [Model providers](/c5/configuration/model-providers)) |
 | Where C5 keeps its data, its encryption, and all the backup settings | **Settings › Storage** (see [Backups](/c5/security/backups#backup-settings)) |
+| **Crash Reports**: whether C5 offers to send a report after a crash, sends it without asking, or never does | **Settings › System** (see [Crash reports](/c5/troubleshooting/crash-reports)) |
+| **Workspace for new people**. Only the owner of this C5, an administrator of the **Default** workspace | **Settings › Enterprise**, under **Identity and sign-in** (see [Sign in with your organisation](/c5/security/identity)) |
 | **Audit Trail Retention** | **Settings › Storage** (the same number as **Audit chain, days**) |
 | **Audit chain, days** and **Legal hold** | **Settings › Enterprise**, on the **Retention and legal hold** card (see [Retention and legal hold](/c5/security/audit-shipping#retention-and-legal-hold)) |
 | Retrying, stopping or deleting jobs | **Monitor › Queueing** |
@@ -742,11 +863,12 @@ but an administrator at the machine, these controls are greyed out, with the rea
 | --- | --- |
 | **Settings › Tools** | Every panel is greyed out and **Save** is held back, with _Only an administrator can change tool settings._ under the heading. The list of rate-limited agents at the foot of the tab, which only reads, is not. **Command network confinement**, the **Egress gateway** card (with **Who owns the tasks it creates**) and **Chat interceptor account links** are not shown at all |
 | **Settings › Extensions** | The **Saved Tool Authorizations** card is read-only, with no **Save** for it and _Only an administrator can change tool authorizations._ under its heading. An extension's switch and its **OS sandbox** are held back, with _Only an administrator can turn extensions on or choose their sandbox._ The buttons that add, change or remove one are held back too, with _Only an administrator can add, change or remove extensions and web search providers._ The **After untrusted content** card's choices are greyed out, with _Only an administrator can change how C5 treats untrusted content._ |
-| **Settings › Autonomy** | The **State Machine HITL Decay** switch and slider, with _Only an administrator can change the HITL decay threshold._ The thresholds, overrides and escalations are held back from anyone without **Edit** on **Fleet: Autonomy Policies** |
+| **Settings › General** | **Require approval for DB writes**, with the reason under it |
+| **Settings › Autonomy** | **Conflict Mode**, with _Only an administrator can change the conflict mode._ The **State Machine HITL Decay** switch and slider, with _Only an administrator can change the HITL decay threshold._ The thresholds, overrides and escalations are held back from anyone without **Edit** on **Fleet: Autonomy Policies** |
 | **Settings › Alerts** | The **Notification Email**, with _Only an administrator can change this address._, and the controls of **Sense-Making & Triage** |
 | **Settings › Storage** | The backup settings, with _Only an administrator can change this: the backups hold everyone's data._ **Audit Trail Retention**, with _Only an administrator can change audit retention._ |
-| **Settings › Budget** | The **Guardian Vetting** switch, with _Only an administrator can change Guardian vetting._ The **Voice Spending Limit** panel, with _Only an administrator can change the voice spending limit._ |
-| **Settings › Integrations** | On the **GitHub** card, **Auto Backup**, **Sync Databases** and **Back up secret files**, each with the reason, such as _Only an administrator can change whether secret files are backed up._ |
+| **Settings › Budget** | The **Guardian Vetting** switch, with _Only an administrator can change Guardian vetting._ The **Voice Spending Limit** panel, with _Only an administrator can change the voice spending limit._ **Coordinator Guardian asks first**, **Self-Learning Pipeline**, **Model prices**, **Automatic Overage Approval** and the limit of **Sparring Mode** are held back too, each with the reason |
+| **Settings › Integrations** | On the **GitHub** card, **Back Up C5 Data**, **Auto Backup**, **Sync Databases** and **Back up secret files**, each with the reason, such as _Only an administrator can change whether secret files are backed up._ |
 | **Settings › Access** | The switches and **Save**, with _Only an administrator can change these permissions._ |
 | **Settings › Enterprise** | The whole tab is read-only, with _Only an administrator can change these settings._ Copying still works |
 | **Monitor › Queueing** | The buttons for jobs, with _Only an administrator can retry, stop or delete jobs._ |
@@ -891,6 +1013,24 @@ card back, it picks up exactly where it was. Tasks involving personal data alway
 level 1 with sign-off, and an agent below level 3 that handles personal data is also told
 to keep it inside the task's workspace, never send it to an outside tool, service or web
 address, and mask it in what it writes unless the task needs it.
+
+## What members see of each other's work
+
+**Analytics, Labs, Ops and Monitor.** The figures and charts count the whole workspace, for everybody
+who can open the page. A row that names a task or quotes its work, such as a title, a request, an
+answer or an error, is shown only for your own work. An administrator sees the rows of the whole
+workspace. If your administrator shares reading between members, you also see the rows of other
+members. In the chart of depth against quality, a run that is not yours has a dash in place of its ID.
+Why a tool call failed is shown only to the person whose work it is and to administrators. What people
+typed into the Intent Wizard is shown to administrators only.
+
+**Library rights count on task and project pages too.** **Produced Resources** lists the projects,
+deliverables, documents and notes that agents made, but only the kinds your Library shows you. If a
+kind is left out, the list says so, for example: _Documents made by agents are not listed here,
+because your access does not include them in the Library._ The **Tags** page follows the same rule
+where it lists what uses a tag, so a tag can be in use although you see no item. Links that somebody
+added to a task by hand, and the task's own notes, stay visible to everyone who can read the task. To
+see more, ask an administrator for access to that part of the Library.
 
 ## Never hand over credentials
 

@@ -184,8 +184,13 @@ The same teardown happens on its own when:
 - your licence is revoked, cancelled, paused, or shut off for non-payment after the grace
   period;
 - the deployment record is deleted from your account;
+- your organisation switches Remote Control off through its policy;
 - you run `growther uninstall`;
 - the install has not checked in with the licensing service for thirty days.
+
+**When your organisation has switched it off**, nobody can turn Remote Control on or pair a device.
+After they lift it, it stays off until an administrator turns it on again, and you pair your devices
+again. See [Keep Remote Control off](/c5/configuration/enterprise-policy#keep-remote-control-off).
 
 ## Turning it back on, and re-pairing
 

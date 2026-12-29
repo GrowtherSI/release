@@ -62,7 +62,9 @@ At the bottom of the left navigation sidebar, the **Options** menu (`⋮`) provi
 | **Start C5** | When the server is offline or shut down, replaces Restart and Quit with a green **Start C5** button to launch or wake the server in one click. |
 
 The same menu also opens **Remote Control** (when it is available to you), **License**
-(administrators only), **Mothership**, **Feedback**, **Docs**, **About** and **Legal**.
+(administrators only) and **Mothership**, then **Feedback**, **Docs** and **Crash reports** under
+**Help**, and **About** and **Legal**. A number beside **Crash reports**, such as _1 new_, means that
+support has answered. See [Crash reports](/c5/troubleshooting/crash-reports).
 
 Beside it are the **HITL** (clipboard) button, which opens the window where tasks wait for
 your sign-off and C5's self-improvement waits for review (see

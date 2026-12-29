@@ -59,7 +59,7 @@ GEMINI_API_KEY: ""
 
 ## Changing the file
 
-**API keys** go in this file; Settings has no field for them.
+**API keys** go in this file. Settings has no field for them, except for LM Studio's token, which you can paste on its card in **Settings › Integrations** (see [If LM Studio asks for a token](/c5/configuration/lm-studio#if-lm-studio-asks-for-a-token)).
 
 1. On the computer running C5, go to **Settings › Integrations** and click **Open Config**. The file opens in TextEdit on macOS, Notepad on Windows, and `nano` in a terminal window on most Linux desktops. Only an administrator can use this button. You can also open the file in any text editor yourself.
 2. Find the line for your key, such as `OPENAI_API_KEY: ""`, and paste the key between the two quotation marks. If there is no such line, add one at the end in the same form: the name, a colon, a space, and the value in quotation marks.

@@ -42,6 +42,13 @@ company; a model on your own computer keeps it there. See
 [Local encryption](/c5/security/encryption) for how C5 stores your work, and
 [Privacy](/c5/mothership/privacy) for what Growther.si can receive.
 
+### Does C5 send crash reports?
+
+Only if you let it. After a crash, C5 offers a report and shows you all of it; nothing is sent until
+you press **Send**. An administrator can change this under **Settings › System › Crash Reports** to
+**Send without asking** or **Off**. A C5 that is set to offline never sends any. See [Crash
+reports](/c5/troubleshooting/crash-reports).
+
 ### What does it cost to run?
 
 C5 itself is licensed software. On top of that you pay whichever SI provider you use,
@@ -72,6 +79,19 @@ Yes. Click Stop and it stops right away. Stop is a brake, not an undo — anythi
 done stays done: a file that was written is still written, an email that was sent is
 still sent. See [Chat](/c5/using-c5/chat).
 
+### Can agents change C5's own data without asking me?
+
+As far as their tool permissions allow. To read and approve each change first, an administrator
+turns on **Require approval for DB writes** under **Settings › General › Changes by agents**. It
+covers tasks, notes, documents, projects, deliverables, attachments and memory, and it is off at
+first. See [When an agent changes C5's data](/c5/using-c5/chat#when-an-agent-changes-c5s-data).
+
+### Will an agent ever run a command as root?
+
+No. C5 refuses a command that uses `sudo`, `su` or the like, and there is no setting for it. If a
+step needs it, the agent does the step another way or asks you to run it in your own terminal. See
+[Commands and the network](/c5/tools/what-tools-do#commands-and-the-network).
+
 ### Where do my finished files go?
 
 The [Library](/c5/using-c5/library). Everything has a Download button.
@@ -87,6 +107,17 @@ reads the text files, PDFs, Word, Excel and PowerPoint files and pictures in the
 changes four times a day, and every task then searches them. To leave them out of one task, switch
 **QMD Enabled** off on it; to stop altogether, take the folders off the list. See [Your own
 folders](/c5/tools/memory-search#your-own-folders-qmd-data-folders).
+
+### Can agents ask my database?
+
+Yes. An administrator adds the connection in **Settings › Extensions**. Agents can then read from
+it, and change data only if the connection allows it and a person approves each change. See
+[Connecting a database](/c5/tools/databases).
+
+### Can people talk to an agent from Slack, Telegram or Discord?
+
+Yes. An administrator adds a bot in **Settings › Communications** and names the people it may
+answer. Microsoft Teams is not supported. See [Integrations](/c5/tools/integrations).
 
 ### Can it find text in photos and scans?
 
@@ -143,7 +174,9 @@ Yes. It costs nothing per use and nothing leaves your computer. See
 ### How do I keep costs down?
 
 Set a budget, use smaller models for simple work, be specific in your requests, and check
-your schedules — a frequent schedule is usually the biggest line on the bill.
+your schedules — a frequent schedule is usually the biggest line on the bill. To rule out a single
+expensive request, an administrator can also set a **Maximum price for a request** in **Settings ›
+Budget**. See [Budgets & costs](/c5/using-c5/ops).
 
 ## The local classifier
 
@@ -323,6 +356,9 @@ you use, the wording of instructions and rules that worked well, and the text of
 person confirmed that it was wrong. That text can
 say what the work was about. [Privacy](/c5/mothership/privacy) lists what is shared and how to turn
 it off.
+
+If you send a [crash report](/c5/troubleshooting/crash-reports), support reads what is in it. C5
+leaves your chats, tasks and files out of it, and shows you the whole text first.
 
 ### Can I get my data out?
 

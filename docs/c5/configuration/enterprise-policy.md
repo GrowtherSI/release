@@ -1,6 +1,6 @@
 ---
 title: Managed configuration
-description: Push C5 settings from Intune, Jamf, Group Policy or a signed policy file; what users see when a setting is locked; keeping the local classifier on or off, and where a classifier model from your providers may run; the growther policy commands.
+description: Push C5 settings from Intune, Jamf, Group Policy or a signed policy file; what users see when a setting is locked; keeping Remote Control off; keeping the local classifier on or off, and where a classifier model from your providers may run; the growther policy commands.
 order: 7
 ---
 
@@ -33,10 +33,8 @@ under **Settings › Enterprise › Policy** on any C5. In short:
   arrives only in a signed document is not read by `growther voice pull`,
   `growther qmd-run pull` or `growther doctor` (see
   [Details worth knowing](network.md#details-worth-knowing)).
-- **What leaves the machine**: sharing improvements with the Mothership, anonymous
-  error reports (the key exists, but this version sends no error reports — see
-  [Network and egress](network.md)), GitHub backups, automatic updates and the
-  release channel.
+- **What leaves the machine**: sharing improvements with the Mothership, crash reports
+  ([below](#crash-reports)), GitHub backups, automatic updates and the release channel.
 - **Models**: which providers and models C5 may send anything to
   ([below](#allowed-providers-and-models)), whether C5 runs its local classifier
   (`classifier_enabled`), how far away a classifier model from your providers may run
@@ -44,10 +42,13 @@ under **Settings › Enterprise › Policy** on any C5. In short:
   be reached (`classifier_builtin_fallback`), and whether
   images in the QMD Data Folders may go to a cloud vision model (`qmdCloudVision`). The three
   classifier keys are described below.
-- **Security**: elevated exec, workspace-only edits, System Control, the shell sandbox, the
-  egress data-loss prevention mode, the egress gateway, the autonomy level needed to change files
-  without asking, the global cost cap, the voice spending limit (`globalVoiceCapUsd`), allowed
-  domains. See [Security keys](#security-keys).
+- **Security**: workspace-only edits, System Control, the shell sandbox, the egress data-loss
+  prevention mode, the egress gateway, the autonomy level needed to change files without asking,
+  whether a person approves each change agents make to C5's data, allowed domains. See
+  [Security keys](#security-keys).
+- **Spending**: the global cost cap (`globalCostCapUsd`), the voice spending limit
+  (`globalVoiceCapUsd`), the maximum price for one request (`maxRequestPriceUsd`) and the limit of
+  Sparring Mode (`globalSparringCapUsd`). See [Spending keys](#spending-keys).
 - **Retention and audit**: audit retention (`auditRetentionDays`, 30 to 3,650 days; in C5
   itself the most is 365), event retention (`systemEventsRetentionDays`, 31 to 365 days), legal
   hold, the audit shipping endpoint.
@@ -56,7 +57,8 @@ under **Settings › Enterprise › Policy** on any C5. In short:
 - **Identity**: the sign-in provider, the administrator role or group, whether a person
   gets an account the first time they sign in, and whether single sign-on is required.
 
-Remote Control is not among them: no key turns it on or off or sets its restrictions.
+A policy can keep Remote Control off ([below](#keep-remote-control-off)). No key turns it on or
+sets its restrictions.
 
 Secrets are never part of a policy. API keys and tokens live in the keystore; a policy
 refers to them, it never carries them.
@@ -91,7 +93,9 @@ Templates written by a build from before the local classifier do not carry
 before C5 v327 (Terms of Service v1.9) do not carry `classifier_external_allowed`
 ([below](#classifier-models-from-your-providers)), and those from before Terms of Service
 v1.10 do not carry `classifier_builtin_fallback` ([below](#classifier_builtin_fallback));
-write them again from the version you deploy.
+write them again from the version you deploy. The same goes for `crashReports`,
+`remoteControlEnabled`, `requireDbWriteApproval`, `maxRequestPriceUsd` and `globalSparringCapUsd`:
+if your templates do not list them, they are from an earlier version, which does not know these keys.
 
 ### Windows: Intune or Group Policy
 
@@ -105,7 +109,7 @@ Growther › C5**, in both Computer Configuration and User Configuration:
 - **The Recommended twins**, under **C5 (Recommended: values that do not lock)**, do not
   lock. Their values land in `…\C5\Recommended`. Templates written by earlier versions
   titled this folder _C5 (Recommended: defaults the user may change)_, which was not true of
-  the eight keys below.
+  the keys below that apply only when locked.
 - **User Configuration never locks.** A policy set there lands under `HKCU`, and C5 reads it
   as it reads a Recommended value.
 - **Disabled** on a policy that holds a value (a folder, a port, a choice from a list) works
@@ -113,10 +117,11 @@ Growther › C5**, in both Computer Configuration and User Configuration:
   On an on/off policy, **Enabled** sets it to true and **Disabled** to false.
 
 A value that does not lock — Recommended, or under User Configuration — is for most keys a
-default: C5 uses it while the setting has no value of its own in C5. Eight keys apply only
+default: C5 uses it while the setting has no value of its own in C5. Nine keys apply only
 when locked, and a value that does not lock does nothing for them: `GROWTHER_HOME`,
 `GROWTHER_DATA_DIR`, `GROWTHER_SECRETS_DIR`, `GROWTHER_CACHE_DIR`, `PORT`,
-`GROWTHER_BIND_HOST`, `GROWTHER_ALLOW_REMOTE_NONE_LOGIN` and `GROWTHER_ALLOWED_HOSTS`. The
+`GROWTHER_BIND_HOST`, `GROWTHER_ALLOW_REMOTE_NONE_LOGIN`, `GROWTHER_ALLOWED_HOSTS` and
+`remoteControlEnabled`. The
 proxy and certificate keys have rules of their own; see [How a policy sets the proxy](#how-a-policy-sets-the-proxy).
 Each policy's explanation in the templates says which applies to it.
 
@@ -124,7 +129,7 @@ Each policy's explanation in the templates says which applies to it.
 
 Deploy a configuration profile for the preference domain `ai.growther.c5`. Top-level
 keys are locked; keys inside a `Recommended` dictionary are defaults, except the keys the
-profile marks _lock only_ (the eight above), which a Recommended value does not set. A
+profile marks _lock only_ (the nine above), which a Recommended value does not set. A
 top-level key in a profile for one user still locks, but for that user only, and it never
 lifts a lock on `classifier_enabled` (see
 [With `classifier_enabled` locked off](#with-classifier_enabled-locked-off)). Use the
@@ -180,7 +185,9 @@ stands in for the signature, and a signature is verified when present.
 3. Every key is checked on its own. An unknown key, a secret, or a value of the wrong
    type is reported and skipped. A locked key with a bad value stays locked at a safe value
    and raises a critical audit event. One typo never unlocks a fleet. See
-   [When a locked value cannot be used](#when-a-locked-value-cannot-be-used).
+   [When a locked value cannot be used](#when-a-locked-value-cannot-be-used). A key that C5 no
+   longer uses is skipped and is not a mistake; see
+   [Keys that are no longer used](#keys-that-are-no-longer-used).
 4. Locked keys shadow whatever the user had set. Lifting the policy restores the
    user's value. A save that changes a locked setting is refused from anyone C5 does not
    count as an [administrator](/c5/security/permissions#who-counts-as-an-administrator) — a
@@ -214,11 +221,31 @@ cases.
 | `egress_gateway_mode` | `on` | Your value stays |
 | `globalCostCapUsd` | 1 dollar | Your value stays |
 | `globalVoiceCapUsd` | 0 dollars | Your value stays |
+| `maxRequestPriceUsd` | 1 dollar | Your value stays |
+| `globalSparringCapUsd` | 0 dollars | Your value stays |
 | `auditRetentionDays` | 3,650 days | Your value stays |
 | `systemEventsRetentionDays` | 365 days | Your value stays |
 | `legal_hold` | On | Your value stays |
 | `auditSinkUrl` | Empty | Your value stays |
 | Every other key | Its safe default | Its safe default |
+
+The safe default of `crashReports` is `off`, that of `requireDbWriteApproval` is on, and a lock on
+`remoteControlEnabled` always means off.
+
+### Keys that are no longer used
+
+The templates still know the key `enable_root_terminal`, so a policy that names it stays valid. It
+has no effect: C5 never runs an agent's command as root, whatever the policy says.
+`growther policy validate` tells you when a policy still names it.
+
+To take it out of your policy:
+
+- **Group Policy or Intune**: it is in a category of its own, **C5 (no longer used, no effect)**.
+  Choose **Not Configured**.
+- **A macOS profile, `policy.d` or a signed policy file**: delete the entry.
+
+An older version of C5 on another device still reads the key. Take it out once every device runs
+this version or a later one. In the schema the key is marked as deprecated.
 
 ### How a policy sets the proxy
 
@@ -292,10 +319,80 @@ These can be delivered through Group Policy or Intune, macOS managed preferences
 | `tool_dlp_mode` | **Egress Data-Loss Prevention**, in **Settings › Tools** | `off`, `warn`, `redact` or `block` |
 | `egress_gateway_mode` | The egress gateway, in **Settings › Tools** | `off`, `auto` or `on` |
 | `filesystemAutonomyLevel` | The lowest autonomy level at which agents may change files in their task's own folder without asking | `0` to `5`. A higher number is stricter: `0` lets every run do it, `5` only the most autonomous ones |
+| `requireDbWriteApproval` | **Require approval for DB writes**, in **Settings › General** ([what it does](/c5/security/permissions#changes-to-c5s-data)). In the templates: **Approval for changes to C5's data** | `true` or `false` |
 | `qmdCloudVision` | **Allow a cloud vision model**, in **Settings › Locations** | `true` or `false` |
 
 `qmdCloudVision` set to `true` does not choose a model. An administrator confirms one in C5 first;
-lock the key after that.
+lock the key after that. `requireDbWriteApproval` cannot come from the Mothership.
+
+## Spending keys
+
+All four take whole US dollars, are lockable and apply live.
+
+| Key | In C5 | Values |
+| --- | --- | --- |
+| `globalCostCapUsd` | **Hard Budget Cap**, in **Settings › Budget** | The spending limit for everything |
+| `globalVoiceCapUsd` | **Voice Spending Limit**, in **Settings › Budget** | The limit for cloud speech |
+| `maxRequestPriceUsd` | **Maximum price for a request**, in **Settings › Budget** | `0` to `10000`. `0` is no limit. Before each request to a paid model C5 works out the most it could cost, and does not send one above this amount |
+| `globalSparringCapUsd` | The spending limit of **Sparring Mode**, in **Settings › Budget** | `0` to `1000000` for each calendar month. 5 when nothing sets it. At `0`, only models on the same computer are used |
+
+Three things to know when you lock them:
+
+- With `maxRequestPriceUsd` locked above `0`, C5 also refuses a model it knows no price for.
+- `globalSparringCapUsd` sets the amount only. Whether Sparring Mode is on stays a choice in C5.
+- While a policy holds a limit, a price entered under **Model prices** counts only when it is higher
+  than the one C5 knows.
+
+## Crash reports
+
+`crashReports` decides whether C5 offers to send a [crash report](/c5/troubleshooting/crash-reports)
+to Growther support. In C5 it is **Crash Reports**, in **Settings › System**.
+
+| | |
+| --- | --- |
+| Values | `off` (C5 never offers or sends one), `ask` (it offers one after a crash, and a person presses **Send**), `always` (it sends one by itself, without log lines) |
+| Lockable | Yes |
+| Delivered by | Group Policy or Intune, macOS managed preferences, `/etc/growther/policy.d`, or a signed policy document. Not by the Mothership |
+| Applies | Live, with no restart |
+| When no policy sets it | An administrator at the machine chooses it in C5. A new installation starts with `ask` |
+| If a locked value is malformed, or the policy expires | `off` |
+
+To switch crash reports off everywhere:
+
+```yaml
+keys:
+  crashReports: { value: "off", locked: true }
+```
+
+`anonymousErrorReporting` is the older name. Locked to `false`, it also keeps crash reports off.
+`true` has no effect: use `crashReports`. An offline or air-gapped installation sends no crash
+report, whatever the policy says.
+
+## Keep Remote Control off
+
+[Remote Control](/c5/remote-control/overview) lets people reach C5 from a phone or another device. A
+policy can switch it off and hold it off. It cannot switch it on, because a person at the machine has
+to accept its terms first.
+
+| Where | What to set |
+| --- | --- |
+| Group Policy or Intune | **Switch off Remote Control**: **Enabled** |
+| macOS profile, as a top-level key | `<key>remoteControlEnabled</key><false/>` |
+| `policy.d` or a signed policy file | `remoteControlEnabled: { value: false, locked: true }` |
+
+The key works only when it locks: a **Recommended** value, or one set under User Configuration, does
+nothing. C5 reads the policy when it starts and every fifteen minutes. To apply it at once, select
+**Reload policy** in **Settings › Enterprise › Policy** or run `growther policy reload`.
+
+**What happens then.** Paired devices are signed out, the port and the tunnel close, and the
+computer's address is withdrawn. Nobody can turn Remote Control on or pair a device while the lock is
+there: the switch shows **Managed**. A locked value C5 cannot read keeps it off too.
+
+**When you lift the lock**, Remote Control stays off until an administrator turns it on at that
+computer, and devices have to be paired again.
+
+`growther connect`, which reaches C5 through your own SSH connection, is not Remote Control and is
+not affected.
 
 ## Keep the local classifier on or off
 
@@ -554,7 +651,8 @@ growther policy show
 growther policy reload
 ```
 
-`validate` prints one row per key and exits non-zero if anything would be rejected.
+`validate` prints one row per key and exits non-zero if anything would be rejected. A key that is
+[no longer used](#keys-that-are-no-longer-used) is a warning, not a rejection.
 
 `reload` asks the running C5 to read its policy again now. On Windows it cannot reach a
 running C5: select **Reload policy** in **Settings › Enterprise › Policy** instead, or wait

@@ -19,6 +19,11 @@ count as administrators is set out in
 This step is for an administrator at the machine. For anyone else the switch is greyed out
 while Remote Control is off, with _Only an administrator can turn Remote Control on._
 
+**If the switch is held off with Managed**, your organisation has switched Remote Control off
+through its [policy](/c5/configuration/enterprise-policy#keep-remote-control-off). Paired devices
+were signed out, and nobody can turn it on here. Ask whoever manages your computers. If they lift
+it, turn Remote Control on again here and pair your devices again.
+
 Under **Turn Remote Control on**, flip the switch **All account types**.
 
 The first time, the switch does not move: the acceptance dialog opens instead, and Remote

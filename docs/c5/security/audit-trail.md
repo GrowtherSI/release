@@ -29,7 +29,25 @@ You will find it in **Ops › Audit**.
   **Settings › Guardrails**, and every change to the **Hard Budget Cap**, its period or its
   action: who made it, the old and new value, and the paired device it came from, if any.
 - **Tool and extension permissions** — changes to what an agent is allowed to use, and to
-  search providers and integrations.
+  search providers and integrations. `TOOL_ANSWER_WITHDRAWN` is somebody taking back a saved
+  answer: who did it, for which agent and tool, and whether it was for the whole tool or for one
+  file, address or command.
+- **Changes to C5's data** — while **Require approval for DB writes** is on, `DB_WRITE_APPROVED` or
+  `DB_WRITE_REFUSED` for each answer: who gave it and how many changes it was about (see
+  [Changes to C5's data](/c5/security/permissions#changes-to-c5s-data)).
+- **Connected databases** — `DATABASE_CONNECTION_CREATED`, `DATABASE_CONNECTION_CHANGED`,
+  `DATABASE_CONNECTION_ENABLED`, `DATABASE_CONNECTION_PAUSED`, `DATABASE_CONNECTION_REMOVED` and
+  `DATABASE_CONNECTION_TESTED`: who did it, and for which connection. Never the password.
+- **Chat bots** — when somebody adds, changes or removes a bot in **Settings › Communications**
+  (`OMNICHANNEL_CONFIG_CREATE`, `OMNICHANNEL_CONFIG_UPDATE`, `OMNICHANNEL_CONFIG_DELETE`): which
+  platform it is and what changed. That is how many people were added to or removed from the list
+  and how many are on it now, the same for channels (or _every channel_), which media boxes were
+  switched, which agent answered before and which answers now, and whether the bot was switched on
+  or paused. Tokens are never recorded.
+- **Extra spending on a task** — `BUDGET_OVERAGE_ALLOWED` when **Automatic Overage Approval** let a
+  task go on past its cost limit: which task, and how much was allowed.
+- **Remote Control switched off** — `RC_TEARDOWN`, also when your organisation's policy did it: why,
+  and how many paired devices were signed out.
 - **Untrusted content** — `UNTRUSTED_SCOPE_TAINTED` the first time a run, a task or a chat
   reads content someone outside could have written, such as a web page, search results or an
   MCP tool's answer. It says what kind of source it was, which tool read it and whether a
@@ -40,6 +58,15 @@ You will find it in **Ops › Audit**.
   task trusted covers its runs too. A chat cannot be marked trusted: **Start a fresh
   conversation** (below) is the way out there. Work that reads untrusted content again after being
   marked trusted is recorded again.
+- **Text that tries to give your agents orders** — `UNTRUSTED_CONTENT_FLAGGED` when a scan finds a
+  known pattern in text from outside: where the text came from, which patterns matched, with a short
+  extract, and what the agent got (all of the text with a mark, the text without the passages, or
+  nothing of it). See
+  [Prevent Prompt Injection](/c5/security/guardrails#prevent-prompt-injection).
+- **Untrue statements about finished work** — `HALLUCINATION_HALTED`, while **Halt on
+  Hallucinations** is on: what the output stated, what C5 found, and whether the step was sent back
+  or stopped. See
+  [Halt on Hallucinations](/c5/security/guardrails#halt-on-hallucinations).
 - **Held chat actions** — in a chat that has read untrusted content, `CHAT_FENCE_HELD` for
   each thing the agent's reply would have done in C5 (create a task or a note, add to its
   memory, and so on) that was held for approval instead, then `CHAT_FENCE_APPLIED` or
@@ -75,8 +102,12 @@ You will find it in **Ops › Audit**.
   `EGRESS_GATEWAY`: which program and agent, which host and port, allowed or refused, and how
   much data went each way. Never the page, query or content.
 - **Changes C5 makes to other programs' settings** — saving LM Studio's settings from C5
-  (`LMSTUDIO_SETTINGS_WRITE`, including refused saves), and Hermes Agent's automatic clean-up
+  (`LMSTUDIO_SETTINGS_WRITE`, including refused saves), opening the LM Studio app from C5
+  (`LMSTUDIO_APP_OPENED`), and Hermes Agent's automatic clean-up
   and recovery (`HERMES_AUTO_CLEAN`, `HERMES_RECOVERED`).
+- **Crash reports** — sending a [crash report](/c5/troubleshooting/crash-reports) from C5
+  (`crash_report.send`) and replying to support (`crash_report.reply`), with who did it and the crash
+  or ticket. The text of the report or the reply is not recorded.
 - **The trail's own upkeep** — `AUDIT_CHAIN_BROKEN` if a check finds the chain broken (see
   [Why you can trust it](#why-you-can-trust-it)), `AUDIT_RETENTION_PRUNE` when the nightly
   clean-up removed old days, and `LEGAL_HOLD_SUSPENDED_PURGE`, once a day, while a legal hold

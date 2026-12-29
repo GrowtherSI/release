@@ -207,11 +207,22 @@ Both create accounts, set the administrator flag from group membership, and disa
 who leave. Disabling ends their open sessions immediately rather than at the next expiry,
 and frees their seat.
 
-New people join the **Default** workspace, unless the owner of this C5 chose another one with the
-setting `external_user_default_workspace`. If that workspace no longer exists, C5 refuses new people
-and names the missing workspace. The owner then sends the setting to `POST /api/v1/settings` with
-the id of another workspace, or with an empty value for the **Default** workspace. No page in
-Settings has it.
+**The workspace new people join.** A person whose account is created by single sign-on, a directory
+or SCIM joins the **Default** workspace, and sees the tasks and chats that people in it may see. To
+choose another one:
+
+1. Open **Settings › Enterprise** and find **Identity and sign-in**.
+2. Choose the workspace under **Workspace for new people**. It is saved at once, and C5 says
+   _Saved._ It counts for everybody who gets an account from then on.
+
+- **Who may change it:** only the owner of this C5, an administrator of the **Default** workspace, at
+  the machine that runs C5. For everybody else the list is greyed out, with the reason under it.
+- **People who already have an account** stay in the workspace they are in.
+- **If the workspace is deleted**, nobody new can get an account, and the page says _This workspace
+  no longer exists, so nobody new can get an account._ The owner chooses another one there. C5 never
+  puts people in the **Default** workspace instead.
+
+Each change is recorded in the [audit trail](/c5/security/audit-trail).
 
 Through SCIM, C5 shows your provider one group: its administrators, under the name of the
 administrator role or group you configured (_C5 Administrators_ if you set none). The group
@@ -336,6 +347,12 @@ growther login
 
 C5 prints a code and a URL to open on any other device, and completes the sign-in when you
 have approved it.
+
+## What the sign-in page shows
+
+Before anybody signs in, C5 shows the people who can sign in, so that you can choose your name. It
+does not say which workspace they belong to, or how independently their agents may work. You see that
+after you sign in, as far as your rights go.
 
 ## What C5 never does
 
