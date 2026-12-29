@@ -21,9 +21,9 @@ Optionally supercharged by **Mothership**, the Growther.si cloud.
 
 <br>
 
-**Growther.si Comprehensive Platform Suite**&nbsp; [![Full Platform Tests](https://img.shields.io/badge/76%2C715%20passed-success?style=plastic&logo=vitest&logoColor=white&color=FFD700)](#)
+**Growther.si Comprehensive Platform Suite**&nbsp; [![Full Platform Tests](https://img.shields.io/badge/81%2C998%20passed-success?style=plastic&logo=vitest&logoColor=white&color=FFD700)](#)
 
-[![API & Server Tests](https://img.shields.io/badge/All%20APIs%20%2B%20Servers%20%2B%20Cloud-46%2C021%20passed-green?style=plastic&logo=node.js)](#) &nbsp;&nbsp; [![App Tests](https://img.shields.io/badge/All%20Apps-30%2C694%20passed-blue?style=plastic&logo=react)](#)
+[![API & Server Tests](https://img.shields.io/badge/All%20APIs%20%2B%20Servers%20%2B%20Cloud-50%2C377%20passed-green?style=plastic&logo=node.js)](#) &nbsp;&nbsp; [![App Tests](https://img.shields.io/badge/All%20Apps-31%2C621%20passed-blue?style=plastic&logo=react)](#)
 
 <br>
 
