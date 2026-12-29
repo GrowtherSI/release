@@ -56,9 +56,10 @@ reports](/c5/troubleshooting/crash-reports).
 
 ### A crash report is not sent
 
-- **The button reads "Show crash report".** Reports cannot be sent from here, and the form says why:
-  **Crash Reports** is **Off** in **Settings › System**, your organisation switched them off, C5 is
-  offline, or it is not connected to an account. Copy or save the report instead.
+- **The button reads "Show crash report".** The report cannot be sent from here, and the form says
+  why, for example because C5 is not connected to an account. Copy or save the report instead.
+- **There is no button.** **Crash Reports** is **Off** in **Settings › System**, your organisation
+  switched it off, or C5 is offline. C5 then offers no report.
 - **It stays under "On their way"** in **Help › Crash reports**. C5 tries again by itself for 7
   days. The reason is on the card; **Try again now** does it at once.
 - **No confirmation email came.** Look in **Your tickets** on the same page: a report that is listed

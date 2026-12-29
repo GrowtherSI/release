@@ -199,9 +199,9 @@ next depends on **After untrusted content** in **Settings › Extensions**:
 - **If both models run on this computer, nothing leaves it.**
 - **With a cloud model as the main model**, that provider gets a picture for every step.
 - **Your provider keys never reach Agent-S.** It can connect only to C5, which passes its questions on
-  to the chosen model and adds the key. C5 sends a key only to the address of the provider it belongs
-  to. So a grounding server that asks for a key works only if it is one of the providers you set up in
-  **Settings › Integrations**.
+  to the chosen model and adds the key. C5 sends a provider's key only to that provider's
+  address, and the key stored on the card only to the address it was stored for; see
+  [A key for the grounding server](#a-key-for-the-grounding-server).
 - **Agent-S runs closed off** from the rest of the computer: it cannot read your home folder, apart
   from its own installation, and it cannot start other programs, apart from its Python and Tesseract.
 - **While C5 is offline**, a model that is not on this computer is not asked.
@@ -255,8 +255,9 @@ address**. LM Studio's server is started on its **Developer** page.
 **"The server does not list …"** Load the grounding model on that server, or enter its name as the
 server writes it.
 
-**"The server asks for a key."** C5 sends a key only to the address of a provider set up in
-**Settings › Integrations**. For LM Studio, store its token there; see
+**"The server asks for a key."** Store it under **Key for the grounding server** on the card; see
+[A key for the grounding server](#a-key-for-the-grounding-server). For LM Studio, store its token in
+**Settings › Integrations** instead; see
 [If LM Studio asks for a token](/c5/configuration/lm-studio#if-lm-studio-asks-for-a-token).
 
 **"… does not read pictures."** Choose a grounding model that does. If you are sure that it does, tick

@@ -18,7 +18,7 @@ and [Who counts as an administrator](#who-counts-as-an-administrator)).
 > **Human teammate access & user permissions (RBAC)**
 > Looking to control what human team members can see, edit, or execute in the C5 interface?
 > This page covers autonomous **agent** permissions, who owns the work agents do, and who counts as an administrator. To configure role-based access control (RBAC), feature locks, and server controls for human teammates, see [Access & user permissions (RBAC)](/c5/configuration/settings#access-user-permissions-rbac) in Settings.
-> Those switches hold everywhere, not only on the screen: a page that is off for a teammate is also closed to requests sent from their account, and live updates follow the same switches.
+> From the release with crash reports on, those switches hold everywhere, not only on the screen (in v372 and earlier, some of them only hide what is on the screen; see [Updating](/c5/getting-started/updating#updating-to-the-release-with-crash-reports)): a page that is off for a teammate is also closed to requests sent from their account, and live updates follow the same switches.
 
 ## The ladder
 

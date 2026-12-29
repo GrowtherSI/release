@@ -90,8 +90,8 @@ something neither of them recognizes, so read the report before you send it.
 the account your C5 is connected to. Emails about your ticket go out through a mail provider, Brevo.
 
 **How long it is kept:** the report, the address and the conversation are erased 365 days after the
-last message. They are erased earlier when the installation is deleted from your account, or when
-you ask support. These remain:
+last message. They are erased earlier when support deletes the installation, or when you ask
+support. These remain:
 
 - the ticket number, its dates and its last status;
 - the fingerprint of the crash, where in C5 it happened, whether C5 had to stop, and whether you

@@ -251,9 +251,8 @@ the ticket number; you cannot erase a report on the account page yourself. What 
 not, is under [Privacy](/c5/mothership/privacy#crash-reports).
 
 C5 then removes its own copy too. **Your tickets** still shows the number, when it was sent and that
-it was **Erased**; nothing more can be written about it. If you delete a whole deployment on
-license.growther.si, C5 on that computer can no longer ask, so the copy there stays until you remove
-it.
+it was **Erased**; nothing more can be written about it. If support deletes your whole
+deployment, C5 on that computer can no longer ask, so the copy there stays until you remove it.
 
 ## Where to go next
 
