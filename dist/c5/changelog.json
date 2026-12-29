@@ -1,5 +1,46 @@
 [
   {
+    "tag": "v2026.12.28-v372",
+    "version": "2026.12.28-v372",
+    "build": 372,
+    "releasedAt": "2026-12-28T02:34:21-08:00",
+    "bullets": [
+      {
+        "kind": "new",
+        "text": "You can now choose who your Discord bot answers, and pause it."
+      },
+      {
+        "kind": "new",
+        "text": "Add -intent to a chat task command to open the Intent Wizard first."
+      },
+      {
+        "kind": "new",
+        "text": "You can now undo a restore and get your earlier data back."
+      },
+      {
+        "kind": "new",
+        "text": "New installs come with two more example schedules to try."
+      },
+      {
+        "kind": "new",
+        "text": "Stored keys are hidden on the Hermes Config form."
+      },
+      {
+        "kind": "new",
+        "text": "Old unencrypted backups of the repository can be removed."
+      },
+      {
+        "kind": "new",
+        "text": "Say when a saved key or a switched-on extension is not in use."
+      },
+      {
+        "kind": "fixed",
+        "text": "Saving settings now changes only what you edited on that page."
+      }
+    ],
+    "more": 482
+  },
+  {
     "tag": "v2026.12.27-v371",
     "version": "2026.12.27-v371",
     "build": 371,
