@@ -9,7 +9,7 @@ Optionally supercharged by **Mothership**, the Growther.si cloud.
 
 <!-- RELEASE-STATUS:START -->
 
-### 📦 Latest stable :: [`v2026.12.29-v374`](dist/c5/v2026.12.29-v374/)
+### 📦 Latest stable :: [`v2026.12.30-v376`](dist/c5/v2026.12.30-v376/)
 
 ![build](dist/c5/badges/build-passing.svg)
 ![tests](dist/c5/badges/tests-passing.svg)
