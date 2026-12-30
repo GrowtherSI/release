@@ -1,5 +1,46 @@
 [
   {
+    "tag": "v2026.12.29-v374",
+    "version": "2026.12.29-v374",
+    "build": 374,
+    "releasedAt": "2026-12-29T12:34:33-08:00",
+    "bullets": [
+      {
+        "kind": "new",
+        "text": "C5 now tests a new agent prompt on real tasks before it asks you."
+      },
+      {
+        "kind": "new",
+        "text": "You can now set the highest price for a single request."
+      },
+      {
+        "kind": "new",
+        "text": "You can now ask C5 why a task failed."
+      },
+      {
+        "kind": "new",
+        "text": "A rewritten prompt is tried beside the one in use before anybody is asked."
+      },
+      {
+        "kind": "new",
+        "text": "Sparring Mode writes prompts, inside a limit of its own."
+      },
+      {
+        "kind": "new",
+        "text": "A prompt variant shows how it did, beside Approve."
+      },
+      {
+        "kind": "fixed",
+        "text": "Chat bots now tell you when they could not answer."
+      },
+      {
+        "kind": "fixed",
+        "text": "Core modules are now updated for security auditing and hardening."
+      }
+    ],
+    "more": 246
+  },
+  {
     "tag": "v2026.12.28-v372",
     "version": "2026.12.28-v372",
     "build": 372,
