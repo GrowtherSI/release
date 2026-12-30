@@ -4,6 +4,7 @@
     "version": "2026.12.29-v374",
     "build": 374,
     "releasedAt": "2026-12-29T12:34:33-08:00",
+    "summary": "C5 now tests new agent prompts on real tasks, adds price caps, and explains task failures. Core modules are updated for security hardening.",
     "bullets": [
       {
         "kind": "new",
@@ -45,6 +46,7 @@
     "version": "2026.12.28-v372",
     "build": 372,
     "releasedAt": "2026-12-28T02:34:21-08:00",
+    "summary": "This update adds Discord bot controls, undo for restores, and starter schedules. Saving your choices now changes only what you edited.",
     "bullets": [
       {
         "kind": "new",
@@ -86,6 +88,7 @@
     "version": "2026.12.27-v371",
     "build": 371,
     "releasedAt": "2026-12-27T03:33:54-08:00",
+    "summary": "C5 can now search your document folders and read text inside images, scans, and PDFs. Coding tasks pick your main folder automatically, and updates finish more reliably.",
     "bullets": [
       {
         "kind": "new",
@@ -123,6 +126,7 @@
     "version": "2026.12.6-v369",
     "build": 369,
     "releasedAt": "2026-12-06T07:58:06-08:00",
+    "summary": "This small update shows Active Time on its own on task cards and keeps your Tutorials progress badge always up to date.",
     "bullets": [
       {
         "kind": "new",
@@ -139,6 +143,7 @@
     "version": "2026.12.5-v368",
     "build": 368,
     "releasedAt": "2026-12-05T14:49:43-08:00",
+    "summary": "Research gets smarter and safer: agents can save helpful images, read web PDFs and spreadsheets, and flag tricky pages. Project pages also organize scheduled results cleanly.",
     "bullets": [
       {
         "kind": "new",
@@ -172,6 +177,7 @@
     "version": "2026.11.29-v366",
     "build": 366,
     "releasedAt": "2026-11-27T23:39:54-08:00",
+    "summary": "This update makes image notes and live progress more dependable, and fixes false offline notices.",
     "bullets": [
       {
         "kind": "new",
@@ -196,6 +202,7 @@
     "version": "2026.11.27-v365",
     "build": 365,
     "releasedAt": "2026-11-27T11:13:19-08:00",
+    "summary": "Agent web traffic is now checked automatically, and your network view shows clearly which gateways have full protection turned on.",
     "bullets": [
       {
         "kind": "new",
@@ -213,6 +220,7 @@
     "version": "2026.11.27-v363",
     "build": 363,
     "releasedAt": "2026-11-27T03:09:19-08:00",
+    "summary": "This release fixes startup snags on Windows, widens Linux sandbox support for more folder names, and applies network changes the moment you save.",
     "bullets": [
       {
         "kind": "fixed",
@@ -234,6 +242,7 @@
     "version": "2026.11.27-v362",
     "build": 362,
     "releasedAt": "2026-11-26T22:31:27-08:00",
+    "summary": "This quick release keeps auto routing steady if a policy cannot be read and lets Windows users delete the installer file right after setup.",
     "bullets": [
       {
         "kind": "fixed",
@@ -251,6 +260,7 @@
     "version": "2026.11.27-v361",
     "build": 361,
     "releasedAt": "2026-11-26T19:38:21-08:00",
+    "summary": "This update lets you choose how C5 checks agent traffic for safety and makes Linux protection and container blocks work reliably in more setups.",
     "bullets": [
       {
         "kind": "new",
@@ -272,6 +282,7 @@
     "version": "2026.11.26-v359",
     "build": 359,
     "releasedAt": "2026-11-26T14:58:27-08:00",
+    "summary": "This big release adds a kanban tutorial video, smarter health checks that catch stuck gateways, and new traffic controls. Stats stay intact even when a busy check stops.",
     "bullets": [
       {
         "kind": "new",
@@ -313,6 +324,7 @@
     "version": "2026.11.25-v358",
     "build": 358,
     "releasedAt": "2026-11-24T17:55:57-08:00",
+    "summary": "This update lets you tune Hermes health and see clearer progress updates as C5 works. Page subtitles also have room to breathe instead of getting cut off.",
     "bullets": [
       {
         "kind": "new",
@@ -333,6 +345,7 @@
     "version": "2026.11.24-v357",
     "build": 357,
     "releasedAt": "2026-11-23T17:27:42-08:00",
+    "summary": "C5 now uses suggested recipes automatically unless you dismiss them and shows live progress as it works. Chat icons, avatars, and mobile task cards look right too.",
     "bullets": [
       {
         "kind": "new",
@@ -361,6 +374,7 @@
     "version": "2026.11.23-v356",
     "build": 356,
     "releasedAt": "2026-11-23T07:41:11-08:00",
+    "summary": "Repeating schedules now remember earlier runs to avoid doing the same work twice, and they group all their past results in one tidy project.",
     "bullets": [
       {
         "kind": "new",
@@ -377,6 +391,7 @@
     "version": "2026.11.23-v355",
     "build": 355,
     "releasedAt": "2026-11-22T22:00:42-08:00",
+    "summary": "Voice now comes with built-in spending limits and per-person switches so costs stay under control. You also get clearer messages when voice is unavailable or a reply times out.",
     "bullets": [
       {
         "kind": "new",
@@ -414,6 +429,7 @@
     "version": "2026.11.23-v354",
     "build": 354,
     "releasedAt": "2026-11-22T16:47:31-08:00",
+    "summary": "This quick update makes progress updates more accurate so you always know how far along C5 is.",
     "bullets": [
       {
         "kind": "new",
@@ -427,6 +443,7 @@
     "version": "2026.11.20-v353",
     "build": 353,
     "releasedAt": "2026-11-19T21:33:13-08:00",
+    "summary": "This release shows what stress tests cost and fixes behind-the-scenes snags so agents get full task context, share only proven prompts, and learn more accurately.",
     "bullets": [
       {
         "kind": "new",
@@ -468,6 +485,7 @@
     "version": "2026.11.19-v352",
     "build": 352,
     "releasedAt": "2026-11-19T00:30:30-08:00",
+    "summary": "This update adds more built-in tutorials and progress bars while training prompts. Opening archive and database attachments in the app is smoother and steadier too.",
     "bullets": [
       {
         "kind": "new",
@@ -493,6 +511,7 @@
     "version": "2026.11.18-v351",
     "build": 351,
     "releasedAt": "2026-11-18T00:24:52-08:00",
+    "summary": "Short video tutorials now appear on every page to help you learn C5 quickly. Connection checks also give clearer messages when something needs attention.",
     "bullets": [
       {
         "kind": "new",
@@ -522,6 +541,7 @@
     "version": "2026.11.15-v350",
     "build": 350,
     "releasedAt": "2026-11-15T02:25:00-08:00",
+    "summary": "You now have more say over sub-tasks, which wait for your go-ahead before starting. Dragging cards to approve them is easy, and shared task files open smoothly.",
     "bullets": [
       {
         "kind": "new",
@@ -563,6 +583,7 @@
     "version": "2026.11.13-v349",
     "build": 349,
     "releasedAt": "2026-11-13T09:57:28-08:00",
+    "summary": "This release keeps every workspace cleanly separated so tasks, files, schedules, and usage stay in their own space. Admins can also manage who belongs to each workspace.",
     "bullets": [
       {
         "kind": "new",
@@ -604,6 +625,7 @@
     "version": "2026.11.12-v348",
     "build": 348,
     "releasedAt": "2026-11-11T22:47:14-08:00",
+    "summary": "This quiet maintenance update makes C5 steadier and more dependable behind the scenes.",
     "bullets": [
       {
         "kind": "fixed",
@@ -617,6 +639,7 @@
     "version": "2026.11.12-v347",
     "build": 347,
     "releasedAt": "2026-11-11T17:06:11-08:00",
+    "summary": "This quick fix stops C5 from getting stuck in a loop when a task step runs into an error.",
     "bullets": [
       {
         "kind": "fixed",
@@ -629,6 +652,7 @@
     "version": "2026.11.11-v345",
     "build": 345,
     "releasedAt": "2026-11-11T12:11:08-08:00",
+    "summary": "Resetting a task now keeps your earlier work and notes safe. Reviews follow workspace rules more fairly, and C5 reads your requests more clearly.",
     "bullets": [
       {
         "kind": "new",
@@ -650,6 +674,7 @@
     "version": "2026.11.11-v344",
     "build": 344,
     "releasedAt": "2026-11-10T16:02:49-08:00",
+    "summary": "This small update refreshes agent training prompts, checks saved task files during reviews, and lines up card borders neatly.",
     "bullets": [
       {
         "kind": "fixed",
@@ -670,6 +695,7 @@
     "version": "2026.11.9-v343",
     "build": 343,
     "releasedAt": "2026-11-09T14:28:43-08:00",
+    "summary": "This update strengthens safety across C5 with extra checks before risky actions, encrypted traffic, and safer tool sandboxes. Update checks also pick up renewed plans.",
     "bullets": [
       {
         "kind": "new",
@@ -695,6 +721,7 @@
     "version": "2026.11.7-v342",
     "build": 342,
     "releasedAt": "2026-11-06T20:55:03-08:00",
+    "summary": "Scheduled tasks can now chain follow-up recipes, and you can pair a phone straight from the side menu. This update also clears module risks and fixes double-run bugs.",
     "bullets": [
       {
         "kind": "new",
@@ -736,6 +763,7 @@
     "version": "2026.11.5-v341",
     "build": 341,
     "releasedAt": "2026-11-05T12:10:09-08:00",
+    "summary": "This release helps agents match the right file formats and pick up your provider keys automatically. C5 also reads provider answers more accurately when a step stops.",
     "bullets": [
       {
         "kind": "new",
@@ -769,6 +797,7 @@
     "version": "2026.11.3-v340",
     "build": 340,
     "releasedAt": "2026-11-03T12:12:45-08:00",
+    "summary": "Reviewing blocked work is clearer and easier now, with reasons shown right on each card and quick approve or reject buttons. Phone pairing and update links improved too.",
     "bullets": [
       {
         "kind": "new",
@@ -810,6 +839,7 @@
     "version": "2026.11.3-v339",
     "build": 339,
     "releasedAt": "2026-11-02T17:34:06-08:00",
+    "summary": "This release focuses on keeping C5 steady. Self-updates restart cleanly, busy screens stop freezing, and restored tasks keep their shared attachments.",
     "bullets": [
       {
         "kind": "fixed",
@@ -839,6 +869,7 @@
     "version": "2026.11.2-v338",
     "build": 338,
     "releasedAt": "2026-11-01T16:03:14-08:00",
+    "summary": "This update lets you inspect files on tasks waiting for your okay and shows local and cloud activity in chat. It also fixes wizard hiccups so new tasks start smoothly.",
     "bullets": [
       {
         "kind": "new",
@@ -871,6 +902,7 @@
     "version": "2026.10.30-v336",
     "build": 336,
     "releasedAt": "2026-10-30T13:54:57-07:00",
+    "summary": "It is now easier to see which agents run on your computer and which run in the cloud. Cloud job limits now match the number you pick.",
     "bullets": [
       {
         "kind": "new",
@@ -892,6 +924,7 @@
     "version": "2026.10.29-v335",
     "build": 335,
     "releasedAt": "2026-10-29T05:00:00-07:00",
+    "summary": "This release organizes your choices into color-coded groups and waits until you press Save. It also stops agents from saving duplicate copies of the same picture.",
     "bullets": [
       {
         "kind": "new",
@@ -925,6 +958,7 @@
     "version": "2026.10.26-v333",
     "build": 333,
     "releasedAt": "2026-10-26T07:28:32-07:00",
+    "summary": "This update helps 3D animations wake back up without reloading and adds an easy retry button if file reading hits a snag.",
     "bullets": [
       {
         "kind": "new",
@@ -942,6 +976,7 @@
     "version": "2026.10.23-v331",
     "build": 331,
     "releasedAt": "2026-10-22T23:51:59-07:00",
+    "summary": "You get finer control over C5's on-device helper, including turning it off without deleting it and seeing how many questions it answered. Phone menus fit better too.",
     "bullets": [
       {
         "kind": "new",
@@ -983,6 +1018,7 @@
     "version": "2026.10.19-v329",
     "build": 329,
     "releasedAt": "2026-10-19T06:24:50-07:00",
+    "summary": "Finding and working with files is easier now. Search checks every file, chosen attachments stay picked while you search, and toolbars fit every screen size.",
     "bullets": [
       {
         "kind": "new",
@@ -1008,6 +1044,7 @@
     "version": "2026.10.17-v327",
     "build": 327,
     "releasedAt": "2026-10-17T01:35:23-07:00",
+    "summary": "This release adds clearer quality checks, job tracking, and smarter learning for your agents. Cloud spending limits and model routing choices now take effect reliably.",
     "bullets": [
       {
         "kind": "new",
@@ -1049,6 +1086,7 @@
     "version": "2026.10.11-v326",
     "build": 326,
     "releasedAt": "2026-10-10T20:49:54-07:00",
+    "summary": "Agents can now build captioned slide videos and group web pictures with their stories and links. You also get new tool switches for saving files and images.",
     "bullets": [
       {
         "kind": "new",
@@ -1069,6 +1107,7 @@
     "version": "2026.10.10-v324",
     "build": 324,
     "releasedAt": "2026-10-09T23:51:25-07:00",
+    "summary": "This update makes the on-device helper safer across version changes and keeps startup quiet when it is off. C5 also does less background work when no window is open.",
     "bullets": [
       {
         "kind": "new",
@@ -1106,6 +1145,7 @@
     "version": "2026.10.7-v322",
     "build": 322,
     "releasedAt": "2026-10-07T03:07:50-07:00",
+    "summary": "This release polishes C5 with fixes for light-mode text, download links, animations, and scheduled work. Everything looks clearer and stays where it belongs.",
     "bullets": [
       {
         "kind": "fixed",
@@ -1147,6 +1187,7 @@
     "version": "2026.10.3-v320",
     "build": 320,
     "releasedAt": "2026-10-02T22:07:53-07:00",
+    "summary": "You can now run and teach a small smart helper right on your own computer. It checks its own accuracy before stepping in to sort and grade your work.",
     "bullets": [
       {
         "kind": "new",
@@ -1176,6 +1217,7 @@
     "version": "2026.10.1-v319",
     "build": 319,
     "releasedAt": "2026-09-30T17:09:02-07:00",
+    "summary": "This release fixes several snags that could pause or block your tasks. Finished reviews now wrap up on their own, and reset requests run again properly.",
     "bullets": [
       {
         "kind": "fixed",
@@ -1201,6 +1243,7 @@
     "version": "2026.9.29-v316",
     "build": 316,
     "releasedAt": "2026-09-29T07:30:39-07:00",
+    "summary": "This small visual update fixes the 3D galaxy animation so it stays steady and adds picture previews for attachments in chat.",
     "bullets": [
       {
         "kind": "fixed",
@@ -1218,6 +1261,7 @@
     "version": "2026.9.27-v314",
     "build": 314,
     "releasedAt": "2026-09-27T11:21:05-07:00",
+    "summary": "This big release brings better controls for schedules, task history, and blocked actions. You can pause schedules in one spot and keep task cards much tidier.",
     "bullets": [
       {
         "kind": "new",
@@ -1255,6 +1299,7 @@
     "version": "2026.9.24-v313",
     "build": 313,
     "releasedAt": "2026-09-24T10:52:41-07:00",
+    "summary": "Remote Control gets two safety upgrades. Devices you remove lose access right away, and C5 asks you to accept the terms before turning it on.",
     "bullets": [
       {
         "kind": "new",
@@ -1272,6 +1317,7 @@
     "version": "2026.9.23-v311",
     "build": 311,
     "releasedAt": "2026-09-23T14:12:43-07:00",
+    "summary": "This quick fix gets the breakroom TV video showing properly on phones.",
     "bullets": [
       {
         "kind": "fixed",
@@ -1285,6 +1331,7 @@
     "version": "2026.9.22-v310",
     "build": 310,
     "releasedAt": "2026-09-22T17:41:00-07:00",
+    "summary": "C5 looks and fits much better on phones and small screens. Menus tuck away neatly, headers have more breathing room, and labels no longer bump into each other.",
     "bullets": [
       {
         "kind": "new",
@@ -1314,6 +1361,7 @@
     "version": "2026.9.22-v309",
     "build": 309,
     "releasedAt": "2026-09-21T22:43:00-07:00",
+    "summary": "Remote Control arrives so you can use C5 and share files from your phone or another device. C5 can also read documents now and lets you manage paired devices.",
     "bullets": [
       {
         "kind": "new",
@@ -1351,6 +1399,7 @@
     "version": "2026.9.17-v304",
     "build": 304,
     "releasedAt": "2026-09-17T15:37:02-07:00",
+    "summary": "Picking and managing AI models is much easier now. C5 warns you when a model is unavailable, keeps added agents after a restart, and tidies up long names.",
     "bullets": [
       {
         "kind": "new",
@@ -1388,6 +1437,7 @@
     "version": "2026.9.17-v301",
     "build": 301,
     "releasedAt": "2026-09-17T09:12:38Z",
+    "summary": "This release clears up everyday snags so tasks run quicker and smoother. Layouts fit better, tags load cleanly, and work keeps moving without stalling.",
     "bullets": [
       {
         "kind": "fixed",
@@ -1420,6 +1470,7 @@
     "version": "2026.9.16-v297",
     "build": 297,
     "releasedAt": "2026-09-16T00:40:01-07:00",
+    "summary": "This update adds controls over who can start, restart, or quit C5 from the side menu.",
     "bullets": [
       {
         "kind": "new",
@@ -1432,6 +1483,7 @@
     "version": "2026.9.16-v295",
     "build": 295,
     "releasedAt": "2026-09-15T19:19:53-07:00",
+    "summary": "Starting and updating C5 feels smoother now. You see a clear Start button when C5 is offline, a spinner while it wakes up, and fresher update alerts.",
     "bullets": [
       {
         "kind": "new",
@@ -1453,6 +1505,7 @@
     "version": "2026.9.15-v292",
     "build": 292,
     "releasedAt": "2026-09-14T23:20:53-07:00",
+    "summary": "Your charts now show fresher, clearer numbers as your agents work. You also get two extra charts to watch how your team is doing.",
     "bullets": [
       {
         "kind": "new",
@@ -1474,6 +1527,7 @@
     "version": "2026.9.14-v290",
     "build": 290,
     "releasedAt": "2026-09-14T13:42:20-07:00",
+    "summary": "This quick fix makes sure a sudden crash does not make a task lose its place in line.",
     "bullets": [
       {
         "kind": "fixed",
@@ -1487,6 +1541,7 @@
     "version": "2026.9.14-v289",
     "build": 289,
     "releasedAt": "2026-09-14T11:21:35-07:00",
+    "summary": "This update makes GitHub backups smarter and safer. You get more control over what gets saved, and backups pause if your account disconnects.",
     "bullets": [
       {
         "kind": "new",
@@ -1508,6 +1563,7 @@
     "version": "2026.9.13-v286",
     "build": 286,
     "releasedAt": "2026-09-13T19:45:22.000Z",
+    "summary": "This update helps tasks start on time instead of waiting forever. On Windows, C5 also bounces back better if its helper gets stuck.",
     "bullets": [
       {
         "kind": "fixed",
@@ -1524,6 +1580,7 @@
     "version": "2026.9.13-v283",
     "build": 283,
     "releasedAt": "2026-09-13T03:54:06.758Z",
+    "summary": "C5 is now easier to start, restart, and turn off. Clear buttons and smoother shutdowns help you stay in control.",
     "bullets": [
       {
         "kind": "new",
