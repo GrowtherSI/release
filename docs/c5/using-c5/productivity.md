@@ -38,7 +38,7 @@ The tabs at the top of the page switch between four views of the same work:
 | **Kanban**             | The board: one card per task, in columns from **To do** to **Done**. |
 | **Task Orchestration** | How a task's steps connect and where each one stands.           |
 | **Agent Network**      | Your agents, and the work passing between them.                 |
-| **Virtual Office**     | Your agents at work in a 3D office, with a small Kanban board on the wall. |
+| **Virtual Office**     | Your agents at work in a 3D office, with a small Kanban board on the wall. It needs 3D graphics (WebGL) in your browser; without them it shows a card that says so, and everything else in C5 works as usual. |
 
 ## The Kanban board
 

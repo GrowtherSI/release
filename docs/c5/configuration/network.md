@@ -659,7 +659,9 @@ read:
 - **WebAuthn origin checking is exact.** A passkey collected on
   `https://c5.corp.example` is refused at `https://c5.corp.example:8443`. If
   you serve C5 under a real name, set `GROWTHER_WEBAUTHN_ORIGINS` to match
-  exactly what the browser will show — including the scheme and any port.
+  what the browser will show — including the scheme and any port. For an https address, capital
+  letters, a slash at the end and `:443` make no difference, so you can paste it from the address
+  bar. Leave out any path: `https://c5.corp.example/login` lets nobody sign in.
 - **`PORT` moves everything.** The allowed origins and the WebAuthn defaults
   are derived from it, so changing the port does not strand them — but a
   hard-coded origin in your own reverse-proxy configuration will.

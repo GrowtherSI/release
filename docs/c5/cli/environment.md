@@ -93,7 +93,7 @@ same value if that is the proxy you want.
 | `SMTP_PORT` | The mail server's port. `465` uses an encrypted connection from the start. | `587` |
 | `SMTP_USER` | The user name. Leave it out for a server that needs no sign-in.    | none        |
 | `SMTP_PASS` | The password, or a reference to it.                                | none        |
-| `SMTP_FROM` | The address C5's mail comes from.                                  | `SMTP_USER` |
+| `SMTP_FROM` | The address C5's mail comes from, alone or with a name: `C5 Alerts <c5@example.com>`. Set it when `SMTP_USER` is a login name and not an address. | `SMTP_USER` |
 
 See [Set up email](#set-up-email) below.
 
@@ -287,6 +287,8 @@ it again every five minutes, up to 12 times. The settings are in
 | _The mail server could not be reached._ | Check the network. Some networks block mail ports |
 | _A secure connection to the mail server could not be made._ | Check that the port fits: `465` for a connection that is encrypted from the start, `587` for the usual one |
 | _The mail server refused the sender or the recipient address._ | Set `SMTP_FROM` to an address your provider lets you send from, and check **Notification Email** |
+| _The address that alerts go to is not a valid email address._ | Correct **Notification Email** in **Settings › Alerts** and save |
+| _The mail server refused the message. C5 sent it without a sender, which some mail servers do not accept. Set SMTP_FROM to an email address, then restart C5._ | Set `SMTP_FROM` to an address your provider lets you send from |
 | _This installation of C5 is missing its mail library._ | Install C5 again |
 | _The mail server refused the message (code …)._ | Ask your email provider what the code means |
 | _The mail server did not take the message._ | Try again later. If it stays so, ask your email provider |

@@ -118,6 +118,9 @@ as a broken passkey rather than as the misconfiguration it is.
 from a plain `http://` address would fail every time. `localhost` is the exception, as it is
 everywhere else.
 
+**An origin has more after the host name and port.** Leave out the path: `https://c5.contoso.com`,
+not `https://c5.contoso.com/login`. Capital letters, a slash at the end and `:443` do no harm.
+
 **The name is an IP address.** Passkeys cannot be bound to an address. Use a host name.
 
 **A window is already open for a different name.** Close it with `growther webauthn finish`

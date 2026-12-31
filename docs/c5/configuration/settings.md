@@ -915,8 +915,10 @@ email provider lists them, often under "SMTP".
    ```
 
    Only `SMTP_HOST` is always needed. Without `SMTP_PORT`, C5 uses 587. Leave out `SMTP_USER`
-   and `SMTP_PASS` if the server asks for no login. `SMTP_FROM` is the sender's address; without it
-   C5 uses `SMTP_USER`, so set at least one of the two.
+   and `SMTP_PASS` if the server asks for no login. `SMTP_FROM` is the sender's address,
+   alone or with a name, such as `"C5 Alerts <c5@example.com>"`. Without it C5 uses `SMTP_USER`. If
+   that is a login name and not an address, set `SMTP_FROM` too: otherwise the mail has no sender,
+   and some mail servers refuse that.
 
    `SMTP_PASS` can be the password itself, or a reference to where it is stored, such as
    `ref:keychain:…`, `ref:file:…` or `ref:env:…`. C5 reads it at each send. See
@@ -937,6 +939,8 @@ If the test is not sent, the line says why:
 | _The mail server's name could not be found._ | Check the spelling of `SMTP_HOST`, and that this computer is online |
 | _The mail server could not be reached._ | Check `SMTP_PORT`, and whether a firewall or your network blocks it |
 | _The mail server refused the sender or the recipient address._ | Check `SMTP_FROM` and the **Notification Email** |
+| _The address that alerts go to is not a valid email address._ | Correct **Notification Email** in **Settings › Alerts** and save |
+| _The mail server refused the message. C5 sent it without a sender, which some mail servers do not accept. Set SMTP_FROM to an email address, then restart C5._ | Set `SMTP_FROM` to an address your provider lets you send from |
 
 You can send one test a minute. To stop the emails, clear the address and click **Save**.
 
