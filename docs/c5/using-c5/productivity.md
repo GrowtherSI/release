@@ -620,6 +620,10 @@ As you use C5 more, the board fills up. A few ways to keep it under control:
 
 - **Archive** finished work you no longer need to see. **Archived** on the board (_Show
   archived tasks_) opens the archived tasks, and **Filter archived…** finds one again.
+- Deleting a task that has attachments asks what to do with them first. All of them are
+  chosen to be deleted with the task; unselect the ones to keep in your Library, or use
+  **Select None** and **Select All**. If C5 can't delete the chosen files, for example
+  because they are locked, it keeps the task too and tells you.
 - **Deleted** tasks have a drawer of their own (_Show deleted tasks_), with **Filter
   deleted…**, for those with **User View** on **Kanban Deleted Column** in **Settings › Access**. For
   anyone else, a deleted task cannot be opened, nor its run, notes or files.
