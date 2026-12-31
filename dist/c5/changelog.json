@@ -1,5 +1,47 @@
 [
   {
+    "tag": "v2026.12.31-v378",
+    "version": "2026.12.31-v378",
+    "build": 378,
+    "releasedAt": "2026-12-31T06:14:22-08:00",
+    "summary": "This update fixes bugs so C5 stays steady and easy to use.",
+    "bullets": [
+      {
+        "kind": "fixed",
+        "text": "A task stays put when its attachments can't be deleted."
+      },
+      {
+        "kind": "fixed",
+        "text": "On Linux, C5 now saves your documents when it repairs their search index."
+      },
+      {
+        "kind": "fixed",
+        "text": "Search finds all your documents again after C5 repairs a damaged index."
+      },
+      {
+        "kind": "fixed",
+        "text": "Long documents no longer go blank after C5 repairs a search index."
+      },
+      {
+        "kind": "fixed",
+        "text": "C5 no longer blames your installation when a report is refused."
+      },
+      {
+        "kind": "fixed",
+        "text": "Document index repairs are now far more reliable and no longer lose files."
+      },
+      {
+        "kind": "fixed",
+        "text": "Tasks now pick the right AI service instead of one that refuses them."
+      },
+      {
+        "kind": "fixed",
+        "text": "Fixed emails failing to send and made error messages clearer."
+      }
+    ],
+    "more": 14
+  },
+  {
     "tag": "v2026.12.29-v374",
     "version": "2026.12.29-v374",
     "build": 374,
