@@ -256,6 +256,8 @@ The switch on each card says who sets the number:
 **Cloud Concurrent Agents** cannot be used until a paid provider is connected. It adds running
 agents only while a paid provider is **first** in **Task Priority** (**Settings › Integrations ›
 Coordinator Priority**); until then it only limits C5's cloud requests, and the card says so.
+Hermes Agent and PicoClaw do not count in that list while C5 uses them for chat only: a paid provider
+right behind them is the first one for tasks.
 With a paid provider first and a local model or gateway also in that list, both allowances add
 up: **1** local and **2** cloud lets three steps run at once.
 
@@ -387,7 +389,7 @@ each change is in the audit trail. The line under the control says what the next
 | _… cannot answer right now_ | Check that the coordinator is running and its key is valid. Until then the others are asked, and a check may take longer |
 | _C5 uses … for chat only_ | Guardian asks the others instead. If there is no other, a tool call that Guardian cannot check is refused: add a cloud or local model, or OpenClaw, to the list |
 | _… is not in the Task Priority list_ | Guardian does not ask it and follows the list instead. Add it to the list, or choose another |
-| _No other coordinator is in …_ | While the only one cannot answer, a tool call that Guardian cannot check is refused. Add a second coordinator to the list to avoid that |
+| _No other coordinator that can be asked is in …_ | While the only one cannot answer, a tool call that Guardian cannot check is refused. Add a second coordinator to the list to avoid that |
 | _C5 could not check whether … can be asked now_ | Reload the page |
 
 ### Autonomy

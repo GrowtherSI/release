@@ -160,6 +160,30 @@ database, see [When it does not connect or answer](/c5/tools/databases#when-it-d
 If a row says _This extension is no longer offered, so C5 does not start it. You can remove it._,
 delete it with its delete button. It cannot be switched on or installed again.
 
+### An extension stays OFFLINE
+
+An extension also shows **OFFLINE** while it is starting. C5 waits up to 60 seconds for one whose
+command is `npx`, which may have to download it first, and up to 30 seconds for most others. If it
+has not answered by then, C5 stops it and tries again by itself: about a minute later, then with
+longer and longer pauses of up to ten minutes. After C5 restarts, a slow extension can therefore
+become available a little later than the others.
+
+To find the cause:
+
+1. If the row says that the command _was not found on PATH_, that program is missing on this
+   computer. Install it (`npx` comes with Node.js), then restart C5. C5 does not try again by itself
+   in this case.
+2. Otherwise, open `logs/errors.log` in your C5 folder (`~/.growther` unless you moved it) and look
+   for the newest lines with `"source":"mcp"`. The part named `stderr`, when there is one, is the end
+   of what the extension printed, for example that it did not accept its key. C5 writes `***` in place
+   of the keys and passwords it recognizes there.
+3. When the cause is gone, switch the extension off and on again. C5 then tries at once.
+
+**With `npx`, you can name an exact version**, such as `-y some-server@1.2.3` under **Arguments**. C5
+then first uses the copy already on this computer, which starts quickly, even while npm cannot be
+reached. Without a version, npm looks for the newest one at every start: you get updates, but a start
+takes longer and can fail while npm cannot be reached.
+
 ## Memory search is built in
 
 **QMD**, C5's own [memory search](/c5/tools/memory-search), is on the tab as **BUILT IN**. It cannot

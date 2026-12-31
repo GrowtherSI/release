@@ -227,6 +227,12 @@ running C5.
   somebody had switched the older anonymous error reporting off, and it is always off while C5 is
   offline or a policy says so. Change it in **Settings › System**. See [Crash
   reports](/c5/troubleshooting/crash-reports).
+- **The Terms of Service are now version 1.14**, effective December 28, 2026. Only the Privacy Policy
+  changed: it now covers crash reports, with what is in one, why it is processed, who delivers the
+  emails and how long it is kept. If Remote Control is on, it keeps running, and the next save on
+  **Settings › Remote Control** waits until an administrator at the machine accepts the new version.
+  See [If the Terms changed after you accepted
+  them](/c5/remote-control/setup#if-the-terms-changed-after-you-accepted-them).
 
 **What agents may do:**
 

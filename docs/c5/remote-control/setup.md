@@ -71,12 +71,12 @@ that describes all three ways in.
 ### If the Terms changed after you accepted them
 
 An acceptance counts for the version accepted and any older one. When an update brings a
-newer version — as the update to version 1.13 does — an install that already had Remote
+newer version — as the update to version 1.14 does — an install that already had Remote
 Control on keeps working: nothing is torn down, no device is signed out, and the address
 stays up. What changes is on the tab:
 
-- the _accepted_ line adds _— v1.13 now needs accepting_;
-- a warning reads _Remote Control is on, but Terms v1.13 have not been accepted on this
+- the _accepted_ line adds _— v1.14 now needs accepting_;
+- a warning reads _Remote Control is on, but Terms v1.14 have not been accepted on this
   machine._ with a **Review and accept** link that opens the dialog. Only an administrator
   at the machine can accept there; anyone else who presses **Agree** is refused, as above,
   and on a paired device the link is greyed out.

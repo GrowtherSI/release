@@ -30,6 +30,11 @@ PicoClaw.
 The error texts on this tab are shown to administrators only, unless an administrator has opened the
 workspace so that members can read each other's work.
 
+On the **Health** tab, **Error Log** lists the latest 50 warnings and errors of C5 itself and of the
+workspace you are working in, for example a page that stopped working or an extension that did not
+start. The same lines with all their details are in `logs/errors.log` in your C5 folder
+(`~/.growther` unless you moved it).
+
 When no notification email address is set, administrators at the machine running C5 see a reminder
 here, _No notification email configured_, with a box to fill it in. It is the same address as in
 **Settings › Alerts**; see [Alerts](/c5/configuration/settings#alerts).

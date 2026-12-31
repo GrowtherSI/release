@@ -164,8 +164,10 @@ It also changes a few other things:
   computer without AI instead; with [**Summarise Untrusted Files Without AI**](/c5/configuration/settings#tools) off, its analysis is refused
   and the picture shows that it failed.
   When a task or a schedule asks for a picture or video to be described, C5 never uses Hermes
-  Agent or PicoClaw, even when one leads your chat list: it uses an OpenClaw agent or a model
-  that can see images, or refuses with a message saying so. A picture you attach to
+  Agent or PicoClaw, even when one leads your chat list: it uses a model that can see images, or
+  an OpenClaw agent. Keep a model that can see images set up: without one, a request that the
+  rule above does not refuse can be answered without the picture. If Hermes Agent and PicoClaw
+  are all you have, the request is refused with a message saying so. A picture you attach to
   a message in a chat with a gateway agent is still sent to that agent with your message.
 - **Documents.** The **AI Analysis** of a PDF, spreadsheet, CSV or text file made from web
   content, or saved by work that has read untrusted content, follows the same rule as a

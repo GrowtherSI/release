@@ -1551,8 +1551,8 @@ while a model from your providers is chosen.
 
 The **Terms** button on the card opens **The classifier — Terms of Service, Section 14**:
 section 14 of the Growther.si Terms of Service, _Models C5 downloads and runs on your
-machine_, word for word, under the Terms version and its effective date (_Terms v1.13 ·
-effective October 28, 2026_ in this release). Below it are this install's built-in model, its size, its
+machine_, word for word, under the Terms version and its effective date (_Terms v1.14 ·
+effective December 28, 2026_ in this release). Below it are this install's built-in model, its size, its
 licence, whether it is on this machine, and its notice. The **On this machine** row says
 what is at the model's path, without claiming C5 downloaded it (you may have placed it by
 hand):
@@ -2273,7 +2273,7 @@ used.
 The name moves to a newer model by itself (one ending in `latest`, or `openrouter/auto`), so
 its record would mean nothing. Choose a dated or versioned name.
 
-**_This machine now requires Terms v1.13, and this page shows v1.12. Reload C5 to read the current text._**
+**_This machine now requires Terms v1.14, and this page shows v1.13. Reload C5 to read the current text._**
 The page was loaded before C5 was updated. Reload it, read Section 14 again, and confirm.
 
 **The chosen model's panel says _Not used._, _Paused._ or _Changed since it was tested._**

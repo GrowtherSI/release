@@ -34,7 +34,8 @@ of the PDF, Word, Excel and PowerPoint files, images and scans in them as plain 
 folder. On macOS and Linux only your user account can read it, but it is not encrypted. See
 [Text copies of your documents](/c5/configuration/data-location#text-copies-of-your-documents).
 Memory search's own index, in the `qmd/` folder, holds the text of everything it has read and is
-not encrypted either.
+not encrypted either. Nor are the copies of it that C5 keeps in the same folder: one made each day,
+and a damaged index put aside after a repair.
 
 ### Checking it is on
 

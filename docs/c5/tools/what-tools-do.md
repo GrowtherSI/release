@@ -395,8 +395,11 @@ from the web:
   A document's **AI Analysis** follows the same rule (see
   [Reading and querying your attachments](#reading-and-querying-your-attachments)).
   A task or schedule never sends a picture to Hermes Agent or PicoClaw to be described, even
-  when one leads your chat list: it uses an OpenClaw agent or a model that can see images,
-  or refuses with a message saying so. C5 picks a cloud model for this only when you have ticked
+  when one leads your chat list: it uses a model that can see images, or an OpenClaw agent.
+  Without a model that can see, a request that the rule above does not refuse can be answered
+  without the picture; if Hermes Agent and PicoClaw are all you have, it is refused with a
+  message saying so. When the model at work cannot see, C5 picks a cloud model of another
+  provider only when you have ticked
   it; see [Which models look at
   pictures](/c5/configuration/model-providers#which-models-look-at-pictures).
 - **`fetch_web_image`** downloads one image from an address into the task, as an attachment

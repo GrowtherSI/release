@@ -477,6 +477,12 @@ Select **Test connection** on its row in **Settings › Extensions**. The messag
 example the host name, the login, the certificate or a firewall. What to do about each is under
 [Connecting a database](/c5/tools/databases#when-it-does-not-connect-or-answer).
 
+### An extension stays OFFLINE
+
+C5 could not start it, or it did not answer in time. C5 tries again by itself, unless its program is
+missing on this computer. How to find the reason and try again at once is under [An extension stays
+OFFLINE](/c5/tools/mcp-servers#an-extension-stays-offline).
+
 ### "This extension is no longer offered, so C5 does not start it"
 
 It belonged to a feature C5 no longer has. Delete it with its delete button in **Settings ›
@@ -1116,8 +1122,8 @@ Open **Settings › General › Adaptive Parallel Agents**. **Concurrent Agents*
 steps may run at once on local models and gateways; **Cloud Concurrent Agents** adds steps
 on paid providers, but only while a paid provider is **first** in **Task Priority**
 (**Settings › Integrations › Coordinator Priority**). If a paid provider is connected but
-not first, the cloud slider's card says so and it adds nothing. A cloud slider set to **Off**
-adds nothing either.
+not first, the cloud slider's card says so and it adds nothing. Hermes Agent and PicoClaw ahead
+of it do not count, because by default C5 uses them for chat only. A cloud slider set to **Off** adds nothing either.
 
 The **LLM Queue** badge on [Productivity](/c5/using-c5/productivity#the-llm-queue-badge)
 shows what is in use: one pair behind a server icon for local models and gateways, and,
@@ -1241,6 +1247,21 @@ Injection](/c5/security/guardrails#prevent-prompt-injection).
 Check [Monitor](/c5/using-c5/monitor) → **Health**. If your fleet is large, your computer
 may be overloaded — try running fewer agents. See [Your agent fleet](/c5/agents/fleet).
 
+### "3D office paused" or "3D office not available"
+
+The **Virtual Office** needs your browser's 3D graphics (WebGL). Everything else in C5 works
+without them; the **Agent Network** and the memory graph are then drawn flat.
+
+- **3D office paused.** Your browser draws 3D without the graphics card, which would freeze C5
+  for seconds at a time. **Render it anyway** shows the office all the same, until you close the
+  tab.
+- **3D office not available.** The browser gave the office no 3D graphics, or took them back.
+  Select **Try again** if the card offers it. Otherwise reload the page.
+
+If the card keeps coming back, turn on hardware acceleration (some browsers call it graphics
+acceleration) in your browser's settings and restart the browser. In a virtual machine or over a
+remote desktop there may be no graphics card for it to use.
+
 ### Running out of disk space
 
 **Open Monitor → Database only if you suspect the databases.** They are usually not what
@@ -1249,7 +1270,7 @@ folders under your C5 folder (`~/.growther` by default), outside the databases e
 
 | Folder | What it holds | Typically | If you delete it |
 | --- | --- | --- | --- |
-| `qmd/` | The memory-search engine, its three models (in `qmd/cache/qmd/models/`), its search index of your folders, and C5's own checked copies of the models (in `qmd/model-view/checked/`) | about 2.3 GB, and up to about 2.3 GB more for the checked copies on a disk that cannot clone files. `growther cache show` does not count the copies | To free model space, delete only `qmd/cache/qmd/models/`: C5 downloads the models again at its next start, unless downloads are off. Deleting all of `qmd/` also deletes the search index: C5 reads your folders again in the background at its next start, and memory search finds nothing in them until then. See [What is safe to delete](/c5/configuration/data-location#what-is-safe-to-delete) |
+| `qmd/` | The memory-search engine, its three models (in `qmd/cache/qmd/models/`), its search index of your folders with a daily copy of it (`index.sqlite.bak`), and C5's own checked copies of the models (in `qmd/model-view/checked/`) | about 2.3 GB, and up to about 2.3 GB more for the checked copies on a disk that cannot clone files. `growther cache show` does not count the copies | To free model space, delete only `qmd/cache/qmd/models/`: C5 downloads the models again at its next start, unless downloads are off. Deleting all of `qmd/` also deletes the search index: C5 reads your folders again in the background at its next start, and memory search finds nothing in them until then. See [What is safe to delete](/c5/configuration/data-location#what-is-safe-to-delete) |
 | `classifier/` | The local classifier's model | about 812 MB | Downloaded again while the classifier is on. Delete it from **Settings › Classifier** instead — see below |
 | `speech/` | The offline speech model | about 60 MB | Downloaded again at the next start while **Built-in (on-device)** voice is on |
 | `cache/` | Working files | varies | Recreated as needed |
@@ -1349,18 +1370,26 @@ Ask an administrator whose account is in the **Default** workspace.
 
 ### Document search found less after C5 repaired its index
 
-The search index of your documents can be damaged, for example by a power cut. C5 notices it by
-itself, usually within five minutes or when an agent's search meets it, and repairs it. Your own
-files are never changed.
+The search index of your documents can be damaged, for example by a power cut. C5 checks it
+at every start, about once a day while it runs, and when an agent's search meets the damage, and
+repairs it by itself. Your own files are never changed.
 
-C5 then reads your **QMD Data Folders** again, also when **Auto Sync** is at **Never**. Until that has
+If C5 could repair the index where it is, nothing is missing. If it had to put a new index in its
+place, it then reads your **QMD Data Folders** again, also when **Auto Sync** is at **Never**. Until that has
 finished, some documents may not be found, and search by meaning can take longer to be complete than
 search by word. If a folder is on a disk that is not connected, connect it, so that it can be read
 again.
 
 C5 keeps the damaged index beside the new one, in `~/.growther/qmd/cache/qmd/`, as
 `index_corrupt_` and a number, and tidies up older copies by itself. If you need the space, you can
-delete these files once search works again.
+delete these files once search works again. They hold the text of your documents as it was then.
+
+**If searches keep failing**, for example with _database disk image is malformed_, the repair may
+still be waiting for the search engine to finish other work, such as reading a large folder. Or it
+could not be finished. Check your free disk space first: C5 needs about as much as the index takes,
+because it makes the new one before it lets go of the old one. Free some space and restart C5, which
+tries again at once. Without a restart it tries again after an hour, then after six hours, then once a
+day.
 
 ### C5 says a database is damaged
 

@@ -240,6 +240,9 @@ start](/c5/troubleshooting/common-issues#c5-will-not-start) for what to do about
 - 20 answers a day, counting C5 and the account page together. After that your text stays in the
   box; send it the next day.
 - 4,000 characters for a note or an answer.
+- The service also limits what arrives from all installations together. C5 then says that nothing more
+  is taken _for now_: a report goes out later by itself, and an answer stays in its box, so that you
+  can send it again later.
 
 ## Delete a report
 

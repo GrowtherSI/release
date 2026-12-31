@@ -35,7 +35,8 @@ service's `service.out.log` and `service.err.log`. An install from an older vers
 have an `errors/` folder of old error files; nothing writes there now, and C5 clears it out
 the next time it logs an error. They are plain text,
 outside the encrypted databases, so on macOS and Linux C5 narrows the folder to your own
-account at every start.
+account at every start. In `errors.log`, C5 writes `***` in place of the keys and passwords it
+recognizes.
 
 **`logs/categorization-debug.log`** is written only while the `GROWTHER_DEBUG_CATEGORIZATION`
 variable is on (`1`, `true`, `yes` or `on`). It names a task's goal only by a fingerprint and its
@@ -91,6 +92,11 @@ are and are never changed.
   copies.
 - The text of a deleted document is cleared from the search index as well, which needs about as much
   free disk space as the index takes. Without it, C5 tries again later by itself.
+- C5 keeps a copy of the index beside it, `index.sqlite.bak` in `qmd/cache/qmd/`, and makes it anew
+  about once a day while it runs. Text you removed leaves that copy then, or within about a week if
+  more than half of your documents went. If C5 had to replace a damaged index, it keeps the damaged
+  one there too, as `index_corrupt_` and a number, with the text it held. To have the text gone
+  sooner, delete these files once it has been cleared from the index.
 - Turning off **Read text in images and scans** on **Settings › Locations** removes what was read
   from images and scans; turning off **Describe images with your vision model** removes the
   descriptions. The copies go at once, and the text in the search index as soon as the search engine
@@ -271,7 +277,7 @@ pointer file, and each folder's size and file count.
 
 | Folder | What it holds | Size |
 | --- | --- | --- |
-| `qmd/` | The memory-search engine (unpacked from the C5 program), its three models under `qmd/cache/qmd/models/`, its search index, and a `README.md` listing each model's address, size and sha256. Also `qmd/model-view/` (below), with C5's own checked copies of the models | about 2.3 GB with the models, plus up to about 2.3 GB more for the checked copies on a disk that cannot clone files |
+| `qmd/` | The memory-search engine (unpacked from the C5 program), its three models under `qmd/cache/qmd/models/`, its search index with a daily copy of it, and a `README.md` listing each model's address, size and sha256. Also `qmd/model-view/` (below), with C5's own checked copies of the models | about 2.3 GB with the models, plus up to about 2.3 GB more for the checked copies on a disk that cannot clone files |
 | `speech/` | The offline speech model, `ggml-base.en-q5_1.bin` | about 60 MB |
 | `classifier/` | The local classifier's model under `classifier/models/`, and `runtime.json`, the settings C5 writes for its process | about 812 MB |
 | `cache/` | Model capability data and embeddings | small |
@@ -372,6 +378,8 @@ own, and how big that is.
 | The memory-search models (about 2.3 GB) | Stop C5 and delete `qmd/cache/qmd/models/` | C5 downloads them again at the next start, unless the egress posture is offline or `GROWTHER_QMD_NO_AUTO_DOWNLOAD=1`. Until they are back, memory search works by keywords only |
 | The whole `qmd/` folder | Avoid this unless you mean to start memory search over: stop C5 and delete it | The engine is unpacked again from the C5 program and the models are downloaded again as above. It also deletes memory search's **index**: C5 reads your folders again in the background at the next start, which takes a while for large ones, and memory search finds nothing in them until then. The **QMD Data Folders** card under **Settings › Locations** shows how far it is. Delete only `qmd/cache/qmd/models/` if model space is all you want back |
 | The offline speech model (60 MB) | Stop C5 and delete `speech/` | Downloaded again at the next start while the built-in speech engine is on, unless offline or `GROWTHER_VOICE_NO_AUTO_DOWNLOAD=1` |
+| A damaged search index C5 put aside (`index_corrupt_` and a number in `qmd/cache/qmd/`, with any `-wal` and `-shm` file of the same name) | Delete it once memory search works again | Nothing; C5 made a new index in its place |
+| The daily copy of the search index (`index.sqlite.bak` in the same folder) | Delete it | C5 makes it again within minutes while it runs, or at its next start, so the space is free only for a short time |
 | A `.rejected` file | Delete it | Nothing; C5 never uses it |
 | A `.partial` file | Stop C5 and delete it | The next download starts from the beginning |
 

@@ -623,7 +623,10 @@ As you use C5 more, the board fills up. A few ways to keep it under control:
 - Deleting a task that has attachments asks what to do with them first. All of them are
   chosen to be deleted with the task; unselect the ones to keep in your Library, or use
   **Select None** and **Select All**. If C5 can't delete the chosen files, for example
-  because they are locked, it keeps the task too and tells you.
+  because they are locked, it keeps the task too and tells you. To delete only the task,
+  choose **Select None**, then **Confirm Delete**. When only some of the chosen files are
+  locked, C5 deletes the task and the others, and the locked ones stay in your Library. A
+  file that another task uses, or that is not yours to delete, stays as well.
 - **Deleted** tasks have a drawer of their own (_Show deleted tasks_), with **Filter
   deleted…**, for those with **User View** on **Kanban Deleted Column** in **Settings › Access**. For
   anyone else, a deleted task cannot be opened, nor its run, notes or files.

@@ -517,10 +517,10 @@ masks the value and lets the call run.
 ### Hermes Agent and PicoClaw
 
 Scheduled work is not sent to Hermes Agent or PicoClaw, because they run their own shell, code
-and web tools, which C5 can neither turn off nor check. A step that would have gone to one of
-them goes to the next coordinator in your list instead, and says why. If they are your only
-coordinators, scheduled work cannot run until you add another, such as an OpenClaw agent or
-a cloud or local model. See
+and web tools, which C5 can neither turn off nor check. C5 passes over them to the next
+coordinator in your list. If they are your only coordinators, scheduled work cannot run until
+you add another, such as an OpenClaw agent or a cloud or local model, and the administrators get
+a notification, _C5 did not send work to Hermes Agent_ (or _to PicoClaw_). See
 [Hermes Agent and PicoClaw are used for chat only](/c5/configuration/agent-gateways#hermes-agent-and-picoclaw-are-used-for-chat-only).
 
 ## After a run reads untrusted content

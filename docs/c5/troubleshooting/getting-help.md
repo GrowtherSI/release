@@ -106,7 +106,8 @@ within about 40 MB.
 
 > **Warning**
 > Before you paste anything, take out API keys, passwords, and anything private. Error
-> messages sometimes include file paths or snippets of your content.
+> messages sometimes include file paths or snippets of your content. In `errors.log`, C5 writes `***`
+> in place of the keys and passwords it recognizes, but it cannot recognize all of them.
 
 ## A good example
 

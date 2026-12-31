@@ -288,8 +288,8 @@ commands nobody approved. So, on every installation and whatever your egress rul
   web and run commands through C5's own tools instead.
 - **Hermes Agent and PicoClaw**: C5 can neither turn their own tools off nor check that they
   are off, so it uses them for chat only. Task steps, schedules, swarm hand-offs and C5's own
-  background work go to the next coordinator in the list instead, and the administrators get
-  one notification explaining why.
+  background work go to the next coordinator in the list instead. When there is no other one, that
+  work cannot run, and the administrators get one notification explaining why.
 - **Cloud model providers' own web search** (OpenRouter's web plugin and `:online` models,
   OpenAI's search option) is removed from C5's requests, and models that only search the web
   are skipped.

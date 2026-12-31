@@ -374,6 +374,9 @@ Work through these in order:
    project code. The search before a step looks for words, not for meaning.
 6. To see whether the file is in the index, search for one of its words from a terminal with
    `growther qmd-run search <words>` (see [Searching from a terminal](#searching-from-a-terminal)).
+7. If many documents are missing at once, or searches fail, C5 may be repairing the index or reading
+   your folders into a new one. See [Document search found less after C5 repaired its
+   index](/c5/troubleshooting/common-issues#document-search-found-less-after-c5-repaired-its-index).
 
 ### When an image or scan is not found
 

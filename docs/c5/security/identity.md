@@ -393,3 +393,5 @@ before you plan around it:
   Check the address C5 will register on the Identity card under **Settings › Enterprise**
   (or `GET /api/v1/auth/saml/status`) before you hand it to your provider, and re-register it
   there if you change the name later — the provider posts to whatever address it has on file.
+  Capital letters and `:443` count here, unlike for passkeys: C5 uses the first address in your
+  sign-in origins that is not `localhost`, spelled as it is written there.
