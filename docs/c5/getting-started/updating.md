@@ -215,7 +215,7 @@ database"](/c5/troubleshooting/common-issues#c5-could-not-finish-updating-its-da
 If C5 does not start at all after an update, run `growther doctor` on the computer it runs on. The
 **Schema** line names the database that could not be updated and says what to do.
 
-### Updating to the release with crash reports
+### Updating to v374
 
 Look at these after the update. Where a setting is named, an administrator changes it at the machine
 running C5.

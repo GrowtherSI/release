@@ -359,15 +359,15 @@ Hermes Agent and PicoClaw also run their own shell, code and web tools inside th
 and C5 can neither turn them off nor check that they are off. So, by default, C5 sends them
 **only chat**:
 
-- A task step, including one of a scheduled task, that would have gone to Hermes or PicoClaw
-  goes to the next coordinator in the list instead (an OpenClaw agent, or a cloud or local
-  model), and the step says why.
+- A task step, including one of a scheduled task, goes to the first coordinator under **Task
+  Priority** that is not Hermes Agent or PicoClaw: an OpenClaw agent, or a cloud or local model.
 - C5's own background work (checking new skills, reviews, quality evaluations, practice runs)
   is not sent to them either, because it carries text C5 has not checked yet.
 - If Hermes or PicoClaw is the only coordinator under **Task Priority**, or under **System
   Priority** for background work (**Settings › Integrations › Coordinator Priority**), that
   work waits until you add another.
-- The administrators get one notification explaining it, _C5 did not send work to Hermes
+- When Hermes Agent or PicoClaw is the only coordinator for such work, or was chosen for it by
+  name, the administrators get one notification explaining it, _C5 did not send work to Hermes
   Agent_ (or _to PicoClaw_).
 
 Chatting with Hermes Agent or PicoClaw works as before.

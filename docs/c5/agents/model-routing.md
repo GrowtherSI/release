@@ -117,8 +117,8 @@ has failed. It needs a second provider or gateway turned on.
 **Hermes Agent and PicoClaw are used for chat only.** They run shell, code and web tools of
 their own that C5 can neither turn off nor check, so by default C5 sends them nothing but
 chat. They still appear in every column, but under **Task Priority** and **System
-Priority** C5 passes over them to the next coordinator, and the administrators get a
-notification explaining it, _C5 did not send work to Hermes Agent_ (or _to PicoClaw_). Keep
+Priority** C5 passes over them to the next coordinator. When there is no other one, the
+administrators get a notification, _C5 did not send work to Hermes Agent_ (or _to PicoClaw_). Keep
 a cloud or local model, or OpenClaw, in those two columns: if Hermes Agent and PicoClaw are
 the only coordinators there, task steps and background work cannot run; a task step says
 why, and the administrators' notification explains it. Some work needs a cloud or local model whatever the order; see
