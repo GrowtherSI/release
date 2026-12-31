@@ -9,11 +9,11 @@ Optionally supercharged by **Mothership**, the Growther.si cloud.
 
 <!-- RELEASE-STATUS:START -->
 
-### 📦 Latest stable :: [`v2026.12.30-v376`](dist/c5/v2026.12.30-v376/)
+### 📦 Latest stable :: [`v2026.12.31-v378`](dist/c5/v2026.12.31-v378/)
 
 ![build](dist/c5/badges/build-passing.svg)
 ![tests](dist/c5/badges/tests-passing.svg)
-&nbsp;**client** <code>27,545</code> · **server** <code>48,434</code> tests passing
+&nbsp;**client** <code>27,572</code> · **server** <code>48,720</code> tests passing
 
 <sub>↻ Written automatically by the C5 Release pipeline on every build.</sub>
 
