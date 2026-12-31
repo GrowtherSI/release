@@ -1347,6 +1347,21 @@ Ask an administrator whose account is in the **Default** workspace.
 
 ## Serious problems
 
+### Document search found less after C5 repaired its index
+
+The search index of your documents can be damaged, for example by a power cut. C5 notices it by
+itself, usually within five minutes or when an agent's search meets it, and repairs it. Your own
+files are never changed.
+
+C5 then reads your **QMD Data Folders** again, also when **Auto Sync** is at **Never**. Until that has
+finished, some documents may not be found, and search by meaning can take longer to be complete than
+search by word. If a folder is on a disk that is not connected, connect it, so that it can be read
+again.
+
+C5 keeps the damaged index beside the new one, in `~/.growther/qmd/cache/qmd/`, as
+`index_corrupt_` and a number, and tidies up older copies by itself. If you need the space, you can
+delete these files once search works again.
+
 ### C5 says a database is damaged
 
 C5 checks its databases every night. These notifications go to administrators.

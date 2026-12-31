@@ -548,7 +548,8 @@ blocks.
 
 You can choose which coordinator the Guardian asks first: **Coordinator Guardian asks first** in
 **Settings › Budget**, under **Guardian Vetting**. A second coordinator in the Task Priority list
-lets the checks go on when the first one is down. See
+lets the checks go on when the first one is down. Hermes Agent and PicoClaw do not check tool calls
+while C5 uses them for chat only, so keep at least one other coordinator in that list. See
 [Which coordinator Guardian asks first](/c5/configuration/settings#which-coordinator-guardian-asks-first).
 
 The Guardian's checks carry only what it needs to judge a call, not C5's general

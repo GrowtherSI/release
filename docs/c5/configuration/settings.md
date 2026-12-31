@@ -374,6 +374,10 @@ when you want the checks to stay on a local model where possible.
 - The other choices are the coordinators in that list. If the one you choose does not answer, Guardian
   goes on to the others, so a check can still reach another provider. To keep every check on one
   provider, leave only that provider in the **Task Priority** list; tasks then use only that one too.
+- Hermes and PicoClaw are marked _(chat only)_, because C5
+  [uses them for chat only](/c5/configuration/agent-gateways#hermes-agent-and-picoclaw-are-used-for-chat-only)
+  unless an administrator allows more. If you choose one of them, your choice is kept, but Guardian
+  asks the others in the list instead.
 
 Press **Save** to keep the choice. Only an administrator at the machine running C5 can change it, and
 each change is in the audit trail. The line under the control says what the next check does:
@@ -381,6 +385,7 @@ each change is in the audit trail. The line under the control says what the next
 | What it says | What to do |
 | --- | --- |
 | _… cannot answer right now_ | Check that the coordinator is running and its key is valid. Until then the others are asked, and a check may take longer |
+| _C5 uses … for chat only_ | Guardian asks the others instead. If there is no other, a tool call that Guardian cannot check is refused: add a cloud or local model, or OpenClaw, to the list |
 | _… is not in the Task Priority list_ | Guardian does not ask it and follows the list instead. Add it to the list, or choose another |
 | _No other coordinator is in …_ | While the only one cannot answer, a tool call that Guardian cannot check is refused. Add a second coordinator to the list to avoid that |
 | _C5 could not check whether … can be asked now_ | Reload the page |
