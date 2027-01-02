@@ -1137,6 +1137,9 @@ two accounts share the name, it lists them with their ids and changes nothing, s
 again with the id. It shows the account it found and asks first (`--yes` skips the
 question).
 
+If C5 is starting at that moment, the command waits for it, up to 30 seconds. After that it gives up
+and changes nothing: run it again when C5 is up.
+
 It clears the account's credential and any lockout, and sends the account back to profile
 setup. The person then opens C5 on that machine and chooses a new **Passkey**, **Password**
 or **Pin**. Until they do, the account can be opened only from that machine (and from the

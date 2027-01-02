@@ -1391,23 +1391,53 @@ because it makes the new one before it lets go of the old one. Free some space a
 tries again at once. Without a restart it tries again after an hour, then after six hours, then once a
 day.
 
+### C5 says the .git folder of a backup is damaged
+
+C5 keeps each GitHub backup in a hidden `.git` folder. If a power cut or a full disk damaged it, C5
+sends nothing and names the folder in the message. Your files are not affected. Rename the `.git`
+folder that the message names, then connect the backup again with an empty repository, or with the one
+it used before.
+
 ### C5 says a database is damaged
 
-C5 checks its databases every night. These notifications go to administrators.
+C5 checks its databases every night and repairs a damaged one at the next start. These notifications go
+to administrators.
 
 **"Database Index Auto-Repaired"** — nothing is missing, and there is nothing to do.
 
-**"Database Salvaged"** — C5 copied what it could read of the damaged database into a new file. If
-something could not be read, the message says how much. Restart C5 before you go on working.
+**"Database damaged: restart C5"** — restart C5 soon, with **Settings › System › Restart C5**. C5 repairs
+the database during that start. With a large database this can take some minutes: do not stop it. If the
+message says that the disk is too full, free some space first. In most cases what you do until the
+restart is kept. If the message says that the file can no longer be read, new work may be lost: do what
+the message asks, and then restart at once.
 
-**"Database Restored from Backup"** — C5 put its newest good backup in the place of the damaged
-database. Restart C5 before you go on working. What was added after that backup may be missing:
-look at your latest tasks and settings. C5 saved the damaged file in the backup folder, and the
-notification names it. Keep it until you are sure nothing is missing.
+**"Database damaged: C5 is restarting"** — C5 can no longer read the file, and restarts by itself to put
+a copy in its place. Wait until C5 is back, then read the next notification.
 
-**"Database Corruption — No Backup"** — C5 found no good backup, and the database is still damaged.
-If the message lists folders that were _Not searched_, connect that disk or share: your backups may
-be there. Then stop C5 and put the newest one back with `growther restore`, as in
+**"Database damaged"** — C5 could not prepare the repair, and changed nothing. The message gives the
+reason. Free some disk space if that is the cause. C5 checks again the next night.
+
+**"Database Salvaged"** — C5 copied what it could read of the damaged database into a new file and uses
+that now. If something is missing, the message says how much and from which tables. You can go on
+working. You do not need to restart C5 again.
+
+**"Database Restored from Backup"** — C5 put the backup that the message names in the place of the
+damaged database. You can go on working. You do not need to restart C5 again. What was added after that
+backup may be missing: look at your latest tasks and settings.
+
+With v2026.12.31 or earlier, restart C5 after either of these two messages, before you go on working.
+
+After both, C5 keeps the damaged file in a folder whose name begins with `.pre-restore-`, beside your
+databases. The notification names it. Keep it until you are sure nothing is missing.
+
+**"Database Repair Not Done"** — C5 changed nothing, and the database is still damaged. The message gives
+the reason. Often the disk has no room: the repair needs free space of about twice the size of the
+database. If your backups are on another disk or a share, connect it. Then restart C5, and it tries again.
+
+**"Database Corruption — No Backup"** — C5 can no longer read the database, and found no good backup. Do
+not stop C5 yet, because it may not start again with this file. Copy out what you still need. If the
+message lists folders that were _Not searched_, connect that disk or share: your backups may be there.
+Then stop C5 and put the newest one back with `growther restore`, as in
 [Restore one of C5's own backups](/c5/security/backups#restore-one-of-c5s-own-backups), or restore a
 copy of your own.
 

@@ -1676,7 +1676,10 @@ Work already running finishes under the settings it started with, so nothing shi
 | _Saved, but not in use: the environment C5 was started with sets …_ | C5 was started with another value for the named settings, and that one wins. Remove it there and restart C5 |
 
 If you leave a tab with unsaved changes, C5 asks whether to **Save** or **Discard** them, and stays
-on the tab if something could not be saved. The browser also asks before you close or reload the
+on the tab if something could not be saved. It asks about a small form with a button of its own too,
+like a half-filled extension, a key or a model price. **Save** in that question then stores or adds
+it, or says what is missing. It does not do two things for you: wire or change the address of a GitHub
+backup, and lower the protection under **After untrusted content**. The browser also asks before you close or reload the
 page, except in Safari on an iPhone or iPad. If C5 is updated while you have unsaved changes, it
 tells you: save or discard them, and the page reloads.
 
@@ -1686,7 +1689,8 @@ These take effect as soon as you use them, with no **Save**:
 - **Extensions**: turning an extension on or off, its **OS sandbox**, a database connection, and the
   **After untrusted content** card, which has a button of its own.
 - **Budget**: the **Model prices** card.
-- **Tools**: the task-owner links.
+- **Tools**: the task-owner links, and the choices in the **Egress gateway** and **Command network
+  confinement** cards. The gateway's two lists each have a **Save** of their own.
 - **Autonomy**: the work type thresholds, the agent overrides and the escalations.
 - **Classifier**: choosing, testing, removing or deleting a model.
 - **Enterprise**: **Workspace for new people**. The other parts of the tab have buttons of their own.

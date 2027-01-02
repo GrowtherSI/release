@@ -630,8 +630,9 @@ As you use C5 more, the board fills up. A few ways to keep it under control:
 - **Deleted** tasks have a drawer of their own (_Show deleted tasks_), with **Filter
   deleted…**, for those with **User View** on **Kanban Deleted Column** in **Settings › Access**. For
   anyone else, a deleted task cannot be opened, nor its run, notes or files.
-- **Scheduled** work is hidden until you ask for it: _Show scheduled tasks & requests_ puts it on
-  the board. A scheduled card that is running, waiting on you, or that you paused with
+- **Scheduled** work that finished in the past 7 days is always in **Done**. Older finished cards
+  and those still waiting to start are hidden until you choose _Show scheduled tasks &
+  requests_. A scheduled card that is running, waiting on you, or that you paused with
   `/c5 pause` shows either way, so you can always drag a paused one to **In Progress** to
   resume it. C5 clears finished scheduled cards off the board once a week, unless you
   [change that](/c5/using-c5/schedules#watching-them-run).

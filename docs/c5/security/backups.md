@@ -561,27 +561,54 @@ backups on another computer. Set up
 
 ### When C5 restores a database by itself
 
-C5 looks for damage at two moments. Each time it uses the newest backup that passes its check, from
-the current backup folder, the default one or the folders you chose before. What was written after
-that backup may be missing.
+C5 checks its databases every night, before the backup. It repairs a damaged index at once. Any other
+damage is repaired **at the next start**, before anything uses the database.
 
-**Every night, before the backup.** C5 first tries to repair the database, and puts a backup back
-only if that fails. It saves the damaged file in the backup folder, with `.corrupted.` and the time
-in its name. Administrators get one of these notifications:
+**When the check finds damage**, administrators get one of these notifications:
 
-- **Database Index Auto-Repaired**: nothing is missing.
-- **Database Salvaged**: C5 copied what it could read into a new file. If anything could not be
-  read, the message says how much.
-- **Database Restored from Backup**: the message names the backup, its folder and the damaged file.
-- **Database Corruption — No Backup**: no good backup was found, and the database is still damaged.
+- **Database Index Auto-Repaired**: nothing is missing, and there is nothing to do.
+- **Database damaged: restart C5**: restart C5 soon, with **Settings › System › Restart C5**. In most
+  cases C5 can still read the database, and what you do until the restart is kept. If the message says
+  that the file can no longer be read, do what it says first: it may ask you to free some disk space or
+  to copy something out.
+- **Database damaged: C5 is restarting**: the file can no longer be read, so C5 does not wait. It makes
+  a last copy of the database if it still can, and restarts. It does this at most once in 24 hours.
+- **Database damaged**: C5 could not prepare the repair, often because the disk is full. Nothing was
+  changed. Free some disk space. C5 checks again the next night.
+- **Database Corruption — No Backup**: the file can no longer be read, and C5 found no good backup. Do
+  not stop C5 yet. See [Common issues](/c5/troubleshooting/common-issues#c5-says-a-database-is-damaged).
 
-Restart C5 after **Database Salvaged** and **Database Restored from Backup**, before you go on
-working.
+Until the repair is done, C5 removes no backup of that database from before the damage was found.
 
-**At start**, when a database is so damaged that C5 cannot open it. C5 keeps the damaged file beside
-the database, with `.corrupt.` and a number in its name. No notification tells you, only the lines
-C5 prints in its terminal window. If there is no good backup, C5 does not start. Only a small
-database, under 10 MB, is replaced by a new, empty one.
+**At the next start** C5 does one of two things:
+
+- If the database can be opened, C5 copies everything it can read into a new file and uses that.
+- If it cannot be opened, C5 puts the last copy or its newest good backup in its place. C5 looks in the
+  current backup folder, the default one and the folders you chose before.
+
+With a large database this start can take some minutes. Do not stop it. The repair needs free disk space
+of about twice the size of the database.
+
+Afterwards administrators get one of these notifications:
+
+- **Database Salvaged**: C5 copied what it could read. If something is missing, the message says how
+  much and from which tables.
+- **Database Restored from Backup**: the message names the backup. What was written after it may be
+  missing.
+- **Database Repair Not Done**: nothing was changed. The message gives the reason, and C5 tries again at
+  the next start.
+
+After **Database Salvaged** and **Database Restored from Backup** you can go on working. You do not need
+to restart C5 again. (With v2026.12.31 or earlier, restart C5 first.) C5 keeps the damaged file in a folder whose name begins with `.pre-restore-`, beside
+your databases, and the message names it. Delete that folder only when you are sure that nothing is
+missing.
+
+**If C5 cannot open a database while it starts**, and no repair was waiting, it puts the newest good
+backup in its place. It keeps the damaged file beside the database, with `.corrupt.` and a number in its
+name. No notification tells you, only the lines C5 prints in its terminal window. If there is no good
+backup, C5 does not start. Only a small database, under 10 MB, is replaced by a new, empty one. If the
+disk has no room for the backup, C5 does not start either: it says why, changes nothing, and puts the
+backup back at the first start with enough free space.
 
 See [Common issues](/c5/troubleshooting/common-issues#c5-says-a-database-is-damaged) for what
 to do next.
